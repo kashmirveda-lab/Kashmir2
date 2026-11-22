@@ -1,0 +1,812 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private Kashmir Ayurveda customer or administrator account profile.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication UID matching document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full display name of the user.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email address.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "description": "Customer contact phone number.",
+          "maxLength": 32
+        },
+        "role": {
+          "type": "string",
+          "enum": ["customer", "admin"],
+          "description": "Access role; self-assigned client creations are locked to customer.",
+          "maxLength": 20
+        },
+        "referralCode": {
+          "type": "string",
+          "description": "Personal referral code for loyalty rewards.",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "referredBy": {
+          "type": "string",
+          "description": "Optional referral code used at signup.",
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update."
+        }
+      },
+      "required": ["uid", "name", "email", "phone", "role", "referralCode", "createdAt", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Trusted administrator lookup marker keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "SavedAddress": {
+      "title": "SavedAddress",
+      "description": "Customer saved delivery address inside their private profile subcollection.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32
+        },
+        "line1": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 240
+        },
+        "line2": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "state": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "pincode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 6,
+          "pattern": "^[0-9]{6}$"
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "label", "fullName", "phone", "line1", "city", "state", "pincode", "isDefault", "createdAt"]
+    },
+    "WishlistItem": {
+      "title": "WishlistItem",
+      "description": "Saved wishlist product reference under user subcollection.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "productId", "createdAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Botanical product category metadata.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "seoTitle": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "seoDescription": {
+          "type": "string",
+          "maxLength": 320
+        }
+      },
+      "required": ["id", "name", "slug", "imageUrl", "sortOrder", "isActive"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Kashmir Ayurveda storefront formulation catalog item.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "shortDescription": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "mrp": {
+          "type": "number"
+        },
+        "sellingPrice": {
+          "type": "number"
+        },
+        "discountPercent": {
+          "type": "number"
+        },
+        "sku": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "stockQuantity": {
+          "type": "number"
+        },
+        "lowStockThreshold": {
+          "type": "number"
+        },
+        "categoryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "weight": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "variants": {
+          "type": "array",
+          "description": "Pack size variants (max 20)."
+        },
+        "images": {
+          "type": "array",
+          "description": "Product image paths (max 20)."
+        },
+        "videos": {
+          "type": "array",
+          "description": "Product harvest/preparation video paths (max 10)."
+        },
+        "ingredients": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "usageInstructions": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "specifications": {
+          "type": "array"
+        },
+        "ratingAvg": {
+          "type": "number"
+        },
+        "reviewCount": {
+          "type": "number"
+        },
+        "seoTitle": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "seoDescription": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "relatedIds": {
+          "type": "array"
+        },
+        "isFeatured": {
+          "type": "boolean"
+        },
+        "isBestSeller": {
+          "type": "boolean"
+        },
+        "isNewArrival": {
+          "type": "boolean"
+        },
+        "isSpecialOffer": {
+          "type": "boolean"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "slug", "shortDescription", "description", "mrp", "sellingPrice", "sku", "stockQuantity", "categoryId", "images", "isActive"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Authenticated customer purchase order with shipping PII isolated to owner and admin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orderNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "invoiceNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 50,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "invoiceGeneratedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "customerEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32
+        },
+        "shippingAddress": {
+          "type": "object"
+        },
+        "items": {
+          "type": "array"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "discountAmount": {
+          "type": "number"
+        },
+        "couponCode": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "shippingCharge": {
+          "type": "number"
+        },
+        "gstAmount": {
+          "type": "number"
+        },
+        "totalAmount": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["razorpay", "upi", "card", "netbanking", "cod"],
+          "maxLength": 24
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["pending", "paid", "failed", "refunded"],
+          "maxLength": 24
+        },
+        "orderStatus": {
+          "type": "string",
+          "enum": ["placed", "confirmed", "processing", "shipped", "delivered", "cancelled", "return_requested", "refunded"],
+          "maxLength": 32
+        },
+        "trackingNumber": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "shippingPartner": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "returnReason": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "orderNumber", "userId", "customerName", "customerEmail", "customerPhone", "shippingAddress", "items", "subtotal", "totalAmount", "paymentMethod", "paymentStatus", "orderStatus", "createdAt", "updatedAt"]
+    },
+    "OrderTrackingSummary": {
+      "title": "OrderTrackingSummary",
+      "description": "Non-PII shipment milestone summary keyed by orderNumber for public order tracking.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orderStatus": {
+          "type": "string",
+          "enum": ["placed", "confirmed", "processing", "shipped", "delivered", "cancelled", "return_requested", "refunded"],
+          "maxLength": 32
+        },
+        "shippingPartner": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "trackingNumber": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "destinationCity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "totalAmount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["orderNumber", "userId", "orderStatus", "shippingPartner", "destinationCity", "totalAmount", "createdAt", "updatedAt"]
+    },
+    "ProductReview": {
+      "title": "ProductReview",
+      "description": "Verified customer review for a storefront formulation.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "rating": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "isApproved": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "productId", "userId", "customerName", "rating", "title", "comment", "isApproved", "createdAt", "updatedAt"]
+    },
+    "ContactEnquiry": {
+      "title": "ContactEnquiry",
+      "description": "Customer support enquiry submitted via Contact Us page.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "message": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 2500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "replied", "closed"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "name", "email", "subject", "message", "status", "createdAt"]
+    },
+    "WholesaleEnquiry": {
+      "title": "WholesaleEnquiry",
+      "description": "B2B wholesale and private-label quotation request.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "enquiryType": {
+          "type": "string",
+          "enum": ["wholesale", "bulk", "quotation", "distributor", "private_label"],
+          "maxLength": 32
+        },
+        "businessName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "contactName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "requiredProducts": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "requiredQuantity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 2500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "reviewed", "quoted", "closed"],
+          "maxLength": 24
+        },
+        "adminNotes": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "enquiryType", "businessName", "contactName", "phone", "email", "requiredProducts", "requiredQuantity", "status", "createdAt"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Email newsletter subscription entry keyed by normalized email hash or ID.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "email", "createdAt"]
+    },
+    "SiteSettingsDoc": {
+      "title": "SiteSettingsDoc",
+      "description": "Public storefront configuration document.",
+      "type": "object",
+      "properties": {
+        "brandName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "announcementText": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "announcementEnabled": {
+          "type": "boolean"
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "supportEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "gstin": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "isActive": {
+          "type": "boolean"
+        }
+      },
+      "required": ["brandName", "isActive"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles containing PII; readable/writable only by account owner or admin."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Trusted admin lookup collection; writable only via bootstrapped or existing admin."
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/SavedAddress" },
+      "description": "Customer saved delivery addresses isolated to owner."
+    },
+    "/users/{userId}/wishlist/{productId}": {
+      "schema": { "$ref": "#/entities/WishlistItem" },
+      "description": "Customer wishlist items isolated to owner."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Publicly readable active product categories; admin write only."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable active products; admin write only."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders containing shipping PII; scoped to order owner and admin."
+    },
+    "/orderTracking/{orderNumber}": {
+      "schema": { "$ref": "#/entities/OrderTrackingSummary" },
+      "description": "Non-PII shipment status summary keyed by orderNumber."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/ProductReview" },
+      "description": "Customer product reviews; approved reviews publicly readable, verified user write."
+    },
+    "/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/ContactEnquiry" },
+      "description": "Contact form enquiries; verified write and admin read."
+    },
+    "/wholesaleInquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/WholesaleEnquiry" },
+      "description": "B2B wholesale enquiries; verified write and admin read."
+    },
+    "/subscribers/{subscriberId}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Newsletter subscription records; verified write and admin read."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettingsDoc" },
+      "description": "Public storefront settings document; admin write only."
+    }
+  }
+}

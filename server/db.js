@@ -1,0 +1,1381 @@
+var __defProp = Object.defineProperty;
+var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
+import { hashPassword } from './auth.js';
+const DATA_DIR = path.resolve(process.cwd(), "data");
+if (!fs.existsSync(DATA_DIR)) {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+}
+const DB_PATH = path.join(DATA_DIR, "kashmir_ayurveda.db");
+const db = new DatabaseSync(DB_PATH);
+db.exec("PRAGMA journal_mode = WAL;");
+db.exec("PRAGMA foreign_keys = ON;");
+function uid(prefix = "") {
+  return `${prefix}${crypto.randomBytes(8).toString("hex")}`;
+}
+__name(uid, "uid");
+function initDatabase() {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE,
+      phone TEXT NOT NULL DEFAULT '',
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'customer',
+      referral_code TEXT NOT NULL UNIQUE,
+      referred_by TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS addresses (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      label TEXT NOT NULL,
+      full_name TEXT NOT NULL,
+      phone TEXT NOT NULL,
+      line1 TEXT NOT NULL,
+      line2 TEXT NOT NULL DEFAULT '',
+      city TEXT NOT NULL,
+      state TEXT NOT NULL,
+      pincode TEXT NOT NULL,
+      is_default INTEGER NOT NULL DEFAULT 0,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS categories (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      slug TEXT NOT NULL UNIQUE,
+      description TEXT NOT NULL DEFAULT '',
+      image_url TEXT NOT NULL,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      is_active INTEGER NOT NULL DEFAULT 1,
+      seo_title TEXT NOT NULL DEFAULT '',
+      seo_description TEXT NOT NULL DEFAULT ''
+    );
+
+    CREATE TABLE IF NOT EXISTS products (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      slug TEXT NOT NULL UNIQUE,
+      short_description TEXT NOT NULL,
+      description TEXT NOT NULL,
+      mrp REAL NOT NULL,
+      selling_price REAL NOT NULL,
+      discount_percent REAL NOT NULL DEFAULT 0,
+      sku TEXT NOT NULL UNIQUE,
+      stock_quantity INTEGER NOT NULL DEFAULT 0,
+      low_stock_threshold INTEGER NOT NULL DEFAULT 10,
+      category_id TEXT NOT NULL,
+      weight TEXT NOT NULL DEFAULT '',
+      variants_json TEXT NOT NULL DEFAULT '[]',
+      images_json TEXT NOT NULL DEFAULT '[]',
+      videos_json TEXT NOT NULL DEFAULT '[]',
+      ingredients TEXT NOT NULL DEFAULT '',
+      usage_instructions TEXT NOT NULL DEFAULT '',
+      specifications_json TEXT NOT NULL DEFAULT '[]',
+      rating_avg REAL NOT NULL DEFAULT 5.0,
+      review_count INTEGER NOT NULL DEFAULT 0,
+      seo_title TEXT NOT NULL DEFAULT '',
+      seo_description TEXT NOT NULL DEFAULT '',
+      related_ids_json TEXT NOT NULL DEFAULT '[]',
+      is_featured INTEGER NOT NULL DEFAULT 0,
+      is_best_seller INTEGER NOT NULL DEFAULT 0,
+      is_new_arrival INTEGER NOT NULL DEFAULT 0,
+      is_special_offer INTEGER NOT NULL DEFAULT 0,
+      is_active INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (category_id) REFERENCES categories(id)
+    );
+
+    CREATE TABLE IF NOT EXISTS orders (
+      id TEXT PRIMARY KEY,
+      order_number TEXT NOT NULL UNIQUE,
+      user_id TEXT,
+      customer_name TEXT NOT NULL,
+      customer_email TEXT NOT NULL,
+      customer_phone TEXT NOT NULL,
+      shipping_address_json TEXT NOT NULL,
+      items_json TEXT NOT NULL,
+      subtotal REAL NOT NULL,
+      discount_amount REAL NOT NULL DEFAULT 0,
+      coupon_code TEXT,
+      shipping_charge REAL NOT NULL DEFAULT 0,
+      gst_amount REAL NOT NULL DEFAULT 0,
+      total_amount REAL NOT NULL,
+      payment_method TEXT NOT NULL,
+      payment_status TEXT NOT NULL DEFAULT 'pending',
+      razorpay_order_id TEXT,
+      razorpay_payment_id TEXT,
+      order_status TEXT NOT NULL DEFAULT 'placed',
+      tracking_number TEXT,
+      shipping_partner TEXT,
+      return_reason TEXT,
+      invoice_number TEXT,
+      invoice_generated_at TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS reviews (
+      id TEXT PRIMARY KEY,
+      product_id TEXT NOT NULL,
+      user_id TEXT,
+      customer_name TEXT NOT NULL,
+      rating INTEGER NOT NULL,
+      title TEXT NOT NULL,
+      comment TEXT NOT NULL,
+      is_approved INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS coupons (
+      id TEXT PRIMARY KEY,
+      code TEXT NOT NULL UNIQUE,
+      discount_type TEXT NOT NULL,
+      discount_value REAL NOT NULL,
+      min_order_amount REAL NOT NULL DEFAULT 0,
+      max_discount REAL NOT NULL DEFAULT 0,
+      usage_limit INTEGER NOT NULL DEFAULT 100,
+      used_count INTEGER NOT NULL DEFAULT 0,
+      expires_at TEXT NOT NULL,
+      is_active INTEGER NOT NULL DEFAULT 1
+    );
+
+    CREATE TABLE IF NOT EXISTS banners (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      subtitle TEXT NOT NULL,
+      cta_text TEXT NOT NULL,
+      cta_link TEXT NOT NULL,
+      image_url TEXT NOT NULL,
+      placement TEXT NOT NULL DEFAULT 'hero',
+      is_active INTEGER NOT NULL DEFAULT 1,
+      sort_order INTEGER NOT NULL DEFAULT 0
+    );
+
+    CREATE TABLE IF NOT EXISTS wholesale_enquiries (
+      id TEXT PRIMARY KEY,
+      enquiry_type TEXT NOT NULL,
+      business_name TEXT NOT NULL,
+      contact_name TEXT NOT NULL,
+      phone TEXT NOT NULL,
+      email TEXT NOT NULL,
+      required_products TEXT NOT NULL,
+      required_quantity TEXT NOT NULL,
+      message TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'new',
+      admin_notes TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS contact_enquiries (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      phone TEXT NOT NULL DEFAULT '',
+      subject TEXT NOT NULL,
+      message TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'new',
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+      id TEXT PRIMARY KEY,
+      email TEXT NOT NULL UNIQUE,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS abandoned_carts (
+      id TEXT PRIMARY KEY,
+      session_id TEXT NOT NULL UNIQUE,
+      customer_email TEXT NOT NULL DEFAULT '',
+      customer_phone TEXT NOT NULL DEFAULT '',
+      items_json TEXT NOT NULL,
+      subtotal REAL NOT NULL DEFAULT 0,
+      recovered INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS pincode_rates (
+      pincode_prefix TEXT PRIMARY KEY,
+      region_name TEXT NOT NULL,
+      serviceable INTEGER NOT NULL DEFAULT 1,
+      cod_available INTEGER NOT NULL DEFAULT 1,
+      estimated_days TEXT NOT NULL,
+      shipping_charge REAL NOT NULL DEFAULT 79
+    );
+
+    CREATE TABLE IF NOT EXISTS wishlist (
+      user_id TEXT NOT NULL,
+      product_id TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (user_id, product_id),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS blog_posts (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      slug TEXT NOT NULL UNIQUE,
+      excerpt TEXT NOT NULL,
+      content TEXT NOT NULL,
+      image_url TEXT NOT NULL,
+      author TEXT NOT NULL,
+      published_at TEXT NOT NULL,
+      is_published INTEGER NOT NULL DEFAULT 1
+    );
+
+    CREATE TABLE IF NOT EXISTS site_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS notification_logs (
+      id TEXT PRIMARY KEY,
+      order_id TEXT NOT NULL,
+      order_number TEXT NOT NULL,
+      previous_status TEXT NOT NULL,
+      new_status TEXT NOT NULL,
+      channel TEXT NOT NULL,
+      recipient TEXT NOT NULL,
+      status TEXT NOT NULL,
+      detail TEXT NOT NULL DEFAULT '',
+      message_preview TEXT NOT NULL,
+      action_url TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+    );
+  `);
+  const cols = db.prepare("PRAGMA table_info(products)").all();
+  if (!cols.some((c) => c.name === "videos_json")) {
+    db.exec("ALTER TABLE products ADD COLUMN videos_json TEXT NOT NULL DEFAULT '[]';");
+  }
+  const orderCols = db.prepare("PRAGMA table_info(orders)").all();
+  if (!orderCols.some((c) => c.name === "invoice_number")) {
+    db.exec("ALTER TABLE orders ADD COLUMN invoice_number TEXT;");
+  }
+  if (!orderCols.some((c) => c.name === "invoice_generated_at")) {
+    db.exec("ALTER TABLE orders ADD COLUMN invoice_generated_at TEXT;");
+  }
+  seedIfEmpty();
+  ensureProductMediaEnriched();
+}
+__name(initDatabase, "initDatabase");
+function ensureProductMediaEnriched() {
+  const removedWalnutVideo = "/assets/aistudio/.trashed-1784716233-VID20260610184557_a20e9965.mp4";
+  const saffronPickingVideo = "/assets/aistudio/WhatsApp_Video_2026-11-19_at_11.54.23_PM_33078a3d.mp4";
+  const saffronSievingVideo = "/assets/aistudio/WhatsApp_Video_2026-11-19_at_11.54.27_PM_dade7447.mp4";
+  const almondTreeVideo = "/assets/aistudio/WhatsApp_Video_2026-11-19_at_11.54.24_PM_cec9bad9.mp4";
+
+  const almondPhoto = "/assets/aistudio/IMG20250512161041_ed5842ee.jpg";
+  const shilajitBatchPhoto = "/assets/aistudio/IMG20260617091409_052fcc56.jpg";
+  const walnutPhoto = "/assets/aistudio/IMG20260610183908_280cbbcb.jpg";
+  const seaBuckthornJuicePhoto = "/assets/aistudio/WhatsApp_Image_2026-11-19_at_11.54.26_PM_8829d52b.jpeg";
+  const driedSeaBuckthornPhoto = "/assets/aistudio/WhatsApp_Image_2026-11-19_at_11.53.10_PM_8a820621.jpeg";
+  const lavenderOrchardPhoto = "/assets/aistudio/WhatsApp_Image_2026-11-19_at_11.54.28_PM_1200b144.jpeg";
+
+  const juiceExists = db.prepare("SELECT id FROM products WHERE id = ?").get("prod_sea_buckthorn_juice");
+  if (!juiceExists) {
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    const mrp = 1190;
+    const price = 960;
+    const discount = Math.round(((mrp - price) / mrp) * 100);
+    db.prepare(`
+      INSERT INTO products (
+        id, name, slug, short_description, description, mrp, selling_price, discount_percent,
+        sku, stock_quantity, low_stock_threshold, category_id, weight, variants_json, images_json, videos_json,
+        ingredients, usage_instructions, specifications_json, rating_avg, review_count,
+        seo_title, seo_description, related_ids_json,
+        is_featured, is_best_seller, is_new_arrival, is_special_offer, is_active, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 1, 1, 1, ?)
+    `).run(
+      "prod_sea_buckthorn_juice",
+      "Kashmir Ayurveda Sea Buckthorn Juice (500 ML)",
+      "kashmir-ayurveda-sea-buckthorn-juice-500ml",
+      "100% pure cold-extracted wild Ladakh Sea Buckthorn juice — no added sugar, color, or flavor.",
+      "Cold-extracted exclusively from wild-harvested Leh-Ladakh Sea Buckthorn berries, Kashmir Ayurveda 100% Pure Sea Buckthorn Juice (500 ML) delivers plant-based Omega 3, 6, 7 & 9 alongside natural Vitamin C and antioxidants. Packed in a protective collector canister with zero added sugar, zero added color, and zero artificial flavor for your daily dose of vitality.",
+      mrp,
+      price,
+      discount,
+      "KA-SBJ-500",
+      48,
+      10,
+      "cat_seabuckthorn",
+      "500ml Bottle & Canister",
+      JSON.stringify([
+        { label: "500ml Bottle & Canister", weight: "500ml", mrp: 1190, sellingPrice: 960, sku: "KA-SBJ-500", stock: 48 },
+        { label: "Twin Pack (2 x 500ml)", weight: "1000ml", mrp: 2290, sellingPrice: 1790, sku: "KA-SBJ-1000", stock: 22 }
+      ]),
+      JSON.stringify([
+        seaBuckthornJuicePhoto,
+        driedSeaBuckthornPhoto,
+        "/src/assets/images/real_ladakh_seabuckthorn_1795109970332.jpg"
+      ]),
+      JSON.stringify([]),
+      "100% Pure Cold-Extracted Wild Ladakh Sea Buckthorn Berries (Hippophae rhamnoides) — No Added Sugar, Color, or Flavor",
+      "Shake well before use. Mix 20–30ml with a glass of water every morning on an empty stomach. Refrigerate after opening and consume within 30 days.",
+      JSON.stringify([
+        { key: "Net Volume", value: "500 ML Bottle + Gift Canister" },
+        { key: "Formulation", value: "100% Pure Cold-Extracted Wild Ladakh Juice" },
+        { key: "Additives", value: "No Added Sugar · No Added Color · No Added Flavor" },
+        { key: "Nutrients", value: "Natural Omega 3, 6, 7, 9 & Vitamin C" }
+      ]),
+      4.9,
+      31,
+      "Kashmir Ayurveda Sea Buckthorn Juice 500 ML | Wild Ladakh Cold-Extracted",
+      "100% pure cold-extracted wild Ladakh Sea Buckthorn Juice (500 ML) with zero added sugar, color, or flavor.",
+      JSON.stringify(["prod_ladakh_dried_seabuckthorn", "prod_sea_buckthorn_elixir", "prod_himalayan_shilajit"]),
+      now
+    );
+  }
+
+  const updates = [
+    {
+      id: "prod_mongra_saffron",
+      prependImages: [],
+      addImages: [],
+      addVideos: [saffronPickingVideo, saffronSievingVideo],
+    },
+    {
+      id: "prod_saffron_ritual_box",
+      prependImages: [],
+      addImages: [],
+      addVideos: [saffronSievingVideo],
+    },
+    {
+      id: "prod_himalayan_shilajit",
+      prependImages: [],
+      addImages: [shilajitBatchPhoto],
+      addVideos: [],
+    },
+    {
+      id: "prod_mamra_almonds",
+      prependImages: [],
+      addImages: [almondPhoto, lavenderOrchardPhoto],
+      addVideos: [almondTreeVideo],
+    },
+    {
+      id: "prod_almond_saffron_oil",
+      prependImages: [],
+      addImages: [almondPhoto],
+      addVideos: [],
+    },
+    {
+      id: "prod_ashwagandha_root",
+      prependImages: [],
+      addImages: [lavenderOrchardPhoto],
+      addVideos: [],
+    },
+    {
+      id: "prod_snow_walnuts",
+      prependImages: [],
+      addImages: [walnutPhoto],
+      addVideos: [],
+    },
+    {
+      id: "prod_ladakh_dried_seabuckthorn",
+      prependImages: [driedSeaBuckthornPhoto],
+      addImages: [seaBuckthornJuicePhoto],
+      addVideos: [],
+    },
+    {
+      id: "prod_sea_buckthorn_elixir",
+      prependImages: [],
+      addImages: [seaBuckthornJuicePhoto, driedSeaBuckthornPhoto],
+      addVideos: [],
+    },
+  ];
+
+  const selectStmt = db.prepare("SELECT images_json, videos_json FROM products WHERE id = ?");
+  const updateStmt = db.prepare("UPDATE products SET images_json = ?, videos_json = ? WHERE id = ?");
+
+  for (const u of updates) {
+    const row = selectStmt.get(u.id);
+    if (!row) continue;
+    let imgs = [];
+    let vids = [];
+    try {
+      imgs = JSON.parse(row.images_json || "[]");
+    } catch {
+      imgs = [];
+    }
+    try {
+      vids = JSON.parse(row.videos_json || "[]");
+    } catch {
+      vids = [];
+    }
+    let changed = false;
+    for (const img of u.prependImages) {
+      if (!imgs.includes(img)) {
+        imgs.unshift(img);
+        changed = true;
+      }
+    }
+    for (const img of u.addImages) {
+      if (!imgs.includes(img)) {
+        imgs.push(img);
+        changed = true;
+      }
+    }
+    for (const vid of u.addVideos) {
+      if (!vids.includes(vid)) {
+        vids.push(vid);
+        changed = true;
+      }
+    }
+    if (vids.includes(removedWalnutVideo)) {
+      vids = vids.filter((v) => v !== removedWalnutVideo);
+      changed = true;
+    }
+    if (changed) {
+      updateStmt.run(JSON.stringify(imgs), JSON.stringify(vids), u.id);
+    }
+  }
+}
+__name(ensureProductMediaEnriched, "ensureProductMediaEnriched");
+function seedIfEmpty() {
+  const catCount = db.prepare("SELECT COUNT(*) as c FROM categories").get();
+  if (catCount.c > 0) return;
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const adminEmail = process.env.ADMIN_EMAIL || "admin@kashmirayurveda.in";
+  const adminPass = process.env.ADMIN_PASSWORD || "Kashmir@2026";
+  db.prepare(`
+    INSERT INTO users (id, name, email, phone, password_hash, role, referral_code, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    "usr_admin_01",
+    "Aarav Dar (Admin)",
+    adminEmail.toLowerCase(),
+    "+91 94190 11223",
+    hashPassword(adminPass),
+    "admin",
+    "KASHMIRADMIN",
+    now
+  );
+  db.prepare(`
+    INSERT INTO users (id, name, email, phone, password_hash, role, referral_code, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    "usr_cust_01",
+    "Meera Kapoor",
+    "meera@example.com",
+    "+91 98101 44556",
+    hashPassword("Meera@2026"),
+    "customer",
+    "MEERA10",
+    now
+  );
+  db.prepare(`
+    INSERT INTO addresses (id, user_id, label, full_name, phone, line1, line2, city, state, pincode, is_default)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    "addr_01",
+    "usr_cust_01",
+    "Home",
+    "Meera Kapoor",
+    "+91 98101 44556",
+    "42 Golf Links Avenue",
+    "Near Lodi Gardens",
+    "New Delhi",
+    "Delhi",
+    "110003",
+    1
+  );
+  const categories = [
+    {
+      id: "cat_saffron",
+      name: "Kashmiri Saffron",
+      slug: "kashmiri-saffron",
+      description: "GI-tagged Grade A1 Mongra saffron hand-harvested in the karewa fields of Pampore.",
+      image: "/src/assets/images/cat_saffron_1795009090608.jpg",
+      order: 1
+    },
+    {
+      id: "cat_shilajit",
+      name: "Himalayan Shilajit",
+      slug: "himalayan-shilajit",
+      description: "Gold-grade sun-purified Himalayan Shilajit resin rich in fulvic acid and trace minerals.",
+      image: "/src/assets/images/cat_shilajit_1795009091144.jpg",
+      order: 2
+    },
+    {
+      id: "cat_honey",
+      name: "Natural Honey",
+      slug: "natural-honey",
+      description: "Raw, unheated single-origin Kashmiri White Sulai and wild forest honeys.",
+      image: "/src/assets/images/cat_honey_1795009091555.jpg",
+      order: 3
+    },
+    {
+      id: "cat_dryfruits",
+      name: "Dry Fruits & Nuts",
+      slug: "dry-fruits-nuts",
+      description: "Oil-rich Kashmiri Mamra almonds, snow-white walnut kernels, and orchard figs.",
+      image: "/src/assets/images/cat_dryfruits_1795009092003.jpg",
+      order: 4
+    },
+    {
+      id: "cat_seabuckthorn",
+      name: "Sea Buckthorn",
+      slug: "sea-buckthorn",
+      description: "Sun-dried wild berries & cold-pressed Ladakh sea buckthorn Omega-7 elixirs.",
+      image: "/src/assets/images/real_ladakh_seabuckthorn_1795109970332.jpg",
+      order: 5
+    },
+    {
+      id: "cat_kahwa",
+      name: "Kashmiri Kahwa",
+      slug: "kashmiri-kahwa",
+      description: "Traditional green tea infusions blended with Pampore saffron, cardamom, and cinnamon.",
+      image: "/src/assets/images/cat_kahwa_1795009092269.jpg",
+      order: 6
+    },
+    {
+      id: "cat_herbs",
+      name: "Herbs & Botanicals",
+      slug: "herbs-botanicals",
+      description: "Wildcrafted Himalayan adaptogens, roots, and restorative Ayurvedic formulations.",
+      image: "/src/assets/images/cat_herbs_1795009092952.jpg",
+      order: 7
+    },
+    {
+      id: "cat_oils",
+      name: "Natural Oils",
+      slug: "natural-oils",
+      description: "Wood-pressed Kashmiri sweet almond, saffron kumkumadi, and cedarwood botanical oils.",
+      image: "/src/assets/images/cat_oils_1795009092912.jpg",
+      order: 8
+    }
+  ];
+  const insertCat = db.prepare(`
+    INSERT INTO categories (id, name, slug, description, image_url, sort_order, is_active, seo_title, seo_description)
+    VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)
+  `);
+  for (const c of categories) {
+    insertCat.run(
+      c.id,
+      c.name,
+      c.slug,
+      c.description,
+      c.image,
+      c.order,
+      `${c.name} | Kashmir Ayurveda`,
+      c.description
+    );
+  }
+  const products = [
+    {
+      id: "prod_mongra_saffron",
+      name: "Pampore Grade-A1 Mongra Saffron",
+      slug: "pampore-grade-a1-mongra-saffron",
+      shortDesc: "GI-tagged pure crimson saffron stigmas harvested at dawn in Gundbal, Pampore.",
+      desc: "Cultivated on the mineral-rich karewa alluvial terraces of Pampore, our Grade-A1 Mongra Saffron contains exclusively the deep crimson stigma tips without yellow style fillers. Each batch is ISO-3632 certified for exceptional crocin (colouring strength > 240), picrocrocin (bitterness), and safranal (aroma).",
+      mrp: 1650,
+      price: 1390,
+      sku: "KA-SAF-2G",
+      stock: 64,
+      catId: "cat_saffron",
+      weight: "2g Glass Jar",
+      variants: [
+        { label: "1g Apothecary Jar", weight: "1g", mrp: 890, sellingPrice: 749, sku: "KA-SAF-1G", stock: 45 },
+        { label: "2g Apothecary Jar", weight: "2g", mrp: 1650, sellingPrice: 1390, sku: "KA-SAF-2G", stock: 64 },
+        { label: "5g Collector Tin", weight: "5g", mrp: 3900, sellingPrice: 3250, sku: "KA-SAF-5G", stock: 22 }
+      ],
+      images: ["/src/assets/images/cat_saffron_1795009090608.jpg", "/src/assets/images/hero_kashmir_saffron_1795009089993.jpg"],
+      ingredients: "100% Pure Crocus sativus L. (Grade-A1 Kashmiri Mongra Stigmas)",
+      usage: "Steep 3\u20134 strands in warm milk, water, or Kahwa for 10 minutes before consuming.",
+      specs: [
+        { key: "Origin", value: "Gundbal, Pampore, J&K" },
+        { key: "Certification", value: "GI Tagged \xB7 ISO 3632 Grade I" },
+        { key: "Harvest", value: "Autumn Crop" },
+        { key: "Shelf Life", value: "24 Months" }
+      ],
+      rating: 4.9,
+      reviews: 42,
+      related: ["prod_royal_kahwa", "prod_kumkumadi_oil", "prod_white_sulai_honey"],
+      featured: 1,
+      bestSeller: 1,
+      newArrival: 0,
+      specialOffer: 0
+    },
+    {
+      id: "prod_himalayan_shilajit",
+      name: "Pure Himalayan Gold-Grade Shilajit Resin",
+      slug: "pure-himalayan-gold-grade-shilajit-resin",
+      shortDesc: "Triphala-decocted high-altitude mineral resin (>72% fulvic acid) with brass spoon.",
+      desc: "Sourced from rocky mountain crevices above 16,000 feet in the Greater Himalayas and purified slowly using traditional Ayurvedic Shodhana with Triphala kwath and spring water. Laboratory-tested for heavy metals and standardized for over 72% fulvic acid and 84+ ionic trace minerals.",
+      mrp: 1990,
+      price: 1490,
+      sku: "KA-SHL-20G",
+      stock: 48,
+      catId: "cat_shilajit",
+      weight: "20g Smoked Glass Jar",
+      variants: [
+        { label: "20g Jar + Brass Spoon", weight: "20g", mrp: 1990, sellingPrice: 1490, sku: "KA-SHL-20G", stock: 48 },
+        { label: "40g Value Jar + Brass Spoon", weight: "40g", mrp: 3600, sellingPrice: 2790, sku: "KA-SHL-40G", stock: 19 }
+      ],
+      images: ["/src/assets/images/cat_shilajit_1795009091144.jpg"],
+      ingredients: "100% Purified Asphaltum punjabianum (Himalayan Shilajit Mineral Pitch)",
+      usage: "Dissolve a pea-sized portion (250mg) using the included brass spoon in lukewarm water or milk once daily.",
+      specs: [
+        { key: "Altitude", value: "16,000+ ft Himalayan Ranges" },
+        { key: "Fulvic Acid", value: "> 72% (Lab Verified)" },
+        { key: "Purification", value: "Traditional Agnitapi & Triphala Shodhana" },
+        { key: "Heavy Metal Test", value: "NABL Certified Safe" }
+      ],
+      rating: 4.9,
+      reviews: 67,
+      related: ["prod_ashwagandha_root", "prod_sea_buckthorn_elixir"],
+      featured: 1,
+      bestSeller: 1,
+      newArrival: 0,
+      specialOffer: 1
+    },
+    {
+      id: "prod_white_sulai_honey",
+      name: "Kashmiri White Sulai Raw Forest Honey",
+      slug: "kashmiri-white-sulai-raw-forest-honey",
+      shortDesc: "Rare single-flora raw honey harvested from wild Plectranthus blossoms in Kashmir.",
+      desc: "Harvested once a year during late autumn when wild Sulai (Plectranthus rugosus) shrubs bloom across Himalayan foothills. Unheated, unfiltered, and rich in live pollen enzymes with a delicate creamy crystallization and crisp floral finish.",
+      mrp: 950,
+      price: 780,
+      sku: "KA-HNY-450",
+      stock: 52,
+      catId: "cat_honey",
+      weight: "450g Apothecary Jar",
+      variants: [
+        { label: "250g Glass Jar", weight: "250g", mrp: 580, sellingPrice: 490, sku: "KA-HNY-250", stock: 30 },
+        { label: "450g Glass Jar", weight: "450g", mrp: 950, sellingPrice: 780, sku: "KA-HNY-450", stock: 52 },
+        { label: "900g Family Jar", weight: "900g", mrp: 1750, sellingPrice: 1450, sku: "KA-HNY-900", stock: 16 }
+      ],
+      images: ["/src/assets/images/cat_honey_1795009091555.jpg"],
+      ingredients: "100% Unfiltered Raw Kashmiri White Sulai Honey",
+      usage: "Enjoy 1 teaspoon every morning on an empty stomach, or drizzle over warm Kashmiri Kahwa.",
+      specs: [
+        { key: "Floral Source", value: "Wild Sulai (Plectranthus rugosus)" },
+        { key: "Processing", value: "Cold Extracted \xB7 Unpasteurized" },
+        { key: "Antibiotic Free", value: "NMR & FSSAI Tested" }
+      ],
+      rating: 4.8,
+      reviews: 31,
+      related: ["prod_acacia_honey", "prod_royal_kahwa", "prod_mongra_saffron"],
+      featured: 1,
+      bestSeller: 1,
+      newArrival: 0,
+      specialOffer: 0
+    },
+    {
+      id: "prod_mamra_almonds",
+      name: "Kashmiri Heritage Mamra Almonds",
+      slug: "kashmiri-heritage-mamra-almonds",
+      shortDesc: "Unpolished, high-oil heirloom Mamra almonds from Pulwama orchards.",
+      desc: "Unlike commercial California almonds, indigenous Kashmiri Mamra almonds contain nearly 50% natural almond oil, delivering unmatched crunch, sweet aroma, and brain-nourishing monounsaturated fats ideal for daily Ayurvedic soaking.",
+      mrp: 1290,
+      price: 1090,
+      sku: "KA-DRY-500",
+      stock: 41,
+      catId: "cat_dryfruits",
+      weight: "500g Kraft Tin",
+      variants: [
+        { label: "250g Pack", weight: "250g", mrp: 690, sellingPrice: 580, sku: "KA-DRY-250", stock: 35 },
+        { label: "500g Pack", weight: "500g", mrp: 1290, sellingPrice: 1090, sku: "KA-DRY-500", stock: 41 }
+      ],
+      images: ["/src/assets/images/cat_dryfruits_1795009092003.jpg"],
+      ingredients: "100% Heirloom Kashmiri Mamra Almond Kernels",
+      usage: "Soak 5\u20137 kernels overnight in water, peel in the morning, and consume with warm saffron milk.",
+      specs: [
+        { key: "Orchard", value: "Pulwama & Shopian Valley" },
+        { key: "Natural Oil Content", value: "48%\u201352%" },
+        { key: "Treatment", value: "Unbleached \xB7 Zero Chemical Wash" }
+      ],
+      rating: 4.9,
+      reviews: 24,
+      related: ["prod_snow_walnuts", "prod_almond_saffron_oil"],
+      featured: 0,
+      bestSeller: 1,
+      newArrival: 0,
+      specialOffer: 0
+    },
+    {
+      id: "prod_royal_kahwa",
+      name: "Royal Pampore Saffron Kashmiri Kahwa",
+      slug: "royal-pampore-saffron-kashmiri-kahwa",
+      shortDesc: "Artisanal green tea blended with Mongra saffron, green cardamom, cinnamon & rose petals.",
+      desc: "Our signature winter-warming wellness infusion crafted with hand-rolled Himalayan green tea leaves, Pampore Mongra saffron threads, Malabar green cardamom, Ceylon cinnamon bark, crushed almonds, and sun-dried Damask rose petals.",
+      mrp: 680,
+      price: 560,
+      sku: "KA-KHW-100",
+      stock: 85,
+      catId: "cat_kahwa",
+      weight: "100g Loose Leaf Tin",
+      variants: [
+        { label: "100g Loose Leaf Tin", weight: "100g", mrp: 680, sellingPrice: 560, sku: "KA-KHW-100", stock: 85 },
+        { label: "250g Refill Pouch", weight: "250g", mrp: 1490, sellingPrice: 1190, sku: "KA-KHW-250", stock: 28 }
+      ],
+      images: ["/src/assets/images/cat_kahwa_1795009092269.jpg"],
+      ingredients: "Himalayan Green Tea, Pampore Mongra Saffron, Green Cardamom, Cinnamon, Clove, Rose Petals, Almond Slivers",
+      usage: "Simmer 1 teaspoon per cup in boiling water for 3 minutes. Strain and sweeten lightly with White Sulai Honey.",
+      specs: [
+        { key: "Servings", value: "45\u201350 Cups per 100g" },
+        { key: "Caffeine", value: "Low Natural Green Tea" },
+        { key: "Flavor Profile", value: "Warm Spiced \xB7 Floral Saffron" }
+      ],
+      rating: 4.8,
+      reviews: 53,
+      related: ["prod_mongra_saffron", "prod_white_sulai_honey"],
+      featured: 1,
+      bestSeller: 1,
+      newArrival: 0,
+      specialOffer: 1
+    },
+    {
+      id: "prod_sea_buckthorn_elixir",
+      name: "Ladakh Wild Sea Buckthorn Pulp Elixir",
+      slug: "ladakh-wild-sea-buckthorn-pulp-elixir",
+      shortDesc: "Cold-pressed Himalayan superfruit elixir packed with Omega-3, 6, 7, 9 & Vitamin C.",
+      desc: "Wild-harvested from the Nubra & Suru valleys above 11,000 feet, this 100% pure cold-pressed pulp preserves the rare plant-based Omega-7 fatty acid alongside bioavailable Vitamin C, carotenoids, and flavonoids for cellular skin and gut vitality.",
+      mrp: 890,
+      price: 740,
+      sku: "KA-SBT-300",
+      stock: 37,
+      catId: "cat_seabuckthorn",
+      weight: "300ml Amber Glass Bottle",
+      variants: [
+        { label: "300ml Amber Bottle", weight: "300ml", mrp: 890, sellingPrice: 740, sku: "KA-SBT-300", stock: 37 },
+        { label: "Twin Pack (2 x 300ml)", weight: "600ml", mrp: 1680, sellingPrice: 1360, sku: "KA-SBT-600", stock: 18 }
+      ],
+      images: [
+        "/src/assets/images/cat_seabuckthorn_1795009092482.jpg",
+        "/src/assets/images/real_ladakh_seabuckthorn_1795109970332.jpg"
+      ],
+      ingredients: "99.8% Cold-Pressed Wild Himalayan Sea Buckthorn Berry Pulp (Hippophae rhamnoides)",
+      usage: "Shake well. Dilute 15ml in 150ml room-temperature water every morning. Add honey if desired.",
+      specs: [
+        { key: "Omega Profile", value: "Omega 3, 6, 7 & 9" },
+        { key: "Sugar Added", value: "Zero Added Sugar" },
+        { key: "Bottle", value: "UV-Protective Amber Glass" }
+      ],
+      rating: 4.7,
+      reviews: 19,
+      related: ["prod_ladakh_dried_seabuckthorn", "prod_himalayan_shilajit", "prod_ashwagandha_root"],
+      featured: 1,
+      bestSeller: 0,
+      newArrival: 1,
+      specialOffer: 0
+    },
+    {
+      id: "prod_sea_buckthorn_juice",
+      name: "Kashmir Ayurveda Sea Buckthorn Juice (500 ML)",
+      slug: "kashmir-ayurveda-sea-buckthorn-juice-500ml",
+      shortDesc: "100% pure cold-extracted wild Ladakh Sea Buckthorn juice — no added sugar, color, or flavor.",
+      desc: "Cold-extracted exclusively from wild-harvested Leh-Ladakh Sea Buckthorn berries, Kashmir Ayurveda 100% Pure Sea Buckthorn Juice (500 ML) delivers plant-based Omega 3, 6, 7 & 9 alongside natural Vitamin C and antioxidants. Packed in a protective collector canister with zero added sugar, zero added color, and zero artificial flavor for your daily dose of vitality.",
+      mrp: 1190,
+      price: 960,
+      sku: "KA-SBJ-500",
+      stock: 48,
+      catId: "cat_seabuckthorn",
+      weight: "500ml Bottle & Canister",
+      variants: [
+        { label: "500ml Bottle & Canister", weight: "500ml", mrp: 1190, sellingPrice: 960, sku: "KA-SBJ-500", stock: 48 },
+        { label: "Twin Pack (2 x 500ml)", weight: "1000ml", mrp: 2290, sellingPrice: 1790, sku: "KA-SBJ-1000", stock: 22 }
+      ],
+      images: [
+        "/assets/aistudio/WhatsApp_Image_2026-11-19_at_11.54.26_PM_8829d52b.jpeg",
+        "/assets/aistudio/WhatsApp_Image_2026-11-19_at_11.53.10_PM_8a820621.jpeg",
+        "/src/assets/images/real_ladakh_seabuckthorn_1795109970332.jpg"
+      ],
+      ingredients: "100% Pure Cold-Extracted Wild Ladakh Sea Buckthorn Berries (Hippophae rhamnoides) — No Added Sugar, Color, or Flavor",
+      usage: "Shake well before use. Mix 20–30ml with a glass of water every morning on an empty stomach. Refrigerate after opening and consume within 30 days.",
+      specs: [
+        { key: "Net Volume", value: "500 ML Bottle + Gift Canister" },
+        { key: "Formulation", value: "100% Pure Cold-Extracted Wild Ladakh Juice" },
+        { key: "Additives", value: "No Added Sugar · No Added Color · No Added Flavor" },
+        { key: "Nutrients", value: "Natural Omega 3, 6, 7, 9 & Vitamin C" }
+      ],
+      rating: 4.9,
+      reviews: 31,
+      related: ["prod_ladakh_dried_seabuckthorn", "prod_sea_buckthorn_elixir", "prod_himalayan_shilajit"],
+      featured: 1,
+      bestSeller: 1,
+      newArrival: 1,
+      specialOffer: 1
+    },
+    {
+      id: "prod_ladakh_dried_seabuckthorn",
+      name: "Ladakh Sun-Dried Wild Sea Buckthorn Berries",
+      slug: "ladakh-sun-dried-wild-sea-buckthorn-berries",
+      shortDesc: "Whole solar-dried golden Leh-Ladakh sea buckthorn berries rich in Vitamin C & Omega-7.",
+      desc: "Wildcrafted from thorny alpine shrubs along the Nubra and Indus river valleys of Leh-Ladakh at 11,500+ feet and gently sun-dried to lock in natural Vitamin C, carotenoids, and rare plant Omega-7 fatty acids. Ideal for herbal infusions, smoothies, or steeping with raw Sulai honey.",
+      mrp: 790,
+      price: 640,
+      sku: "KA-SBD-200",
+      stock: 44,
+      catId: "cat_seabuckthorn",
+      weight: "200g Amber Glass Jar",
+      variants: [
+        { label: "200g Amber Glass Jar", weight: "200g", mrp: 790, sellingPrice: 640, sku: "KA-SBD-200", stock: 44 },
+        { label: "400g Value Refill", weight: "400g", mrp: 1480, sellingPrice: 1180, sku: "KA-SBD-400", stock: 21 }
+      ],
+      images: [
+        "/src/assets/images/real_ladakh_seabuckthorn_1795109970332.jpg",
+        "/src/assets/images/cat_seabuckthorn_1795009092482.jpg"
+      ],
+      ingredients: "100% Whole Sun-Dried Ladakh Sea Buckthorn Berries (Hippophae rhamnoides)",
+      usage: "Steep 1 tablespoon in hot water for 5–7 minutes as a tangy herbal tea, or blend whole berries into smoothies.",
+      specs: [
+        { key: "Origin", value: "Nubra & Indus Valley, Ladakh (11,500 ft)" },
+        { key: "Nutrients", value: "Vitamin C · Omega 3, 6, 7 & 9" },
+        { key: "Processing", value: "Whole Solar-Dried · Zero Added Sugar" }
+      ],
+      rating: 4.9,
+      reviews: 23,
+      related: ["prod_sea_buckthorn_elixir", "prod_white_sulai_honey"],
+      featured: 1,
+      bestSeller: 1,
+      newArrival: 1,
+      specialOffer: 0
+    },
+    {
+      id: "prod_ashwagandha_root",
+      name: "Wild Himalayan Ashwagandha & Chamomile Calm",
+      slug: "wild-himalayan-ashwagandha-chamomile-calm",
+      shortDesc: "Whole sun-dried mountain Ashwagandha roots & wild chamomile botanical blend.",
+      desc: "Formulated for evening nervous-system restoration and restorative sleep. Combines wildcrafted mountain Withania somnifera roots rich in withanolides with delicate high-altitude chamomile blossoms.",
+      mrp: 720,
+      price: 590,
+      sku: "KA-HRB-150",
+      stock: 6,
+      catId: "cat_herbs",
+      weight: "150g Ceramic Refill",
+      variants: [
+        { label: "150g Apothecary Pack", weight: "150g", mrp: 720, sellingPrice: 590, sku: "KA-HRB-150", stock: 6 }
+      ],
+      images: ["/src/assets/images/cat_herbs_1795009092952.jpg"],
+      ingredients: "70% Himalayan Ashwagandha Root, 30% Whole Dried Chamomile Flowers",
+      usage: "Steep 1 teaspoon in simmering milk or water for 5 minutes before bedtime.",
+      specs: [
+        { key: "Adaptogen", value: "Full-Spectrum Whole Root" },
+        { key: "Pesticide Test", value: "Zero Synthetic Residues" }
+      ],
+      rating: 4.8,
+      reviews: 14,
+      related: ["prod_himalayan_shilajit", "prod_royal_kahwa"],
+      featured: 0,
+      bestSeller: 0,
+      newArrival: 1,
+      specialOffer: 0
+    },
+    {
+      id: "prod_almond_saffron_oil",
+      name: "Kashmiri Sweet Almond & Saffron Facial Oil",
+      slug: "kashmiri-sweet-almond-saffron-facial-oil",
+      shortDesc: "Wood-pressed Badam Rogan infused slowly with 40 strands of Pampore Mongra saffron.",
+      desc: "A deeply nourishing Kumkumadi-inspired daily facial elixir crafted by cold-pressing Kashmiri sweet almonds in traditional wooden kolhus and solar-macerating Pampore saffron stigmas, vetiver, and wild sandalwood for 21 days.",
+      mrp: 1450,
+      price: 1180,
+      sku: "KA-OIL-50",
+      stock: 29,
+      catId: "cat_oils",
+      weight: "50ml Forest Glass Dropper",
+      variants: [
+        { label: "30ml Dropper", weight: "30ml", mrp: 950, sellingPrice: 790, sku: "KA-OIL-30", stock: 20 },
+        { label: "50ml Dropper", weight: "50ml", mrp: 1450, sellingPrice: 1180, sku: "KA-OIL-50", stock: 29 }
+      ],
+      images: ["/src/assets/images/cat_oils_1795009092912.jpg"],
+      ingredients: "Cold-Pressed Kashmiri Sweet Almond Oil, Crocus sativus (Mongra Saffron), Sandalwood, Vetiver Root, Vitamin E",
+      usage: "Warm 3\u20134 drops between palms and press gently onto damp skin every night.",
+      specs: [
+        { key: "Extraction", value: "Cold Wood-Pressed (< 35\xB0C)" },
+        { key: "Skin Type", value: "All Skin Types \xB7 Non-Comedogenic" },
+        { key: "Formulation", value: "100% Mineral-Oil & Paraben Free" }
+      ],
+      rating: 4.9,
+      reviews: 36,
+      related: ["prod_mongra_saffron", "prod_mamra_almonds"],
+      featured: 1,
+      bestSeller: 0,
+      newArrival: 1,
+      specialOffer: 0
+    },
+    {
+      id: "prod_snow_walnuts",
+      name: "Snow-White Kashmiri Kagzi Walnut Kernels",
+      slug: "snow-white-kashmiri-kagzi-walnut-kernels",
+      shortDesc: "Hand-cracked extra-light butterfly walnut halves rich in plant Omega-3.",
+      desc: "Harvested from century-old Kagzi walnut trees in Anantnag and Pulwama, hand-shelled to preserve intact snow-white butterfly halves without bitter tannins or artificial bleaching.",
+      mrp: 980,
+      price: 820,
+      sku: "KA-WLN-500",
+      stock: 34,
+      catId: "cat_dryfruits",
+      weight: "500g Vacuum Pouch",
+      variants: [
+        { label: "500g Vacuum Pack", weight: "500g", mrp: 980, sellingPrice: 820, sku: "KA-WLN-500", stock: 34 }
+      ],
+      images: ["/src/assets/images/cat_dryfruits_1795009092003.jpg"],
+      ingredients: "100% Natural Kashmiri Walnut Kernels (Juglans regia)",
+      usage: "Enjoy 4\u20135 halves daily as a brain-boosting snack or soak alongside Mamra almonds.",
+      specs: [
+        { key: "Grade", value: "Snow-White Light Halves" },
+        { key: "Origin", value: "Anantnag, Kashmir" }
+      ],
+      rating: 4.8,
+      reviews: 17,
+      related: ["prod_mamra_almonds", "prod_white_sulai_honey"],
+      featured: 0,
+      bestSeller: 0,
+      newArrival: 1,
+      specialOffer: 0
+    },
+    {
+      id: "prod_acacia_honey",
+      name: "Kashmir Valley Raw Acacia Honey",
+      slug: "kashmir-valley-raw-acacia-honey",
+      shortDesc: "Crystal-clear, slow-crystallizing floral nectar from Himalayan Robinia blossoms.",
+      desc: "Light, silky, and naturally low-glycemic acacia nectar collected from high-altitude Kashmir meadows. Remains fluid longer than wildflower honey and pairs effortlessly with herbal teas.",
+      mrp: 820,
+      price: 690,
+      sku: "KA-ACH-450",
+      stock: 8,
+      catId: "cat_honey",
+      weight: "450g Glass Jar",
+      variants: [
+        { label: "450g Glass Jar", weight: "450g", mrp: 820, sellingPrice: 690, sku: "KA-ACH-450", stock: 8 }
+      ],
+      images: ["/src/assets/images/cat_honey_1795009091555.jpg"],
+      ingredients: "100% Pure Unheated Kashmiri Acacia Blossom Honey",
+      usage: "Stir into lukewarm herbal tea, warm water with lemon, or morning porridge.",
+      specs: [
+        { key: "Origin", value: "Budgam & Kupwara Meadows" },
+        { key: "Moisture", value: "< 18.5% Raw Grade" }
+      ],
+      rating: 4.7,
+      reviews: 11,
+      related: ["prod_white_sulai_honey", "prod_royal_kahwa"],
+      featured: 0,
+      bestSeller: 0,
+      newArrival: 0,
+      specialOffer: 1
+    },
+    {
+      id: "prod_kumkumadi_oil",
+      name: "Saffron & Cedarwood Abhyanga Body Oil",
+      slug: "saffron-cedarwood-abhyanga-body-oil",
+      shortDesc: "Warming Ayurvedic daily self-massage oil with Himalayan Deodar cedar & saffron.",
+      desc: "Crafted for daily Abhyanga ritual. Cold-pressed sesame and sweet almond base infused with Himalayan Deodar cedarwood, ashwagandha root, and Pampore saffron to ground Vata dosha and deeply hydrate winter skin.",
+      mrp: 1150,
+      price: 940,
+      sku: "KA-ABY-100",
+      stock: 25,
+      catId: "cat_oils",
+      weight: "100ml Glass Bottle",
+      variants: [
+        { label: "100ml Bottle", weight: "100ml", mrp: 1150, sellingPrice: 940, sku: "KA-ABY-100", stock: 25 }
+      ],
+      images: ["/src/assets/images/cat_oils_1795009092912.jpg"],
+      ingredients: "Wood-pressed Sesame Oil, Sweet Almond Oil, Himalayan Cedarwood, Ashwagandha, Mongra Saffron",
+      usage: "Warm bottle in hot water, massage generously from head to toe 20 minutes before a warm bath.",
+      specs: [
+        { key: "Dosha Focus", value: "Vata Pacifying" },
+        { key: "Aroma", value: "Earthy Deodar & Warm Saffron" }
+      ],
+      rating: 4.8,
+      reviews: 15,
+      related: ["prod_almond_saffron_oil", "prod_ashwagandha_root"],
+      featured: 0,
+      bestSeller: 0,
+      newArrival: 0,
+      specialOffer: 1
+    },
+    {
+      id: "prod_saffron_ritual_box",
+      name: "The Pampore Harvest Ritual Gift Box",
+      slug: "pampore-harvest-ritual-gift-box",
+      shortDesc: "Curated set of 2g Mongra Saffron, 100g Royal Kahwa, and 250g White Sulai Honey.",
+      desc: "An heirloom wellness gift box celebrating the autumn harvest of Pampore. Includes Grade-A1 Mongra Saffron (2g), Royal Saffron Kahwa Loose Leaf (100g), and Kashmiri White Sulai Raw Honey (250g) in rigid linen-textured presentation packaging.",
+      mrp: 2920,
+      price: 2390,
+      sku: "KA-GFT-01",
+      stock: 22,
+      catId: "cat_saffron",
+      weight: "Curated 3-Piece Gift Set",
+      variants: [
+        { label: "3-Piece Heritage Gift Box", weight: "352g Total", mrp: 2920, sellingPrice: 2390, sku: "KA-GFT-01", stock: 22 }
+      ],
+      images: ["/src/assets/images/hero_kashmir_saffron_1795009089993.jpg", "/src/assets/images/cat_saffron_1795009090608.jpg"],
+      ingredients: "Mongra Saffron (2g), Royal Saffron Kahwa (100g), White Sulai Honey (250g)",
+      usage: "Brew 1 cup of Royal Kahwa, steep 2 saffron strands, and finish with half a teaspoon of raw Sulai honey.",
+      specs: [
+        { key: "Packaging", value: "Rigid Artisanal Gift Box" },
+        { key: "Occasion", value: "Festive & Corporate Gifting" }
+      ],
+      rating: 5,
+      reviews: 28,
+      related: ["prod_mongra_saffron", "prod_royal_kahwa", "prod_white_sulai_honey"],
+      featured: 1,
+      bestSeller: 0,
+      newArrival: 1,
+      specialOffer: 1
+    }
+  ];
+  const insertProd = db.prepare(`
+    INSERT INTO products (
+      id, name, slug, short_description, description, mrp, selling_price, discount_percent,
+      sku, stock_quantity, low_stock_threshold, category_id, weight, variants_json, images_json, videos_json,
+      ingredients, usage_instructions, specifications_json, rating_avg, review_count,
+      seo_title, seo_description, related_ids_json,
+      is_featured, is_best_seller, is_new_arrival, is_special_offer, is_active, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+  `);
+  for (const p of products) {
+    const discount = Math.round((p.mrp - p.price) / p.mrp * 100);
+    insertProd.run(
+      p.id,
+      p.name,
+      p.slug,
+      p.shortDesc,
+      p.desc,
+      p.mrp,
+      p.price,
+      discount,
+      p.sku,
+      p.stock,
+      10,
+      p.catId,
+      p.weight,
+      JSON.stringify(p.variants),
+      JSON.stringify(p.images),
+      JSON.stringify(p.videos || []),
+      p.ingredients,
+      p.usage,
+      JSON.stringify(p.specs),
+      p.rating,
+      p.reviews,
+      `${p.name} | Kashmir Ayurveda`,
+      p.shortDesc,
+      JSON.stringify(p.related),
+      p.featured,
+      p.bestSeller,
+      p.newArrival,
+      p.specialOffer,
+      now
+    );
+  }
+  const insertBanner = db.prepare(`
+    INSERT INTO banners (id, title, subtitle, cta_text, cta_link, image_url, placement, is_active, sort_order)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
+  `);
+  insertBanner.run(
+    "ban_hero_1",
+    "Pure Harvest from the Heart of Pampore",
+    "GI-tagged Grade-A1 Mongra Saffron, Sun-Purified Himalayan Shilajit, and Raw Forest Honey crafted in small batches.",
+    "Explore Collection",
+    "/shop",
+    "/src/assets/images/kashmir_snow_mountains_1795109569476.jpg",
+    "hero",
+    1
+  );
+  insertBanner.run(
+    "ban_offer_1",
+    "Autumn Harvest Ritual Set \u2014 Save \u20B9530",
+    "Pair Pampore Grade-A1 Saffron with Royal Kahwa and Raw White Sulai Honey in our signature linen gift box.",
+    "Shop Ritual Box",
+    "/product/pampore-harvest-ritual-gift-box",
+    "/src/assets/images/cat_kahwa_1795009092269.jpg",
+    "offer",
+    2
+  );
+  const nextYear = new Date(Date.now() + 365 * 86400 * 1e3).toISOString().slice(0, 10);
+  const insertCoupon = db.prepare(`
+    INSERT INTO coupons (id, code, discount_type, discount_value, min_order_amount, max_discount, usage_limit, used_count, expires_at, is_active)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+  `);
+  insertCoupon.run("cpn_1", "PAMPORE10", "percent", 10, 999, 500, 1e3, 14, nextYear);
+  insertCoupon.run("cpn_2", "WELCOME200", "flat", 200, 1500, 200, 500, 8, nextYear);
+  const insertRev = db.prepare(`
+    INSERT INTO reviews (id, product_id, user_id, customer_name, rating, title, comment, is_approved, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
+  `);
+  insertRev.run(
+    "rev_01",
+    "prod_mongra_saffron",
+    "usr_cust_01",
+    "Meera Kapoor \xB7 New Delhi",
+    5,
+    "Unmistakable Pampore aroma within seconds",
+    "Just three strands turned warm milk deep golden-amber within ten minutes. No broken yellow tips at all\u2014clearly genuine Grade-A1 Mongra.",
+    now
+  );
+  insertRev.run(
+    "rev_02",
+    "prod_himalayan_shilajit",
+    null,
+    "Dr. Vikramjit Singh \xB7 Chandigarh",
+    5,
+    "Clean lab profile and authentic resin consistency",
+    "Dissolves cleanly in lukewarm water with zero grit or synthetic smell. The Triphala purification makes a noticeable difference in daily energy.",
+    now
+  );
+  insertRev.run(
+    "rev_03",
+    "prod_white_sulai_honey",
+    null,
+    "Ananya Deshmukh \xB7 Pune",
+    5,
+    "Creamy floral texture unlike store honey",
+    "We replaced refined sugar in our morning Kahwa with White Sulai honey. Delicate herbal notes and gently crystallized exactly like raw honey should.",
+    now
+  );
+  const insertPin = db.prepare(`
+    INSERT INTO pincode_rates (pincode_prefix, region_name, serviceable, cod_available, estimated_days, shipping_charge)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `);
+  insertPin.run("19", "Jammu & Kashmir Valley", 1, 1, "1\u20132 Business Days", 49);
+  insertPin.run("11", "Delhi NCR", 1, 1, "2\u20133 Business Days", 69);
+  insertPin.run("40", "Mumbai & Maharashtra", 1, 1, "3\u20134 Business Days", 79);
+  insertPin.run("56", "Bengaluru & Karnataka", 1, 1, "3\u20135 Business Days", 79);
+  insertPin.run("60", "Chennai & Tamil Nadu", 1, 1, "4\u20135 Business Days", 89);
+  insertPin.run("70", "Kolkata & West Bengal", 1, 1, "3\u20135 Business Days", 79);
+  insertPin.run("38", "Ahmedabad & Gujarat", 1, 1, "3\u20134 Business Days", 79);
+  insertPin.run("50", "Hyderabad & Telangana", 1, 1, "3\u20135 Business Days", 79);
+  const insertOrder = db.prepare(`
+    INSERT INTO orders (
+      id, order_number, user_id, customer_name, customer_email, customer_phone,
+      shipping_address_json, items_json, subtotal, discount_amount, coupon_code,
+      shipping_charge, gst_amount, total_amount, payment_method, payment_status,
+      order_status, tracking_number, shipping_partner, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const daysAgo = /* @__PURE__ */ __name((d) => new Date(Date.now() - d * 86400 * 1e3).toISOString(), "daysAgo");
+  insertOrder.run(
+    "ord_1001",
+    "KA-2026-1001",
+    "usr_cust_01",
+    "Meera Kapoor",
+    "meera@example.com",
+    "+91 98101 44556",
+    JSON.stringify({
+      fullName: "Meera Kapoor",
+      phone: "+91 98101 44556",
+      email: "meera@example.com",
+      line1: "42 Golf Links Avenue",
+      line2: "Near Lodi Gardens",
+      city: "New Delhi",
+      state: "Delhi",
+      pincode: "110003"
+    }),
+    JSON.stringify([
+      {
+        productId: "prod_mongra_saffron",
+        name: "Pampore Grade-A1 Mongra Saffron",
+        sku: "KA-SAF-2G",
+        variantLabel: "2g Apothecary Jar",
+        price: 1390,
+        quantity: 1,
+        image: "/src/assets/images/cat_saffron_1795009090608.jpg"
+      },
+      {
+        productId: "prod_royal_kahwa",
+        name: "Royal Pampore Saffron Kashmiri Kahwa",
+        sku: "KA-KHW-100",
+        variantLabel: "100g Loose Leaf Tin",
+        price: 560,
+        quantity: 1,
+        image: "/src/assets/images/cat_kahwa_1795009092269.jpg"
+      }
+    ]),
+    1950,
+    195,
+    "PAMPORE10",
+    0,
+    188,
+    1755,
+    "cod",
+    "paid",
+    "delivered",
+    "BD-KASH-882410",
+    "Blue Dart Express",
+    daysAgo(5),
+    daysAgo(2)
+  );
+  insertOrder.run(
+    "ord_1002",
+    "KA-2026-1002",
+    "usr_cust_01",
+    "Meera Kapoor",
+    "meera@example.com",
+    "+91 98101 44556",
+    JSON.stringify({
+      fullName: "Meera Kapoor",
+      phone: "+91 98101 44556",
+      email: "meera@example.com",
+      line1: "42 Golf Links Avenue",
+      city: "New Delhi",
+      state: "Delhi",
+      pincode: "110003"
+    }),
+    JSON.stringify([
+      {
+        productId: "prod_himalayan_shilajit",
+        name: "Pure Himalayan Gold-Grade Shilajit Resin",
+        sku: "KA-SHL-20G",
+        variantLabel: "20g Jar + Brass Spoon",
+        price: 1490,
+        quantity: 1,
+        image: "/src/assets/images/cat_shilajit_1795009091144.jpg"
+      }
+    ]),
+    1490,
+    0,
+    null,
+    0,
+    160,
+    1490,
+    "cod",
+    "pending",
+    "shipped",
+    "DLV-9910432",
+    "Delhivery Surface",
+    daysAgo(2),
+    daysAgo(1)
+  );
+  insertOrder.run(
+    "ord_1003",
+    "KA-2026-1003",
+    null,
+    "Rohan Sharma",
+    "rohan.sharma@example.com",
+    "+91 98200 77889",
+    JSON.stringify({
+      fullName: "Rohan Sharma",
+      phone: "+91 98200 77889",
+      email: "rohan.sharma@example.com",
+      line1: "14 Pali Hill",
+      city: "Mumbai",
+      state: "Maharashtra",
+      pincode: "400050"
+    }),
+    JSON.stringify([
+      {
+        productId: "prod_saffron_ritual_box",
+        name: "The Pampore Harvest Ritual Gift Box",
+        sku: "KA-GFT-01",
+        variantLabel: "3-Piece Heritage Gift Box",
+        price: 2390,
+        quantity: 2,
+        image: "/src/assets/images/hero_kashmir_saffron_1795009089993.jpg"
+      }
+    ]),
+    4780,
+    0,
+    null,
+    0,
+    512,
+    4780,
+    "cod",
+    "pending",
+    "confirmed",
+    null,
+    "Blue Dart Express",
+    daysAgo(1),
+    daysAgo(1)
+  );
+  const insertBlog = db.prepare(`
+    INSERT INTO blog_posts (id, title, slug, excerpt, content, image_url, author, published_at, is_published)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
+  `);
+  insertBlog.run(
+    "blg_01",
+    "Why Pampore Karewa Soil Produces the World\u2019s Finest Saffron",
+    "pampore-karewa-soil-saffron",
+    "Inside the autumn dawn harvest in Gundbal, Pampore, where alluvial limestone terraces create unmatched crocin potency.",
+    "Every October, as crisp Himalayan air settles across Pulwama district, purple Crocus sativus blossoms blanket the karewa plateau of Pampore. Harvested exclusively by hand before sunrise to protect volatile safranal oils, only the three crimson stigmas\u2014known locally as Mongra\u2014are separated and shade-dried over gentle charcoal warmth. At Kashmir Ayurveda, every jar is traceable to our Gundbal cooperative and tested under ISO 3632 standards.",
+    "/src/assets/images/story_pampore_valley_1795009090173.jpg",
+    "Dr. Farooq Ahmad, Botanical Lead",
+    daysAgo(10)
+  );
+  insertBlog.run(
+    "blg_02",
+    "How to Identify Pure Himalayan Shilajit Resin at Home",
+    "identify-pure-himalayan-shilajit",
+    "Four traditional Ayurvedic purity tests\u2014from flame resilience to warm-water solubility\u2014explained clearly.",
+    "Authentic Shilajit is a mineral-rich exudate formed over centuries from compressed high-altitude botanical matter. Genuine resin softens gently in warm palms, dissolves completely in lukewarm water into a clear reddish-gold tea without gritty sediment, and never catches fire when exposed to a flame. Always insist on NABL heavy-metal lab verification and Triphala-decocted Shodhana.",
+    "/src/assets/images/cat_shilajit_1795009091144.jpg",
+    "Vaidya Sunita Raina",
+    daysAgo(6)
+  );
+  insertBlog.run(
+    "blg_03",
+    "The Winter Ritual of Authentic Kashmiri Kahwa",
+    "winter-ritual-kashmiri-kahwa",
+    "Step-by-step preparation of traditional samovar-style Kahwa with Mongra saffron, cardamom, and raw White Sulai honey.",
+    "More than a beverage, Kashmiri Kahwa is centuries-old Himalayan warmth in a cup. Begin by simmering green cardamom pods and Ceylon cinnamon bark in spring water before steeping delicate green tea leaves. Finish each porcelain cup with crushed Mamra almonds, three strands of Pampore saffron, and a spoon of unheated White Sulai honey once cooled slightly below 50\xB0C.",
+    "/src/assets/images/cat_kahwa_1795009092269.jpg",
+    "Kashmir Ayurveda Editorial",
+    daysAgo(3)
+  );
+  db.prepare(`
+    INSERT INTO wholesale_enquiries (id, enquiry_type, business_name, contact_name, phone, email, required_products, required_quantity, message, status, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?)
+  `).run(
+    "whs_01",
+    "wholesale",
+    "Veda Wellness Apothecary Pvt Ltd",
+    "Karan Malhotra",
+    "+91 98111 22004",
+    "karan@vedawellness.in",
+    "Pampore Grade-A1 Mongra Saffron (2g & 5g), Pure Himalayan Shilajit Resin",
+    "250 Jars / Month",
+    "Looking for GI-tagged saffron COA documents and wholesale tier pricing for our 6 Mumbai & Bengaluru stores.",
+    daysAgo(1)
+  );
+  const defaultSettings = {
+    brandName: "Kashmir Ayurveda",
+    tagline: "Tradition \u2022 Purity \u2022 Trust",
+    announcementText: "Complimentary Express Shipping on Orders Above \u20B91,499 \xB7 Use Code PAMPORE10 for 10% Off",
+    announcementEnabled: true,
+    address: "Gundbal, Pampore, Pulwama, Jammu & Kashmir, India \u2013 191103",
+    phone: "+91 9055369177",
+    whatsappNumber: "919419011223",
+    supportEmail: "care@kashmirayurveda.in",
+    gstin: "01BWKPJ3264J1ZL",
+    defaultShippingCharge: 79,
+    freeShippingThreshold: 1499,
+    defaultShippingPartner: "Blue Dart Express",
+    gstRatePercent: 12,
+    heroEyebrow: "Gundbal, Pampore \xB7 Est. Himalayan Heritage",
+    storyTitle: "Rooted in the Karewa Terraces of Pampore",
+    storySubtitle: "From high-altitude wildcrafters and family saffron growers straight to your daily ritual.",
+    storyBody: "Born in Gundbal, Pampore\u2014India\u2019s historic saffron capital\u2014Kashmir Ayurveda partners directly with third-generation crocus cultivators, forest beekeepers, and Ayurvedic vaidyas. Every jar is cold-processed, small-batch sealed, and third-party lab verified so nothing stands between the Himalayas and your home.",
+    storyImageUrl: "/src/assets/images/story_pampore_valley_1795009090173.jpg",
+    whyChooseItems: [
+      { title: "GI-Tagged Pampore Provenance", detail: "Direct harvest partnerships in Gundbal with traceable batch codes on every saffron jar." },
+      { title: "NABL Lab & Purity Certified", detail: "ISO-3632 saffron potency, NMR honey purity, and heavy-metal tested Himalayan Shilajit." },
+      { title: "Small-Batch Cold Processing", detail: "Wood-pressed oils and unheated raw honeys preserve delicate enzymes and botanical aroma." },
+      { title: "Pan-India Insured Dispatch", detail: "Tamper-evident glass apothecary packaging dispatched within 24 hours from Kashmir." }
+    ],
+    instagramHandle: "@kashmirayurveda.in",
+    seoTitle: "Kashmir Ayurveda | Pure Himalayan Saffron, Shilajit & Wellness",
+    seoDescription: "Shop GI-tagged Kashmiri Mongra saffron, Himalayan Shilajit resin, raw Sulai honey, and wild botanical wellness sourced from Pampore, Kashmir.",
+    googleAnalyticsId: "",
+    metaPixelId: "",
+    googleSearchConsoleTag: ""
+  };
+  db.prepare("INSERT INTO site_settings (key, value) VALUES (?, ?)").run(
+    "main",
+    JSON.stringify(defaultSettings)
+  );
+}
+__name(seedIfEmpty, "seedIfEmpty");
+export {
+  db,
+  initDatabase,
+  uid
+};

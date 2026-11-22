@@ -1,0 +1,887 @@
+import type {
+  Address,
+  AdminDashboardData,
+  Banner,
+  BlogPost,
+  Category,
+  ContactEnquiry,
+  Coupon,
+  NotificationLog,
+  Order,
+  OrderTrackingInfo,
+  PincodeRule,
+  Product,
+  Review,
+  ShippingAddress,
+  SiteSettings,
+  User,
+  WholesaleEnquiry,
+} from '../types';
+import { auth } from '../firebase';
+import {
+  addAddressInFirestore,
+  createOrderInFirestore,
+  deleteAddressInFirestore,
+  deleteReviewInFirestore,
+  fetchAddressesFromFirestore,
+  fetchFirestoreCatalogOverrides,
+  fetchFirestoreReviewsForProduct,
+  fetchMyOrdersFromFirestore,
+  fetchOrderTrackingFromFirestore,
+  fetchWishlistIdsFromFirestore,
+  submitContactInFirestore,
+  submitReviewInFirestore,
+  submitWholesaleInFirestore,
+  subscribeNewsletterInFirestore,
+  toggleWishlistInFirestore,
+  updateReviewInFirestore,
+} from './firestoreStore';
+import { resolveAutoFestivalCoupon } from './kashmirSeasonsAndFestivals';
+
+export function formatINR(amount: number): string {
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    maximumFractionDigits: 0,
+  }).format(Math.round(amount));
+}
+
+export function buildWhatsAppLink(phone: string, text: string): string {
+  const digits = phone.replace(/\D/g, '') || '919419011223';
+  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+}
+
+async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
+  const res = await fetch(url, {
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(options.headers || {}),
+    },
+    ...options,
+  });
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error(`API unavailable (${res.status})`);
+  }
+  const data = (await res.json().catch(() => ({}))) as T & { error?: string };
+  if (!res.ok) {
+    throw new Error(data.error || `Request failed (${res.status})`);
+  }
+  return data;
+}
+
+function isBackendUnavailableError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  return (
+    msg.includes('API unavailable') ||
+    msg.includes('Failed to fetch') ||
+    msg.includes('NetworkError') ||
+    msg.includes('Request failed (404)') ||
+    msg.includes('Request failed (502)') ||
+    msg.includes('Request failed (503)')
+  );
+}
+
+const STATIC_GOOGLE_SIGNIN_MSG =
+  'Please sign in with Google first to save your order or request.';
+
+const DEFAULT_SITE_SETTINGS: SiteSettings = {
+  brandName: 'Kashmir Ayurveda',
+  tagline: 'Pure Himalayan Saffron, Shilajit & Wild Botanicals',
+  announcementText: 'GI-Tagged Pampore Saffron · Free Pan-India Shipping above ₹999',
+  announcementEnabled: true,
+  address: 'Gundbal, Pampore, District Pulwama, Jammu & Kashmir 191103',
+  phone: '+91 9055369177',
+  whatsappNumber: '+91 9055369177',
+  supportEmail: 'kashmirveda@gmail.com',
+  gstin: '01BWKPJ3264J1ZL',
+  defaultShippingCharge: 79,
+  freeShippingThreshold: 999,
+  defaultShippingPartner: 'Blue Dart Express',
+  gstRatePercent: 12,
+  heroEyebrow: 'Direct From Gundbal, Pampore · Est. Heritage Harvest',
+  storyTitle: 'Rooted in the Karewa Terraces of Pampore',
+  storySubtitle: 'Small-batch Himalayan formulations harvested at peak potency.',
+  storyBody:
+    'Every batch is sourced directly from Pampore growers, Ladakh sea buckthorn harvesters, and high-altitude forest apiaries.',
+  storyImageUrl: '/src/assets/images/story_pampore_valley_1795009090173.jpg',
+  whyChooseItems: [],
+  instagramHandle: '@kashmirayurveda.in',
+  seoTitle: 'Kashmir Ayurveda | Pure Himalayan Saffron & Wellness',
+  seoDescription:
+    'Shop GI-tagged Kashmiri Mongra saffron, Himalayan Shilajit resin, raw Sulai honey, and wild botanical wellness.',
+  googleAnalyticsId: '',
+  metaPixelId: '',
+  googleSearchConsoleTag: '',
+};
+
+async function getFallbackCatalog() {
+  const overrides = await fetchFirestoreCatalogOverrides().catch(() => ({
+    categories: null,
+    products: null,
+    reviews: null,
+    settings: null,
+  }));
+  const categories = overrides.categories ?? [];
+  const products = overrides.products ?? [];
+  const reviews = overrides.reviews ?? [];
+  const settings: SiteSettings = {
+    ...DEFAULT_SITE_SETTINGS,
+    ...(overrides.settings || {}),
+  };
+  return {
+    settings,
+    categories,
+    banners: [] as Banner[],
+    products,
+    reviews,
+    blogs: [] as BlogPost[],
+  };
+}
+
+export const api = {
+  // Storefront
+  getStorefront: async () => {
+    try {
+      return await request<{
+        settings: SiteSettings;
+        categories: Category[];
+        banners: Banner[];
+        products: Product[];
+        reviews: Review[];
+        blogs: BlogPost[];
+      }>('/api/storefront');
+    } catch {
+      return getFallbackCatalog();
+    }
+  },
+
+  getProducts: async (params: Record<string, string>) => {
+    const qs = new URLSearchParams(params).toString();
+    try {
+      return await request<{ products: Product[] }>(`/api/products${qs ? `?${qs}` : ''}`);
+    } catch {
+      const { products } = await getFallbackCatalog();
+      let filtered = [...products].filter((p) => p.isActive);
+      if (params.category && params.category !== 'all') {
+        filtered = filtered.filter(
+          (p) => p.categorySlug === params.category || p.categoryId === params.category
+        );
+      }
+      if (params.search?.trim()) {
+        const q = params.search.trim().toLowerCase();
+        filtered = filtered.filter(
+          (p) =>
+            p.name.toLowerCase().includes(q) ||
+            p.shortDescription.toLowerCase().includes(q) ||
+            p.ingredients.toLowerCase().includes(q) ||
+            (p.categoryName || '').toLowerCase().includes(q)
+        );
+      }
+      if (params.minPrice && !Number.isNaN(Number(params.minPrice))) {
+        const min = Number(params.minPrice);
+        filtered = filtered.filter((p) => p.sellingPrice >= min);
+      }
+      if (params.maxPrice && !Number.isNaN(Number(params.maxPrice))) {
+        const max = Number(params.maxPrice);
+        filtered = filtered.filter((p) => p.sellingPrice <= max);
+      }
+      if (params.tag === 'featured') filtered = filtered.filter((p) => p.isFeatured);
+      if (params.tag === 'bestseller') filtered = filtered.filter((p) => p.isBestSeller);
+      if (params.tag === 'new') filtered = filtered.filter((p) => p.isNewArrival);
+      if (params.tag === 'offer') filtered = filtered.filter((p) => p.isSpecialOffer);
+
+      if (params.sort === 'price_asc') {
+        filtered.sort((a, b) => a.sellingPrice - b.sellingPrice);
+      } else if (params.sort === 'price_desc') {
+        filtered.sort((a, b) => b.sellingPrice - a.sellingPrice);
+      } else if (params.sort === 'rating') {
+        filtered.sort((a, b) => b.ratingAvg - a.ratingAvg);
+      } else if (params.sort === 'newest') {
+        filtered.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      } else {
+        filtered.sort(
+          (a, b) =>
+            Number(b.isBestSeller) - Number(a.isBestSeller) ||
+            b.createdAt.localeCompare(a.createdAt)
+        );
+      }
+      return { products: filtered };
+    }
+  },
+
+  getProductBySlug: async (slug: string) => {
+    try {
+      const expressRes = await request<{
+        product: Product;
+        reviews: Review[];
+        relatedProducts: Product[];
+      }>(`/api/products/${encodeURIComponent(slug)}`);
+
+      const fsReviews = await fetchFirestoreReviewsForProduct(expressRes.product.id).catch(
+        () => [] as Review[]
+      );
+      if (fsReviews.length === 0) {
+        return expressRes;
+      }
+
+      const seenIds = new Set(fsReviews.map((r) => r.id));
+      const seenKeys = new Set(
+        fsReviews.map(
+          (r) =>
+            `${r.customerName.trim().toLowerCase()}::${r.title.trim().toLowerCase()}::${r.comment
+              .trim()
+              .slice(0, 60)
+              .toLowerCase()}`
+        )
+      );
+
+      const merged = [
+        ...fsReviews,
+        ...expressRes.reviews.filter((r) => {
+          const sig = `${r.customerName.trim().toLowerCase()}::${r.title
+            .trim()
+            .toLowerCase()}::${r.comment.trim().slice(0, 60).toLowerCase()}`;
+          return !seenIds.has(r.id) && !seenKeys.has(sig);
+        }),
+      ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+      const ratingAvg =
+        merged.length > 0
+          ? Number((merged.reduce((s, r) => s + r.rating, 0) / merged.length).toFixed(1))
+          : expressRes.product.ratingAvg;
+
+      return {
+        product: { ...expressRes.product, ratingAvg, reviewCount: merged.length },
+        reviews: merged,
+        relatedProducts: expressRes.relatedProducts,
+      };
+    } catch {
+      const { products } = await getFallbackCatalog();
+      const product = products.find((p) => p.slug === slug || p.id === slug);
+      if (!product) {
+        throw new Error('Product not found');
+      }
+      const fsReviews = (await fetchFirestoreReviewsForProduct(product.id).catch(() => [])).sort(
+        (a, b) => b.createdAt.localeCompare(a.createdAt)
+      );
+      const relatedProducts = products
+        .filter((p) => p.id !== product.id && (product.relatedIds.includes(p.id) || p.categoryId === product.categoryId))
+        .slice(0, 4);
+      const ratingAvg =
+        fsReviews.length > 0
+          ? Number((fsReviews.reduce((s, r) => s + r.rating, 0) / fsReviews.length).toFixed(1))
+          : product.ratingAvg;
+      return {
+        product: { ...product, ratingAvg, reviewCount: fsReviews.length },
+        reviews: fsReviews,
+        relatedProducts,
+      };
+    }
+  },
+
+  submitReview: async (
+    productId: string,
+    payload: { customerName: string; rating: number; title: string; comment: string }
+  ) => {
+    if (auth.currentUser) {
+      const review = await submitReviewInFirestore(productId, payload);
+      const current = await fetchFirestoreReviewsForProduct(productId).catch(() => [review]);
+      const avg =
+        current.length > 0
+          ? Number((current.reduce((sum, r) => sum + r.rating, 0) / current.length).toFixed(1))
+          : review.rating;
+      // Best-effort sync to Express backend if running
+      request('/api/products/' + encodeURIComponent(productId) + '/reviews', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }).catch(() => {});
+      return { review, ratingAvg: avg, reviewCount: current.length };
+    }
+
+    try {
+      return await request<{ review: Review; ratingAvg?: number; reviewCount?: number }>(
+        `/api/products/${encodeURIComponent(productId)}/reviews`,
+        {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        }
+      );
+    } catch (err) {
+      if (isBackendUnavailableError(err)) {
+        throw new Error(STATIC_GOOGLE_SIGNIN_MSG);
+      }
+      throw err;
+    }
+  },
+
+  updateReview: async (
+    reviewId: string,
+    payload: { rating: number; title: string; comment: string }
+  ) => {
+    if (auth.currentUser) {
+      return updateReviewInFirestore(reviewId, payload);
+    }
+    throw new Error(STATIC_GOOGLE_SIGNIN_MSG);
+  },
+
+  deleteReview: async (reviewId: string) => {
+    if (auth.currentUser) {
+      await deleteReviewInFirestore(reviewId);
+      return { ok: true };
+    }
+    throw new Error(STATIC_GOOGLE_SIGNIN_MSG);
+  },
+
+  validateCoupon: async (code: string, subtotal: number) => {
+    try {
+      return await request<{ coupon: Coupon; discountAmount: number }>('/api/coupons/validate', {
+        method: 'POST',
+        body: JSON.stringify({ code, subtotal }),
+      });
+    } catch (err) {
+      if (!isBackendUnavailableError(err)) throw err;
+      const fallback = resolveAutoFestivalCoupon(code, subtotal, new Date());
+      if (fallback?.found) {
+        if (!fallback.valid || !fallback.coupon) {
+          throw new Error(fallback.error || 'Coupon requirements not met.');
+        }
+        return {
+          coupon: fallback.coupon,
+          discountAmount: fallback.discountAmount ?? 0,
+        };
+      }
+      throw new Error('Invalid or inactive coupon code.');
+    }
+  },
+
+  checkPincode: async (code: string) => {
+    try {
+      return await request<{
+        pincode: string;
+        serviceable: boolean;
+        codAvailable: boolean;
+        regionName: string;
+        estimatedDays: string;
+        shippingCharge: number;
+        freeShippingThreshold: number;
+        shippingPartner: string;
+      }>(`/api/pincode/${encodeURIComponent(code)}`);
+    } catch (err) {
+      if (!isBackendUnavailableError(err)) throw err;
+      const cleaned = code.replace(/\D/g, '');
+      if (cleaned.length !== 6) {
+        throw new Error('Please enter a valid 6-digit Indian pincode.');
+      }
+      return {
+        pincode: cleaned,
+        serviceable: true,
+        codAvailable: true,
+        regionName: 'Pan-India Express Zone',
+        estimatedDays: '4–6 Business Days',
+        shippingCharge: DEFAULT_SITE_SETTINGS.defaultShippingCharge,
+        freeShippingThreshold: DEFAULT_SITE_SETTINGS.freeShippingThreshold,
+        shippingPartner: DEFAULT_SITE_SETTINGS.defaultShippingPartner,
+      };
+    }
+  },
+
+  trackAbandonedCart: async (payload: {
+    sessionId: string;
+    email?: string;
+    phone?: string;
+    items: unknown[];
+    subtotal: number;
+  }) => {
+    try {
+      return await request<{ ok: boolean }>('/api/cart/abandoned', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    } catch {
+      return { ok: true };
+    }
+  },
+
+  // Auth & Account
+  me: async () => {
+    try {
+      return await request<{ user: User | null }>('/api/auth/me');
+    } catch {
+      return { user: null };
+    }
+  },
+
+  login: (payload: { email: string; password: string; adminOnly?: boolean }) =>
+    request<{ user: User }>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  register: (payload: {
+    name: string;
+    email: string;
+    phone?: string;
+    password: string;
+    referredBy?: string;
+  }) =>
+    request<{ user: User }>('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  logout: async () => {
+    try {
+      return await request<{ ok: boolean }>('/api/auth/logout', { method: 'POST' });
+    } catch {
+      return { ok: true };
+    }
+  },
+
+  updateProfile: (payload: {
+    name?: string;
+    phone?: string;
+    currentPassword?: string;
+    newPassword?: string;
+  }) =>
+    request<{ user: User }>('/api/auth/profile', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+
+  getAddresses: async () => {
+    if (auth.currentUser) {
+      const addresses = await fetchAddressesFromFirestore(auth.currentUser.uid);
+      return { addresses };
+    }
+    try {
+      return await request<{ addresses: Address[] }>('/api/account/addresses');
+    } catch (err) {
+      if (isBackendUnavailableError(err)) return { addresses: [] };
+      throw err;
+    }
+  },
+
+  addAddress: async (payload: Omit<Address, 'id' | 'userId'>) => {
+    if (auth.currentUser) {
+      const address = await addAddressInFirestore(auth.currentUser.uid, payload);
+      return { address };
+    }
+    try {
+      return await request<{ address: Address }>('/api/account/addresses', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    } catch (err) {
+      if (isBackendUnavailableError(err)) throw new Error(STATIC_GOOGLE_SIGNIN_MSG);
+      throw err;
+    }
+  },
+
+  deleteAddress: async (id: string) => {
+    if (auth.currentUser) {
+      await deleteAddressInFirestore(auth.currentUser.uid, id);
+      return { ok: true };
+    }
+    try {
+      return await request<{ ok: boolean }>(`/api/account/addresses/${id}`, { method: 'DELETE' });
+    } catch (err) {
+      if (isBackendUnavailableError(err)) throw new Error(STATIC_GOOGLE_SIGNIN_MSG);
+      throw err;
+    }
+  },
+
+  getMyOrders: async () => {
+    if (auth.currentUser) {
+      const orders = await fetchMyOrdersFromFirestore(auth.currentUser.uid);
+      return { orders };
+    }
+    try {
+      return await request<{ orders: Order[] }>('/api/account/orders');
+    } catch (err) {
+      if (isBackendUnavailableError(err)) return { orders: [] };
+      throw err;
+    }
+  },
+
+  getMyWishlist: async () => {
+    if (auth.currentUser) {
+      const ids = await fetchWishlistIdsFromFirestore(auth.currentUser.uid);
+      const { products } = await getFallbackCatalog();
+      return { products: products.filter((p) => ids.includes(p.id)) };
+    }
+    try {
+      return await request<{ products: Product[] }>('/api/account/wishlist');
+    } catch (err) {
+      if (isBackendUnavailableError(err)) return { products: [] };
+      throw err;
+    }
+  },
+
+  toggleWishlist: async (productId: string) => {
+    if (auth.currentUser) {
+      const wishlisted = await toggleWishlistInFirestore(auth.currentUser.uid, productId);
+      return { wishlisted };
+    }
+    try {
+      return await request<{ wishlisted: boolean }>('/api/account/wishlist/toggle', {
+        method: 'POST',
+        body: JSON.stringify({ productId }),
+      });
+    } catch (err) {
+      if (isBackendUnavailableError(err)) throw new Error(STATIC_GOOGLE_SIGNIN_MSG);
+      throw err;
+    }
+  },
+
+  // Payments & Orders
+  getPaymentConfig: async () => {
+    try {
+      return await request<{ razorpayConfigured: boolean; keyId: string | null }>(
+        '/api/payments/config'
+      );
+    } catch {
+      return { razorpayConfigured: false, keyId: null };
+    }
+  },
+
+  createRazorpayOrder: (payload: {
+    items: { productId: string; variantLabel: string; quantity: number }[];
+    couponCode?: string;
+    shippingAddress: ShippingAddress;
+  }) =>
+    request<{ razorpayOrderId: string; amount: number; keyId: string }>(
+      '/api/payments/razorpay/create-order',
+      { method: 'POST', body: JSON.stringify(payload) }
+    ),
+
+  verifyRazorpayPayment: (payload: {
+    razorpay_order_id: string;
+    razorpay_payment_id: string;
+    razorpay_signature: string;
+    shippingAddress: ShippingAddress;
+    items: { productId: string; variantLabel: string; quantity: number }[];
+    couponCode?: string;
+    paymentMethod: 'razorpay' | 'upi' | 'card' | 'netbanking';
+    sessionId?: string;
+  }) =>
+    request<{ order: Order }>('/api/payments/razorpay/verify', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  placeCodOrder: async (payload: {
+    shippingAddress: ShippingAddress;
+    items: { productId: string; variantLabel: string; quantity: number }[];
+    couponCode?: string;
+    sessionId?: string;
+  }) => {
+    // Prefer Firebase Firestore when user is authenticated via Google
+    if (auth.currentUser) {
+      const { products, settings } = await getFallbackCatalog();
+      const lineItems = payload.items.map((item) => {
+        const product = products.find((p) => p.id === item.productId);
+        if (!product) throw new Error('Cart item no longer exists.');
+        const variant =
+          product.variants.find((v) => v.label === item.variantLabel) || product.variants[0];
+        return {
+          productId: product.id,
+          name: product.name,
+          sku: variant ? variant.sku : product.sku,
+          variantLabel: variant ? variant.label : item.variantLabel,
+          price: variant ? variant.sellingPrice : product.sellingPrice,
+          quantity: item.quantity,
+          image: product.images[0] || '',
+        };
+      });
+
+      const subtotal = lineItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
+      let discountAmount = 0;
+      let validCouponCode: string | null = null;
+      if (payload.couponCode?.trim()) {
+        const couponRes = resolveAutoFestivalCoupon(payload.couponCode.trim(), subtotal, new Date());
+        if (couponRes?.found && couponRes.valid && couponRes.coupon) {
+          discountAmount = couponRes.discountAmount ?? 0;
+          validCouponCode = couponRes.coupon.code;
+        }
+      }
+      const netSubtotal = Math.max(0, subtotal - discountAmount);
+      const shippingCharge =
+        netSubtotal >= settings.freeShippingThreshold ? 0 : settings.defaultShippingCharge;
+      const totalAmount = netSubtotal + shippingCharge;
+      const gstAmount = Math.round(
+        (netSubtotal * settings.gstRatePercent) / (100 + settings.gstRatePercent)
+      );
+
+      const order = await createOrderInFirestore({
+        shippingAddress: payload.shippingAddress,
+        items: lineItems,
+        subtotal,
+        discountAmount,
+        couponCode: validCouponCode,
+        shippingCharge,
+        gstAmount,
+        totalAmount,
+        paymentMethod: 'cod',
+        shippingPartner: settings.defaultShippingPartner,
+      });
+
+      // Mirror best-effort to Express if backend is live
+      request('/api/orders', {
+        method: 'POST',
+        body: JSON.stringify({ ...payload, paymentMethod: 'cod' }),
+      }).catch(() => {});
+
+      return { order };
+    }
+
+    try {
+      return await request<{ order: Order }>('/api/orders', {
+        method: 'POST',
+        body: JSON.stringify({ ...payload, paymentMethod: 'cod' }),
+      });
+    } catch (err) {
+      if (isBackendUnavailableError(err)) {
+        throw new Error(STATIC_GOOGLE_SIGNIN_MSG);
+      }
+      throw err;
+    }
+  },
+
+  trackOrder: async (orderNumber: string) => {
+    try {
+      return await request<{ order: Order; tracking?: OrderTrackingInfo }>(
+        `/api/orders/track/${encodeURIComponent(orderNumber)}`
+      );
+    } catch (err) {
+      if (!isBackendUnavailableError(err)) throw err;
+      const fsResult = await fetchOrderTrackingFromFirestore(orderNumber).catch(() => null);
+      if (fsResult) return fsResult;
+      throw new Error('Order not found. Check your Kashmir Ayurveda order number.');
+    }
+  },
+
+  requestReturn: (orderNumber: string, payload: { reason: string; email?: string }) =>
+    request<{ order: Order }>(`/api/orders/${encodeURIComponent(orderNumber)}/return`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  // Enquiries
+  submitWholesale: async (payload: Record<string, string>) => {
+    if (auth.currentUser) {
+      const res = await submitWholesaleInFirestore(payload);
+      request('/api/wholesale', { method: 'POST', body: JSON.stringify(payload) }).catch(() => {});
+      return res;
+    }
+    try {
+      return await request<{ ok: boolean; id: string }>('/api/wholesale', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    } catch (err) {
+      if (isBackendUnavailableError(err)) throw new Error(STATIC_GOOGLE_SIGNIN_MSG);
+      throw err;
+    }
+  },
+
+  submitContact: async (payload: Record<string, string>) => {
+    if (auth.currentUser) {
+      const res = await submitContactInFirestore(payload);
+      request('/api/contact', { method: 'POST', body: JSON.stringify(payload) }).catch(() => {});
+      return res;
+    }
+    try {
+      return await request<{ ok: boolean; id: string }>('/api/contact', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    } catch (err) {
+      if (isBackendUnavailableError(err)) throw new Error(STATIC_GOOGLE_SIGNIN_MSG);
+      throw err;
+    }
+  },
+
+  subscribeNewsletter: async (email: string) => {
+    if (auth.currentUser) {
+      const res = await subscribeNewsletterInFirestore(email);
+      request('/api/newsletter', { method: 'POST', body: JSON.stringify({ email }) }).catch(() => {});
+      return res;
+    }
+    try {
+      return await request<{ ok: boolean; message: string }>('/api/newsletter', {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+      });
+    } catch (err) {
+      if (isBackendUnavailableError(err)) throw new Error(STATIC_GOOGLE_SIGNIN_MSG);
+      throw err;
+    }
+  },
+
+  // Admin
+  adminUploadImage: (fileName: string, dataUrl: string) =>
+    request<{ url: string; mediaType?: 'image' | 'video' }>('/api/admin/upload', {
+      method: 'POST',
+      body: JSON.stringify({ fileName, dataUrl }),
+    }),
+  adminUploadMedia: (fileName: string, dataUrl: string) =>
+    request<{ url: string; mediaType?: 'image' | 'video' }>('/api/admin/upload', {
+      method: 'POST',
+      body: JSON.stringify({ fileName, dataUrl }),
+    }),
+
+  adminDashboard: () => request<AdminDashboardData>('/api/admin/dashboard'),
+
+  adminGetProducts: () => request<{ products: Product[] }>('/api/admin/products'),
+  adminCreateProduct: (payload: Record<string, unknown>) =>
+    request<{ product: Product }>('/api/admin/products', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  adminUpdateProduct: (id: string, payload: Record<string, unknown>) =>
+    request<{ product: Product }>(`/api/admin/products/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  adminDeleteProduct: (id: string) =>
+    request<{ ok: boolean }>(`/api/admin/products/${id}`, { method: 'DELETE' }),
+
+  adminGetCategories: () => request<{ categories: Category[] }>('/api/admin/categories'),
+  adminCreateCategory: (payload: Record<string, unknown>) =>
+    request<{ category: Category }>('/api/admin/categories', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  adminUpdateCategory: (id: string, payload: Record<string, unknown>) =>
+    request<{ category: Category }>(`/api/admin/categories/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  adminDeleteCategory: (id: string) =>
+    request<{ ok: boolean }>(`/api/admin/categories/${id}`, { method: 'DELETE' }),
+
+  adminGetOrders: () => request<{ orders: Order[] }>('/api/admin/orders'),
+  adminUpdateOrder: (
+    id: string,
+    payload: {
+      orderStatus?: string;
+      paymentStatus?: string;
+      trackingNumber?: string;
+      shippingPartner?: string;
+    }
+  ) =>
+    request<{ order: Order; notifications: NotificationLog[] }>(`/api/admin/orders/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  adminGetNotifications: (orderId?: string) =>
+    request<{
+      notifications: NotificationLog[];
+      channels?: {
+        emailConfigured: boolean;
+        whatsappConfigured: boolean;
+        webhookConfigured: boolean;
+      };
+    }>(`/api/admin/notifications${orderId ? `?orderId=${encodeURIComponent(orderId)}` : ''}`),
+  adminNotifyOrder: (id: string) =>
+    request<{ notifications: NotificationLog[] }>(`/api/admin/orders/${id}/notify`, {
+      method: 'POST',
+    }),
+
+  adminGetCustomers: () =>
+    request<{ customers: (User & { orderCount: number; totalSpent: number })[] }>(
+      '/api/admin/customers'
+    ),
+
+  adminGetCoupons: () => request<{ coupons: Coupon[] }>('/api/admin/coupons'),
+  adminCreateCoupon: (payload: Record<string, unknown>) =>
+    request<{ coupon: Coupon }>('/api/admin/coupons', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  adminUpdateCoupon: (id: string, payload: Record<string, unknown>) =>
+    request<{ coupon: Coupon }>(`/api/admin/coupons/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  adminDeleteCoupon: (id: string) =>
+    request<{ ok: boolean }>(`/api/admin/coupons/${id}`, { method: 'DELETE' }),
+
+  adminGetBanners: () => request<{ banners: Banner[] }>('/api/admin/banners'),
+  adminCreateBanner: (payload: Record<string, unknown>) =>
+    request<{ banner: Banner }>('/api/admin/banners', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  adminUpdateBanner: (id: string, payload: Record<string, unknown>) =>
+    request<{ banner: Banner }>(`/api/admin/banners/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  adminDeleteBanner: (id: string) =>
+    request<{ ok: boolean }>(`/api/admin/banners/${id}`, { method: 'DELETE' }),
+
+  adminGetReviews: () => request<{ reviews: Review[] }>('/api/admin/reviews'),
+  adminToggleReview: (id: string, isApproved: boolean) =>
+    request<{ review: Review }>(`/api/admin/reviews/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ isApproved }),
+    }),
+  adminDeleteReview: (id: string) =>
+    request<{ ok: boolean }>(`/api/admin/reviews/${id}`, { method: 'DELETE' }),
+
+  adminGetEnquiries: () =>
+    request<{
+      wholesale: WholesaleEnquiry[];
+      contact: ContactEnquiry[];
+      newsletter: { id: string; email: string; created_at: string }[];
+      abandonedCarts: {
+        id: string;
+        sessionId: string;
+        customerEmail: string;
+        customerPhone: string;
+        items: { name: string; quantity: number; price: number }[];
+        subtotal: number;
+        recovered: boolean;
+        updatedAt: string;
+      }[];
+    }>('/api/admin/enquiries'),
+
+  adminUpdateWholesale: (id: string, status: string, adminNotes: string) =>
+    request<{ enquiry: WholesaleEnquiry }>(`/api/admin/wholesale/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ status, adminNotes }),
+    }),
+  adminUpdateContact: (id: string, status: string) =>
+    request<{ enquiry: ContactEnquiry }>(`/api/admin/contact/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ status }),
+    }),
+
+  adminGetPincodes: () => request<{ pincodes: PincodeRule[] }>('/api/admin/pincodes'),
+  adminSavePincode: (payload: PincodeRule) =>
+    request<{ pincode: PincodeRule }>('/api/admin/pincodes', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  adminDeletePincode: (prefix: string) =>
+    request<{ ok: boolean }>(`/api/admin/pincodes/${prefix}`, { method: 'DELETE' }),
+
+  adminGetBlogs: () => request<{ posts: BlogPost[] }>('/api/admin/blog'),
+  adminCreateBlog: (payload: Record<string, unknown>) =>
+    request<{ post: BlogPost }>('/api/admin/blog', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  adminDeleteBlog: (id: string) =>
+    request<{ ok: boolean }>(`/api/admin/blog/${id}`, { method: 'DELETE' }),
+
+  adminGetSettings: () => request<{ settings: SiteSettings }>('/api/admin/settings'),
+  adminSaveSettings: (settings: SiteSettings) =>
+    request<{ settings: SiteSettings }>('/api/admin/settings', {
+      method: 'PUT',
+      body: JSON.stringify(settings),
+    }),
+};

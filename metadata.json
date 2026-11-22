@@ -1,0 +1,6 @@
+{
+  "name": "Kashmir Ayurveda",
+  "description": "Authentic Himalayan botanicals, Grade-A1 Pampore saffron, pure Shilajit, raw Kashmir honey, and artisanal wellness e-commerce platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
