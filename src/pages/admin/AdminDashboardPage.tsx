@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   BarChart3,
   Bell,
+  Download,
   ExternalLink,
   FolderTree,
   Lock,
@@ -275,6 +276,22 @@ export function AdminDashboardPage() {
             </button>
           </div>
 
+          <div className="p-3.5 rounded-lg bg-[#EBF1F5] border border-[#D2DEE6] space-y-2">
+            <p className="text-xs font-semibold text-[#0F1F28]">
+              Hostinger PHP + HTML Package Ready
+            </p>
+            <p className="text-[11px] text-[#3E5360]">
+              Download the standalone PHP storefront, GST invoice generator &amp; PHP admin panel (.zip) and upload directly to Hostinger <span className="font-mono">public_html</span>.
+            </p>
+            <a
+              href="/kashmir-ayurveda-php-website.zip"
+              download="kashmir-ayurveda-php-website.zip"
+              className="w-full py-2.5 px-4 bg-[#E6AA3A] hover:bg-[#edb952] text-[#07242C] text-xs font-bold rounded-lg flex items-center justify-center gap-2 transition-colors"
+            >
+              <Download className="w-4 h-4 shrink-0" /> Download PHP + HTML Website (.zip)
+            </a>
+          </div>
+
           <div className="text-center">
             <Link to="/" className="text-xs text-[#647987] hover:text-[#0F1F28]">
               ← Return to Customer Storefront
@@ -335,6 +352,13 @@ export function AdminDashboardPage() {
         </div>
 
         <div className="pt-6 border-t border-[#155464] space-y-2 text-xs">
+          <a
+            href="/kashmir-ayurveda-php-website.zip"
+            download="kashmir-ayurveda-php-website.zip"
+            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#E6AA3A] text-[#07242C] font-bold hover:bg-[#edb952]"
+          >
+            <Download className="w-3.5 h-3.5 shrink-0" /> Download PHP Website (.zip)
+          </a>
           <Link
             to="/"
             className="flex items-center gap-2 px-3 py-2 rounded-lg text-[#F6F9FB]/80 hover:bg-[#0D3B49]"

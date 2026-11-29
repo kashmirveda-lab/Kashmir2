@@ -348,6 +348,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <Link to="/admin" className="text-[#E6AA3A] hover:underline">
                   {ui.footer.adminConsole}
                 </Link>
+                <a
+                  href="/kashmir-ayurveda-php-website.zip"
+                  download="kashmir-ayurveda-php-website.zip"
+                  className="text-[#E6AA3A] hover:underline"
+                >
+                  PHP Website (.zip)
+                </a>
               </div>
             </div>
           </div>
