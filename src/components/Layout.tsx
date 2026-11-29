@@ -67,9 +67,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       {/* 3-Zone Top Bar Contract */}
       <header className="sticky top-0 z-40 bg-[#F6F9FB]/95 backdrop-blur-md border-b border-[#D2DEE6] shadow-[0_1px_0_0_rgba(198,134,39,0.16)] no-print">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[58px] sm:h-[68px] flex items-center justify-between gap-2 sm:gap-5 lg:gap-8">
-          {/* Zone 1: Brand Wordmark / Logo */}
-          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[72px] sm:h-[84px] flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
+          {/* Zone 1: Prominent Brand Logo */}
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -81,17 +81,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <Link
               to="/"
               aria-label={settings.brandName}
-              className="inline-flex items-center whitespace-nowrap min-w-0 shrink"
+              className="inline-flex items-center whitespace-nowrap min-w-0 shrink-0"
             >
               {!logoError ? (
-                <img
-                  src="/assets/aistudio/WhatsApp_Image_2026-11-19_at_7.53.57_PM_a9ed166b.jpeg"
-                  alt={settings.brandName}
-                  onError={() => setLogoError(true)}
-                  className="h-7 sm:h-10 lg:h-11 max-w-[118px] sm:max-w-none w-auto object-contain mix-blend-multiply"
-                />
+                <div className="bg-white rounded-xl px-2 sm:px-2.5 py-1 border border-[#D2DEE6] shadow-xs flex items-center">
+                  <img
+                    src="/assets/aistudio/WhatsApp_Image_2026-11-19_at_7.53.57_PM_a9ed166b.jpeg"
+                    alt={settings.brandName}
+                    onError={() => setLogoError(true)}
+                    className="h-12 sm:h-14 lg:h-[62px] max-w-[175px] sm:max-w-[230px] w-auto object-contain"
+                  />
+                </div>
               ) : (
-                <span className="font-display text-lg sm:text-2xl lg:text-[26px] font-semibold tracking-tight text-[#0D3B49] truncate">
+                <span className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0D3B49] truncate">
                   {settings.brandName}
                 </span>
               )}
@@ -101,7 +103,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           {/* Zone 2: 5 Concise Single-Line Nav Links */}
           <nav
             aria-label="Primary"
-            className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#3E5360]"
+            className="hidden lg:flex items-center gap-4 xl:gap-6 text-[13px] xl:text-sm font-medium text-[#3E5360]"
           >
             {navItems.map((item) => (
               <Link
@@ -118,18 +120,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
 
-          {/* Zone 3: Single-line Utility, Language Selector & Primary Bag Action */}
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            <div className="hidden sm:block">
-              <LanguageSelector variant="compact" />
+          {/* Zone 3: Visible Search Bar, Language Selector & Bag Action */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="hidden md:block">
+              <Search variant="header" />
             </div>
             <div className="hidden sm:block">
-              <Search variant="header" />
+              <LanguageSelector variant="compact" />
             </div>
             <Link
               to="/wishlist"
               aria-label="Wishlist"
-              className="hidden sm:flex relative w-9 h-9 sm:w-10 sm:h-10 rounded-lg items-center justify-center text-[#0F1F28] hover:bg-[#EBF1F5] transition-colors"
+              className="hidden sm:flex relative w-9 h-9 rounded-lg items-center justify-center text-[#0F1F28] hover:bg-[#EBF1F5] transition-colors"
             >
               <Heart className="w-4 h-4" />
               {wishlistIds.length > 0 && (
@@ -141,19 +143,24 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <Link
               to={user?.role === 'admin' ? '/admin' : '/account'}
               aria-label="Account"
-              className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center text-[#0F1F28] hover:bg-[#EBF1F5] transition-colors"
+              className="w-9 h-9 rounded-lg flex items-center justify-center text-[#0F1F28] hover:bg-[#EBF1F5] transition-colors"
             >
               <UserIcon className="w-4 h-4" />
             </Link>
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-2 sm:px-4 sm:py-2.5 rounded-lg bg-[#0D3B49] text-[#F6F9FB] text-[11px] sm:text-xs font-semibold hover:bg-[#155464] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-lg bg-[#0D3B49] text-[#F6F9FB] text-[11px] sm:text-xs font-semibold hover:bg-[#155464] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <ShoppingBag className="w-3.5 h-3.5 text-[#E6AA3A]" />
               <span className="tabular-nums">{ui.nav.bag} ({cartCount})</span>
             </button>
           </div>
+        </div>
+
+        {/* Dedicated Always-Visible Mobile Header Search Bar */}
+        <div className="md:hidden border-t border-[#EBF1F5] px-3 py-2 bg-[#F6F9FB]/95">
+          <Search variant="header-mobile" />
         </div>
 
         {/* Mobile Drawer */}
@@ -243,11 +250,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
             <div className="space-y-4">
-              <div className="inline-block bg-[#F6F9FB] rounded-lg px-3 py-2 border border-[#D2DEE6]/50">
+              <div className="inline-block bg-white rounded-xl px-3.5 py-2 border border-[#D2DEE6] shadow-sm">
                 <img
                   src="/assets/aistudio/WhatsApp_Image_2026-11-19_at_7.53.57_PM_a9ed166b.jpeg"
                   alt={settings.brandName}
-                  className="h-9 w-auto object-contain mix-blend-multiply"
+                  className="h-14 sm:h-16 w-auto object-contain"
                 />
               </div>
               <p className="text-xs tracking-widest uppercase text-[#E6AA3A] flex items-center gap-1.5">

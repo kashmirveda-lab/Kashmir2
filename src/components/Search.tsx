@@ -12,7 +12,7 @@ import { useStore } from '../context/StoreContext';
 import { useLanguage } from '../context/LanguageContext';
 
 interface SearchProps {
-  variant?: 'header' | 'mobile';
+  variant?: 'header' | 'header-mobile' | 'mobile';
   onNavigate?: () => void;
 }
 
@@ -60,7 +60,7 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
     setActiveIndex(-1);
   }, [location.pathname, location.search]);
 
-  // Global keyboard shortcut (`/` or `Cmd/Ctrl + K`) to open header search & Escape to close
+  // Global keyboard shortcut (`/` or `Cmd/Ctrl + K`) to focus header search & Escape to close
   useEffect(() => {
     if (variant !== 'header') return;
 
@@ -80,6 +80,7 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
       } else if (e.key === 'Escape' && open) {
         e.preventDefault();
         setOpen(false);
+        inputRef.current?.blur();
       }
     };
 
@@ -89,7 +90,7 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
 
   // Outside click closes header popover
   useEffect(() => {
-    if (!open || variant !== 'header') return;
+    if (!open || variant === 'mobile') return;
 
     const handleClickOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
@@ -100,12 +101,6 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [open, variant]);
-
-  useEffect(() => {
-    if (open) {
-      setTimeout(() => inputRef.current?.focus(), 20);
-    }
-  }, [open]);
 
   const normalizedQuery = query.trim().toLowerCase();
 
@@ -225,7 +220,7 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
           shortcutHint: 'खोलने के लिए / दबाएँ',
         }
       : {
-          openLabel: 'Search products or categories',
+          openLabel: 'Search Kashmiri botanicals or wellness items',
           allCategories: 'All Categories',
           matchingCategories: 'Categories',
           popularCategories: 'Browse Categories',
@@ -329,106 +324,122 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
   let runningIndex = 0;
 
   return (
-    <div ref={containerRef} className="relative flex items-center">
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        aria-expanded={open}
-        aria-controls="header-search-panel"
-        aria-label={copy.openLabel}
-        title={copy.shortcutHint}
-        className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+    <div ref={containerRef} className={`relative ${variant === 'header-mobile' ? 'w-full' : 'flex items-center'}`}>
+      <form
+        onSubmit={handleSubmit}
+        className={`flex items-center gap-2 bg-white border rounded-xl transition-all ${
           open
-            ? 'bg-[#0D3B49] text-[#F6F9FB]'
-            : 'text-[#0F1F28] hover:bg-[#EBF1F5]'
+            ? 'border-[#0D3B49] ring-2 ring-[#0D3B49]/15'
+            : 'border-[#D2DEE6] hover:border-[#0D3B49]/60'
+        } ${
+          variant === 'header-mobile'
+            ? 'w-full px-3 py-1.5'
+            : 'w-48 lg:w-56 xl:w-64 px-3 py-1.5 shadow-xs'
         }`}
       >
-        {open ? <X className="w-4 h-4" /> : <SearchIcon className="w-4 h-4" />}
-      </button>
+        <SearchIcon className="w-4 h-4 text-[#0D3B49] shrink-0" />
+        <input
+          ref={inputRef}
+          type="search"
+          value={query}
+          onFocus={() => setOpen(true)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setActiveIndex(-1);
+            if (!open) setOpen(true);
+          }}
+          onKeyDown={handleInputKeyDown}
+          placeholder={ui.nav.searchPlaceholder}
+          aria-label={copy.openLabel}
+          title={copy.shortcutHint}
+          className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-[#0F1F28] placeholder:text-[#647987] focus:outline-none py-0.5"
+        />
+        {query ? (
+          <button
+            type="button"
+            onClick={() => {
+              setQuery('');
+              setActiveIndex(-1);
+              inputRef.current?.focus();
+            }}
+            aria-label={copy.clearLabel}
+            className="p-0.5 text-[#647987] hover:text-[#0F1F28] cursor-pointer shrink-0"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        ) : (
+          variant === 'header' && (
+            <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-[#647987] bg-[#F6F9FB] border border-[#D2DEE6] rounded">
+              /
+            </kbd>
+          )
+        )}
+        <button
+          type="submit"
+          aria-label={ui.nav.searchBtn}
+          className="px-2.5 py-1 bg-[#0D3B49] text-[#F6F9FB] text-[11px] font-semibold rounded-lg hover:bg-[#155464] transition-colors shrink-0 cursor-pointer"
+        >
+          {ui.nav.searchBtn}
+        </button>
+      </form>
 
       {open && (
         <div
-          id="header-search-panel"
+          id={variant === 'header-mobile' ? 'mobile-header-search-panel' : 'header-search-panel'}
           role="dialog"
           aria-label={copy.openLabel}
-          className="fixed inset-x-0 top-[68px] z-50 border-t border-b border-[#D2DEE6] bg-[#F6F9FB] shadow-xl"
+          className={`fixed inset-x-0 z-50 border-t border-b border-[#D2DEE6] bg-[#F6F9FB] shadow-xl ${
+            variant === 'header-mobile' ? 'top-[126px] sm:top-[138px]' : 'top-[72px] sm:top-[84px]'
+          }`}
         >
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-4">
-            {/* Search Input Bar */}
-            <form onSubmit={handleSubmit} className="flex items-center gap-2 bg-white border border-[#D2DEE6] rounded-xl px-3.5 py-2 focus-within:border-[#0D3B49] transition-colors">
-              <SearchIcon className="w-4 h-4 text-[#647987] shrink-0" />
-              <input
-                ref={inputRef}
-                type="search"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setActiveIndex(-1);
-                }}
-                onKeyDown={handleInputKeyDown}
-                placeholder={ui.nav.searchPlaceholder}
-                aria-label={copy.openLabel}
-                className="flex-1 bg-transparent text-sm text-[#0F1F28] placeholder:text-[#647987] focus:outline-none py-1.5"
-              />
-              {query && (
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-4">
+            {/* Category Scope Switcher & Close */}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
                 <button
                   type="button"
                   onClick={() => {
-                    setQuery('');
-                    setActiveIndex(-1);
-                    inputRef.current?.focus();
-                  }}
-                  aria-label={copy.clearLabel}
-                  className="p-1 text-[#647987] hover:text-[#0F1F28] cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-              <button
-                type="submit"
-                className="px-4 py-2 bg-[#0D3B49] text-[#F6F9FB] text-xs font-semibold rounded-lg hover:bg-[#155464] transition-colors shrink-0 cursor-pointer"
-              >
-                {ui.nav.searchBtn}
-              </button>
-            </form>
-
-            {/* Category Scope Switcher (Zero-Pill Square Tabs) */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedCategorySlug('all');
-                  setActiveIndex(-1);
-                }}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold border whitespace-nowrap transition-colors cursor-pointer ${
-                  selectedCategorySlug === 'all'
-                    ? 'bg-[#0D3B49] text-[#F6F9FB] border-[#0D3B49]'
-                    : 'bg-white text-[#3E5360] border-[#D2DEE6] hover:border-[#0D3B49] hover:text-[#0F1F28]'
-                }`}
-              >
-                {copy.allCategories}
-              </button>
-              {localizedCategories.map(({ raw, localized }) => (
-                <button
-                  key={raw.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategorySlug(raw.slug);
+                    setSelectedCategorySlug('all');
                     setActiveIndex(-1);
                   }}
-                  className={`px-3 py-1.5 rounded-md text-xs font-medium border whitespace-nowrap transition-colors cursor-pointer ${
-                    selectedCategorySlug === raw.slug
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold border whitespace-nowrap transition-colors cursor-pointer ${
+                    selectedCategorySlug === 'all'
                       ? 'bg-[#0D3B49] text-[#F6F9FB] border-[#0D3B49]'
                       : 'bg-white text-[#3E5360] border-[#D2DEE6] hover:border-[#0D3B49] hover:text-[#0F1F28]'
                   }`}
                 >
-                  {localized.name}
+                  {copy.allCategories}
                 </button>
-              ))}
+                {localizedCategories.map(({ raw, localized }) => (
+                  <button
+                    key={raw.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedCategorySlug(raw.slug);
+                      setActiveIndex(-1);
+                    }}
+                    className={`px-3 py-1.5 rounded-md text-xs font-medium border whitespace-nowrap transition-colors cursor-pointer ${
+                      selectedCategorySlug === raw.slug
+                        ? 'bg-[#0D3B49] text-[#F6F9FB] border-[#0D3B49]'
+                        : 'bg-white text-[#3E5360] border-[#D2DEE6] hover:border-[#0D3B49] hover:text-[#0F1F28]'
+                    }`}
+                  >
+                    {localized.name}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label={copy.closeLabel}
+                className="p-1.5 rounded-lg bg-white border border-[#D2DEE6] text-[#3E5360] hover:text-[#0F1F28] shrink-0 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
             {/* Instant Search Results Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 pt-1 max-h-[60vh] overflow-y-auto">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 pt-1 max-h-[58vh] overflow-y-auto">
               {/* Left Column: Matching / Popular Categories */}
               <div className="md:col-span-4 space-y-2">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#C97A16]">

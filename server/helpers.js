@@ -75,6 +75,7 @@ export function mapProduct(row) {
     videos: safeJson(row.videos_json, []),
     ingredients: String(row.ingredients ?? ''),
     usageInstructions: String(row.usage_instructions ?? ''),
+    benefits: safeJson(row.benefits_json, []),
     specifications: safeJson(row.specifications_json, []),
     ratingAvg: Number(row.rating_avg ?? 5.0),
     reviewCount: Number(row.review_count ?? 0),

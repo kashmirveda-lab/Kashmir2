@@ -40,6 +40,7 @@ export function AdminProductEditor({
   const [variants, setVariants] = useState<ProductVariant[]>(product?.variants || []);
   const [ingredients, setIngredients] = useState(product?.ingredients || '');
   const [usageInstructions, setUsageInstructions] = useState(product?.usageInstructions || '');
+  const [benefitsText, setBenefitsText] = useState((product?.benefits || []).join('\n'));
   const [specifications, setSpecifications] = useState<ProductSpecification[]>(
     product?.specifications || [{ key: 'Origin', value: 'Pampore, Kashmir' }]
   );
@@ -118,6 +119,10 @@ export function AdminProductEditor({
       variants,
       ingredients,
       usageInstructions,
+      benefits: benefitsText
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean),
       specifications: specifications.filter((s) => s.key.trim() && s.value.trim()),
       relatedIds,
       seoTitle: seoTitle || `${name} | Kashmir Ayurveda`,
@@ -519,6 +524,19 @@ export function AdminProductEditor({
                 className="w-full px-3.5 py-2 bg-[#F6F9FB] border border-[#D2DEE6] rounded-lg"
               />
             </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[#3E5360] mb-1">
+              Key Health &amp; Wellness Benefits (one benefit per line)
+            </label>
+            <textarea
+              rows={4}
+              value={benefitsText}
+              onChange={(e) => setBenefitsText(e.target.value)}
+              placeholder="e.g. 100% Sugar-Free & Diabetic-Friendly: Enjoy traditional Kashmiri Kehwa with zero refined sugar."
+              className="w-full px-3.5 py-2 bg-[#F6F9FB] border border-[#D2DEE6] rounded-lg"
+            />
           </div>
 
           {/* Specifications */}

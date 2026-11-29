@@ -383,6 +383,13 @@ export function ProductReview({
                   ? ui.reviews.verifiedReviewSingle
                   : ui.reviews.verifiedReviewPlural}
               </p>
+              <a
+                href="#write-review-form"
+                className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0D3B49] text-[#F6F9FB] text-xs font-semibold hover:bg-[#155464] transition-colors"
+              >
+                <MessageSquarePlus className="w-3.5 h-3.5 text-[#E6AA3A]" />
+                {ui.reviews.writeReview}
+              </a>
             </div>
 
             <div className="sm:col-span-7 space-y-1.5">
@@ -616,7 +623,10 @@ export function ProductReview({
         </div>
 
         {/* Right: Authenticated Review Submission Form */}
-        <div className="lg:col-span-5 lg:sticky lg:top-24 bg-white p-6 sm:p-7 rounded-xl border border-[#D2DEE6]">
+        <div
+          id="write-review-form"
+          className="lg:col-span-5 lg:sticky lg:top-24 bg-white p-6 sm:p-7 rounded-xl border border-[#D2DEE6] scroll-mt-24"
+        >
           <div className="flex items-center gap-2 mb-1">
             <MessageSquarePlus className="w-4 h-4 text-[#C97A16]" />
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#C97A16]">

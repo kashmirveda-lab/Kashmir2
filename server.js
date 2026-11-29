@@ -1329,10 +1329,10 @@ app.post('/api/admin/products', requireAdmin, (req, res) => {
     INSERT INTO products (
       id, name, slug, short_description, description, mrp, selling_price, discount_percent,
       sku, stock_quantity, low_stock_threshold, category_id, weight, variants_json, images_json, videos_json,
-      ingredients, usage_instructions, specifications_json, rating_avg, review_count,
+      ingredients, usage_instructions, benefits_json, specifications_json, rating_avg, review_count,
       seo_title, seo_description, related_ids_json,
       is_featured, is_best_seller, is_new_arrival, is_special_offer, is_active, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 5.0, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 5.0, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     id,
     String(b.name),
@@ -1352,6 +1352,7 @@ app.post('/api/admin/products', requireAdmin, (req, res) => {
     JSON.stringify(Array.isArray(b.videos) ? b.videos : []),
     String(b.ingredients || ''),
     String(b.usageInstructions || ''),
+    JSON.stringify(Array.isArray(b.benefits) ? b.benefits : []),
     JSON.stringify(b.specifications || []),
     String(b.seoTitle || `${b.name} | Kashmir Ayurveda`),
     String(b.seoDescription || b.shortDescription || ''),
@@ -1382,7 +1383,7 @@ app.put('/api/admin/products/:id', requireAdmin, (req, res) => {
       name = ?, short_description = ?, description = ?, mrp = ?, selling_price = ?, discount_percent = ?,
       sku = ?, stock_quantity = ?, low_stock_threshold = ?, category_id = ?, weight = ?,
       variants_json = ?, images_json = ?, videos_json = ?, ingredients = ?, usage_instructions = ?,
-      specifications_json = ?, seo_title = ?, seo_description = ?, related_ids_json = ?,
+      benefits_json = ?, specifications_json = ?, seo_title = ?, seo_description = ?, related_ids_json = ?,
       is_featured = ?, is_best_seller = ?, is_new_arrival = ?, is_special_offer = ?, is_active = ?
     WHERE id = ?
   `).run(
@@ -1402,6 +1403,7 @@ app.put('/api/admin/products/:id', requireAdmin, (req, res) => {
     JSON.stringify(Array.isArray(b.videos) ? b.videos : []),
     String(b.ingredients || ''),
     String(b.usageInstructions || ''),
+    JSON.stringify(Array.isArray(b.benefits) ? b.benefits : []),
     JSON.stringify(b.specifications || []),
     String(b.seoTitle || ''),
     String(b.seoDescription || ''),

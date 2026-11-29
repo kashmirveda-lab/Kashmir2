@@ -29,7 +29,7 @@ export function ProductDetailPage() {
   });
   const [selectedVariant, setSelectedVariant] = useState<string>('');
   const [qty, setQty] = useState(1);
-  const [activeTab, setActiveTab] = useState<'description' | 'ingredients' | 'usage'>('description');
+  const [activeTab, setActiveTab] = useState<'description' | 'benefits' | 'ingredients' | 'usage'>('description');
 
   // Pincode checker
   const [pincode, setPincode] = useState('');
@@ -81,6 +81,19 @@ export function ProductDetailPage() {
     }
   };
 
+  const localized = product ? tProduct(product) : null;
+  const liveRatingAvg =
+    product
+      ? reviews.length > 0
+        ? Number((reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1))
+        : product.ratingAvg
+      : 5;
+
+  const metaProduct = useMemo(
+    () => (localized ? { ...localized, ratingAvg: liveRatingAvg } : null),
+    [localized, liveRatingAvg]
+  );
+
   if (loading) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-16">
@@ -95,7 +108,7 @@ export function ProductDetailPage() {
     );
   }
 
-  if (!product) {
+  if (!product || !localized || !metaProduct) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-24 text-center">
         <ProductNotFoundMeta slug={slug} />
@@ -113,7 +126,6 @@ export function ProductDetailPage() {
     );
   }
 
-  const localized = tProduct(product);
   const currentVariant =
     product.variants.find((v) => v.label === selectedVariant) || product.variants[0];
   const displayPrice = currentVariant ? currentVariant.sellingPrice : product.sellingPrice;
@@ -121,15 +133,6 @@ export function ProductDetailPage() {
   const displaySku = currentVariant ? currentVariant.sku : product.sku;
   const displayStock = currentVariant ? currentVariant.stock : product.stockQuantity;
   const isWishlisted = wishlistIds.includes(product.id);
-  const liveRatingAvg =
-    reviews.length > 0
-      ? Number((reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1))
-      : product.ratingAvg;
-
-  const metaProduct = useMemo(
-    () => ({ ...localized, ratingAvg: liveRatingAvg }),
-    [localized, liveRatingAvg]
-  );
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -205,11 +208,11 @@ export function ProductDetailPage() {
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute top-4 left-4 bg-[#F6F9FB]/95 backdrop-blur-sm border border-[#D2DEE6] rounded-lg px-2.5 py-1.5 shadow-sm pointer-events-none">
+                <div className="absolute top-4 left-4 bg-white/95 backdrop-blur-sm border border-[#D2DEE6] rounded-lg px-2.5 py-1.5 shadow-sm pointer-events-none">
                   <img
                     src="/assets/aistudio/WhatsApp_Image_2026-11-19_at_7.53.57_PM_a9ed166b.jpeg"
                     alt="Kashmir Ayurveda"
-                    className="h-6 w-auto object-contain mix-blend-multiply"
+                    className="h-9 w-auto object-contain"
                   />
                 </div>
               </>
@@ -269,17 +272,25 @@ export function ProductDetailPage() {
         {/* Right: Contiguous Purchase Module */}
         <div className="lg:col-span-6 space-y-6 bg-[#FFFFFF] p-6 sm:p-8 rounded-xl border border-[#D2DEE6]">
           <div>
-            <div className="flex items-center justify-between text-xs text-[#647987]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#647987]">
               <span>
                 {localized.categoryName} · SKU: <span className="font-mono">{displaySku}</span>
               </span>
-              <a
-                href="#customer-reviews"
-                className="inline-flex items-center gap-1 text-[#0F1F28] font-medium tabular-nums hover:underline"
-              >
-                <Star className="w-3.5 h-3.5 fill-[#C97A16] text-[#C97A16]" />
-                {liveRatingAvg.toFixed(1)} ({reviews.length} {ui.product.reviews})
-              </a>
+              <div className="flex items-center gap-3">
+                <a
+                  href="#customer-reviews"
+                  className="inline-flex items-center gap-1 text-[#0F1F28] font-medium tabular-nums hover:underline"
+                >
+                  <Star className="w-3.5 h-3.5 fill-[#C97A16] text-[#C97A16]" />
+                  {liveRatingAvg.toFixed(1)} ({reviews.length} {ui.product.reviews})
+                </a>
+                <a
+                  href="#write-review-form"
+                  className="font-semibold text-[#0D3B49] hover:text-[#155464] hover:underline"
+                >
+                  {ui.reviews.writeReview}
+                </a>
+              </div>
             </div>
 
             <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#0F1F28] mt-2 leading-tight">
@@ -437,16 +448,21 @@ export function ProductDetailPage() {
 
           {/* Product Details Tabs */}
           <div className="pt-4 border-t border-[#EBF1F5]">
-            <div className="flex border-b border-[#D2DEE6] gap-6 text-xs font-semibold">
+            <div className="flex flex-wrap border-b border-[#D2DEE6] gap-5 text-xs font-semibold">
               {[
                 { id: 'description', label: ui.product.tabDetails },
+                ...((localized.benefits?.length ?? 0) > 0
+                  ? [{ id: 'benefits', label: ui.product.tabBenefits }]
+                  : []),
                 { id: 'ingredients', label: ui.product.tabIngredients },
                 { id: 'usage', label: ui.product.tabUsage },
               ].map((t) => (
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => setActiveTab(t.id as 'description' | 'ingredients' | 'usage')}
+                  onClick={() =>
+                    setActiveTab(t.id as 'description' | 'benefits' | 'ingredients' | 'usage')
+                  }
                   className={`pb-2.5 border-b-2 transition-colors cursor-pointer ${
                     activeTab === t.id
                       ? 'border-[#0D3B49] text-[#0D3B49]'
@@ -462,6 +478,21 @@ export function ProductDetailPage() {
               {activeTab === 'description' && (
                 <>
                   <p>{localized.description}</p>
+                  {(localized.benefits?.length ?? 0) > 0 && (
+                    <div className="p-4 rounded-xl bg-[#F6F9FB] border border-[#D2DEE6] space-y-2.5">
+                      <p className="text-xs font-bold uppercase tracking-wider text-[#0D3B49]">
+                        {ui.product.keyBenefitsTitle}
+                      </p>
+                      <ul className="space-y-2 text-xs text-[#0F1F28]">
+                        {localized.benefits!.map((b, idx) => (
+                          <li key={idx} className="flex items-start gap-2 leading-relaxed">
+                            <Check className="w-4 h-4 text-[#C97A16] shrink-0 mt-0.5" />
+                            <span>{b}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                   {localized.specifications.length > 0 && (
                     <dl className="divide-y divide-[#EBF1F5] border-t border-[#EBF1F5]">
                       {localized.specifications.map((spec) => (
@@ -473,6 +504,19 @@ export function ProductDetailPage() {
                     </dl>
                   )}
                 </>
+              )}
+              {activeTab === 'benefits' && (localized.benefits?.length ?? 0) > 0 && (
+                <ul className="space-y-2.5 text-sm text-[#0F1F28]">
+                  {localized.benefits!.map((b, idx) => (
+                    <li
+                      key={idx}
+                      className="flex items-start gap-2.5 p-3 rounded-lg bg-[#F6F9FB] border border-[#EBF1F5]"
+                    >
+                      <Check className="w-4 h-4 text-[#C97A16] shrink-0 mt-0.5" />
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
               )}
               {activeTab === 'ingredients' && <p>{localized.ingredients}</p>}
               {activeTab === 'usage' && <p>{localized.usageInstructions}</p>}
@@ -488,11 +532,13 @@ export function ProductDetailPage() {
                 <Check className="w-4 h-4 text-[#0D3B49]" /> {ui.product.originTag}
               </span>
             </div>
-            <img
-              src="/assets/aistudio/WhatsApp_Image_2026-11-19_at_7.53.57_PM_a9ed166b.jpeg"
-              alt="Kashmir Ayurveda"
-              className="h-6 w-auto object-contain mix-blend-multiply opacity-90"
-            />
+            <div className="bg-white border border-[#D2DEE6] rounded-lg px-2.5 py-1">
+              <img
+                src="/assets/aistudio/WhatsApp_Image_2026-11-19_at_7.53.57_PM_a9ed166b.jpeg"
+                alt="Kashmir Ayurveda"
+                className="h-9 w-auto object-contain"
+              />
+            </div>
           </div>
         </div>
       </div>

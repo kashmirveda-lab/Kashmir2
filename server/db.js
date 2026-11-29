@@ -77,6 +77,7 @@ function initDatabase() {
       videos_json TEXT NOT NULL DEFAULT '[]',
       ingredients TEXT NOT NULL DEFAULT '',
       usage_instructions TEXT NOT NULL DEFAULT '',
+      benefits_json TEXT NOT NULL DEFAULT '[]',
       specifications_json TEXT NOT NULL DEFAULT '[]',
       rating_avg REAL NOT NULL DEFAULT 5.0,
       review_count INTEGER NOT NULL DEFAULT 0,
@@ -257,6 +258,9 @@ function initDatabase() {
   if (!cols.some((c) => c.name === "videos_json")) {
     db.exec("ALTER TABLE products ADD COLUMN videos_json TEXT NOT NULL DEFAULT '[]';");
   }
+  if (!cols.some((c) => c.name === "benefits_json")) {
+    db.exec("ALTER TABLE products ADD COLUMN benefits_json TEXT NOT NULL DEFAULT '[]';");
+  }
   const orderCols = db.prepare("PRAGMA table_info(orders)").all();
   if (!orderCols.some((c) => c.name === "invoice_number")) {
     db.exec("ALTER TABLE orders ADD COLUMN invoice_number TEXT;");
@@ -336,7 +340,135 @@ function ensureProductMediaEnriched() {
     );
   }
 
+  const kehwaStudioFront = "/src/assets/images/kehwa_sugarfree_studio_front_1795979796809.jpg";
+  const kehwaCleanPack = "/src/assets/images/kehwa_sugarfree_clean_packshot_1795979795423.jpg";
+  const kehwaLidLifestyle = "/src/assets/images/kehwa_sugarfree_lid_lifestyle_1795979796209.jpg";
+
+  const sugarFreeKehwaExists = db.prepare("SELECT id FROM products WHERE id = ?").get("prod_kashmiri_kehwa_sugarfree");
+  if (!sugarFreeKehwaExists) {
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    const mrp = 750;
+    const price = 599;
+    const discount = Math.round(((mrp - price) / mrp) * 100);
+    db.prepare(`
+      INSERT INTO products (
+        id, name, slug, short_description, description, mrp, selling_price, discount_percent,
+        sku, stock_quantity, low_stock_threshold, category_id, weight, variants_json, images_json, videos_json,
+        ingredients, usage_instructions, benefits_json, specifications_json, rating_avg, review_count,
+        seo_title, seo_description, related_ids_json,
+        is_featured, is_best_seller, is_new_arrival, is_special_offer, is_active, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 1, 1, 1, ?)
+    `).run(
+      "prod_kashmiri_kehwa_sugarfree",
+      "Kashmir Ayurveda Kashmiri Kehwa Tea — Sugar Free (100g Tin)",
+      "kashmir-ayurveda-kashmiri-kehwa-tea-sugar-free-100g",
+      "Sugar-free authentic Kashmiri Kehwa Tea in an airtight 100g collector tin with saffron, cardamom, cinnamon & green tea.",
+      "Crafted in the samovar tradition of Srinagar and Pampore, Kashmir Ayurveda Kashmiri Kehwa Tea (Sugar Free · Net Wt. 100g) blends hand-rolled Himalayan green tea leaves with GI-tagged Pampore Mongra saffron, Malabar green cardamom, Ceylon cinnamon bark, crushed almonds, cloves, and rose petals — with zero added sugar. Sealed inside an ornate Kashmiri collector tin to preserve aroma and freshness down to the last cup.",
+      mrp,
+      price,
+      discount,
+      "KA-KHW-SF100",
+      75,
+      10,
+      "cat_kahwa",
+      "100g Collector Tin",
+      JSON.stringify([
+        { label: "100g Sugar-Free Tin", weight: "100g", mrp: 750, sellingPrice: 599, sku: "KA-KHW-SF100", stock: 75 },
+        { label: "Twin Tin Pack (2 x 100g)", weight: "200g", mrp: 1450, sellingPrice: 1120, sku: "KA-KHW-SF200", stock: 40 }
+      ]),
+      JSON.stringify([kehwaStudioFront, kehwaCleanPack, kehwaLidLifestyle]),
+      JSON.stringify([]),
+      "Himalayan Green Tea Leaves, Pampore Grade-A1 Mongra Saffron, Green Cardamom (Elaichi), Ceylon Cinnamon, Cloves, Almond Bits & Dried Rose Petals (100% Sugar Free · Zero Refined Sugar)",
+      "Add 1 level teaspoon (2g) of Kashmiri Kehwa Tea to 150ml hot water (85–90°C). Simmer or steep for 2–3 minutes, strain into a cup, and serve warm. Enjoy Sugar Free as-is or garnish with crushed almonds.",
+      JSON.stringify([
+        "100% Sugar-Free & Diabetic-Friendly: Enjoy traditional Kashmiri Kehwa richness with zero added sugar or artificial sweeteners.",
+        "Boosts Metabolism & Gentle Detox: Natural green tea catechins paired with cinnamon and saffron aid fat metabolism and daily cleansing.",
+        "Soothes Digestion & Post-Meal Heaviness: Green cardamom, ginger notes, and cloves calm bloating and support smooth gut comfort.",
+        "Strengthens Seasonal Immunity & Warmth: Warming Kashmiri spices and antioxidants help shield against seasonal colds and fatigue.",
+        "Calms Stress & Lifts Mood: L-theanine from whole green tea leaves and saffron crocin promote calm mental clarity without jitters.",
+        "Supports Radiant Skin & Vitality: Polyphenol antioxidants help protect cells from oxidative stress for natural glow."
+      ]),
+      JSON.stringify([
+        { key: "Net Weight", value: "100g Airtight Collector Metal Tin" },
+        { key: "Formulation", value: "100% Sugar Free · Zero Added Sweeteners" },
+        { key: "Servings", value: "45–50 Aromatic Cups per 100g Tin" },
+        { key: "Origin", value: "Gundbal, Pampore, Jammu & Kashmir" },
+        { key: "Shelf Life", value: "18 Months" }
+      ]),
+      4.9,
+      38,
+      "Kashmiri Kehwa Tea Sugar Free 100g Tin | Kashmir Ayurveda",
+      "Buy authentic Sugar-Free Kashmiri Kehwa Tea (100g Collector Tin) infused with Pampore Mongra saffron, cardamom & cinnamon.",
+      JSON.stringify(["prod_kashmiri_kehwa_immunity_duo", "prod_royal_kahwa", "prod_white_sulai_honey", "prod_mongra_saffron"]),
+      now
+    );
+  }
+
+  const kehwaComboExists = db.prepare("SELECT id FROM products WHERE id = ?").get("prod_kashmiri_kehwa_immunity_duo");
+  if (!kehwaComboExists) {
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    const mrp = 1330;
+    const price = 1049;
+    const discount = Math.round(((mrp - price) / mrp) * 100);
+    db.prepare(`
+      INSERT INTO products (
+        id, name, slug, short_description, description, mrp, selling_price, discount_percent,
+        sku, stock_quantity, low_stock_threshold, category_id, weight, variants_json, images_json, videos_json,
+        ingredients, usage_instructions, benefits_json, specifications_json, rating_avg, review_count,
+        seo_title, seo_description, related_ids_json,
+        is_featured, is_best_seller, is_new_arrival, is_special_offer, is_active, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, 1, 1, 1, ?)
+    `).run(
+      "prod_kashmiri_kehwa_immunity_duo",
+      "Kashmiri Kehwa Tea (Sugar Free) & Raw Sulai Honey Combo",
+      "kashmiri-kehwa-sugar-free-sulai-honey-combo",
+      "100g Sugar-Free Kashmiri Kehwa collector tin paired with 250g raw Kashmiri White Sulai forest honey.",
+      "The complete Himalayan morning and evening ritual. Pair our 100g Sugar-Free Kashmiri Kehwa Tea collector tin with raw, unheated Kashmiri White Sulai Forest Honey (250g) so every cup can be enjoyed completely unsweetened or naturally kissed with floral nectar.",
+      mrp,
+      price,
+      discount,
+      "KA-KHW-COMBO",
+      38,
+      10,
+      "cat_kahwa",
+      "100g Tin + 250g Honey Jar",
+      JSON.stringify([
+        { label: "100g Kehwa Tin + 250g Honey", weight: "350g", mrp: 1330, sellingPrice: 1049, sku: "KA-KHW-COMBO", stock: 38 },
+        { label: "2 x 100g Kehwa + 450g Honey", weight: "650g", mrp: 2400, sellingPrice: 1890, sku: "KA-KHW-FAM", stock: 18 }
+      ]),
+      JSON.stringify([kehwaLidLifestyle, kehwaStudioFront, "/src/assets/images/cat_honey_1795009091555.jpg"]),
+      JSON.stringify([]),
+      "Sugar-Free Kashmiri Kehwa Tea (Green Tea, Mongra Saffron, Cardamom, Cinnamon, Rose Petals, Almonds) + 100% Raw Unfiltered Kashmiri White Sulai Honey",
+      "Steep 1 tsp of Sugar-Free Kashmiri Kehwa in 150ml hot water for 3 minutes. Strain, let cool slightly below 50°C, and stir in half a teaspoon of raw Sulai honey if desired.",
+      JSON.stringify([
+        "Custom Sweetness Control: Brew Sugar-Free Kehwa plain or sweeten naturally with unheated raw Sulai honey.",
+        "Throat & Respiratory Comfort: Warm saffron-cardamom infusion and raw floral honey soothe throat irritation.",
+        "Digestive & Gut Harmony: Live pollen enzymes and warming spices ease acidity and post-meal heaviness.",
+        "Sustained Clean Energy: Gentle caffeine lift paired with natural antioxidants without energy crashes.",
+        "Ideal Wellness Gift Set: Collector tin + glass apothecary jar crafted for family & festive gifting."
+      ]),
+      JSON.stringify([
+        { key: "Combo Contents", value: "100g Kehwa Tin + 250g Sulai Honey Jar" },
+        { key: "Added Sugar", value: "Zero Refined Sugar" },
+        { key: "Origin", value: "Pampore & Pulwama, Jammu & Kashmir" },
+        { key: "Best For", value: "Daily Immunity, Digestion & Gifting" }
+      ]),
+      4.9,
+      21,
+      "Kashmiri Kehwa Sugar Free & Raw Sulai Honey Wellness Combo | Kashmir Ayurveda",
+      "Shop the Sugar-Free Kashmiri Kehwa Tea 100g Tin paired with Raw White Sulai Honey for daily immunity and digestion.",
+      JSON.stringify(["prod_kashmiri_kehwa_sugarfree", "prod_royal_kahwa", "prod_white_sulai_honey"]),
+      now
+    );
+  }
+
   const updates = [
+    {
+      id: "prod_royal_kahwa",
+      prependImages: [],
+      addImages: [kehwaStudioFront, kehwaCleanPack],
+      addVideos: [],
+    },
     {
       id: "prod_mongra_saffron",
       prependImages: [],
@@ -436,6 +568,90 @@ function ensureProductMediaEnriched() {
     }
     if (changed) {
       updateStmt.run(JSON.stringify(imgs), JSON.stringify(vids), u.id);
+    }
+  }
+
+  const benefitsCatalog = {
+    prod_royal_kahwa: [
+      "Aids Smooth Digestion: Green cardamom, cinnamon, and cloves relieve bloating after rich meals.",
+      "Boosts Metabolism & Immunity: Whole-leaf green tea catechins and Pampore saffron support natural defense.",
+      "Warming Winter Comfort: Traditional Kashmiri samovar blend gently warms the body and clears sinuses.",
+      "Stress Relief & Focus: Natural L-theanine paired with saffron crocin calms fatigue and lifts mood.",
+      "Antioxidant Protection: Rich in natural polyphenols that fight oxidative stress and support healthy skin."
+    ],
+    prod_mongra_saffron: [
+      "Mood & Emotional Balance: Rich in natural crocin and safranal known to lift mood and reduce stress.",
+      "Radiant Skin & Glow: Potent antioxidants support clear, luminous complexion from within.",
+      "Supports Memory & Eye Health: Crocin carotenoids help protect cellular vitality and focus.",
+      "Restorative Sleep & Vitality: A warm saffron-milk nightcap promotes calm restfulness."
+    ],
+    prod_himalayan_shilajit: [
+      "Stamina & Physical Endurance: >72% fulvic acid enhances cellular ATP energy production.",
+      "Muscle Recovery & Strength: 84+ ionic trace minerals support post-workout recovery and vitality.",
+      "Cognitive Clarity & Focus: Traditional Rasayana rejuvenator for sharper daily concentration.",
+      "Pure Triphala Shodhana: NABL heavy-metal tested resin purified safely in spring water."
+    ],
+    prod_white_sulai_honey: [
+      "Natural Throat & Cough Soother: Unheated wild Sulai honey calms seasonal throat irritation.",
+      "Live Enzymes & Prebiotics: Raw, unfiltered nectar supports gut flora and gentle digestion.",
+      "Clean Energy Alternative: Replaces refined white sugar in Kehwa, warm water, and daily meals."
+    ],
+    prod_sea_buckthorn_juice: [
+      "Rare Plant Omega-7 & 3-6-9: Supports cellular skin hydration, gut lining, and cardiovascular wellness.",
+      "High Natural Vitamin C: Wild Ladakh berries bolster seasonal immunity and antioxidant defense.",
+      "Zero Added Sugar or Color: 100% pure cold-extracted berry juice suitable for clean daily nutrition."
+    ],
+    prod_sea_buckthorn_elixir: [
+      "Rich in Omega 3, 6, 7 & 9: Nourishes skin elasticity, mucosal membranes, and heart health.",
+      "Immunity & Antioxidant Boost: Wild-harvested Leh-Ladakh pulp packed with natural carotenoids."
+    ],
+    prod_ladakh_dried_seabuckthorn: [
+      "Whole Solar-Dried Nutrition: Retains natural Vitamin C, fiber, and plant Omega-7 fatty acids.",
+      "Versatile Wellness Infusion: Steep as a tangy immunity tea or blend into daily smoothies."
+    ],
+    prod_mamra_almonds: [
+      "Brain & Nerve Nourishment: ~50% natural almond oil content supports memory and cognitive health.",
+      "Heart-Healthy Monounsaturated Fats: Unbleached heirloom Pulwama kernels rich in Vitamin E."
+    ],
+    prod_snow_walnuts: [
+      "Plant-Based Omega-3 Powerhouse: Supports brain function, memory, and cardiovascular health.",
+      "Fresh Hand-Cracked Kernels: Zero chemical bleaching for clean crunch and natural sweetness."
+    ],
+    prod_almond_saffron_oil: [
+      "Deep Overnight Glow: Pampore Mongra saffron and wood-pressed Badam Rogan brighten dull skin.",
+      "Non-Comedogenic Hydration: Cold-pressed below 35°C to lock in natural Vitamin E and fatty acids."
+    ],
+    prod_ashwagandha_root: [
+      "Stress & Cortisol Balance: Whole-root Himalayan Withania somnifera supports calm resilience.",
+      "Restorative Evening Sleep: Paired with alpine chamomile flowers for deeper night rest."
+    ],
+    prod_acacia_honey: [
+      "Low-Glycemic Floral Sweetness: Light, crystal-clear nectar stays fluid and gentle on digestion.",
+      "Pairs Effortlessly with Tea: Delicate blossom profile complements Sugar-Free Kashmiri Kehwa."
+    ],
+    prod_kumkumadi_oil: [
+      "Vata-Pacifying Daily Abhyanga: Deeply warms joints and hydrates dry winter skin.",
+      "Earthy Himalayan Aroma: Deodar cedarwood, ashwagandha, and saffron ground the senses."
+    ],
+    prod_saffron_ritual_box: [
+      "Complete 3-Step Kashmiri Wellness Ritual: Pairs GI-tagged Saffron, Royal Kahwa, and Raw Sulai Honey.",
+      "Antioxidant Immunity & Digestion Trio: Ideal festive or corporate gift celebrating Pampore harvests."
+    ]
+  };
+
+  const selectBenStmt = db.prepare("SELECT benefits_json FROM products WHERE id = ?");
+  const updateBenStmt = db.prepare("UPDATE products SET benefits_json = ? WHERE id = ?");
+  for (const [pid, benList] of Object.entries(benefitsCatalog)) {
+    const row = selectBenStmt.get(pid);
+    if (!row) continue;
+    let existing = [];
+    try {
+      existing = JSON.parse(row.benefits_json || "[]");
+    } catch {
+      existing = [];
+    }
+    if (!Array.isArray(existing) || existing.length === 0) {
+      updateBenStmt.run(JSON.stringify(benList), pid);
     }
   }
 }

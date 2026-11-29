@@ -33,12 +33,12 @@ $slides = [
         'cta' => 'Explore Sea Buckthorn',
     ],
     [
-        'badge' => 'Samovar Wellness Infusion',
-        'title' => 'Royal Saffron Kashmiri Kahwa Tea',
-        'subtitle' => 'Whole-leaf Himalayan green tea blended with Mongra saffron, cardamom, cinnamon & rose petals.',
-        'image' => 'assets/images/cat_kahwa_1795009092269.jpg',
+        'badge' => 'Sugar Free · 100g Collector Tin',
+        'title' => 'Kashmir Ayurveda Kashmiri Kehwa Tea',
+        'subtitle' => 'Whole-leaf Himalayan green tea blended with Mongra saffron, cardamom, cinnamon & almonds — zero added sugar.',
+        'image' => 'assets/images/kehwa_sugarfree_studio_front_1795979796809.jpg',
         'cat' => 'cat_kahwa',
-        'cta' => 'Shop Kahwa',
+        'cta' => 'Shop Kehwa Tea',
     ],
     [
         'badge' => 'Wood-Pressed Apothecary',
@@ -135,19 +135,24 @@ $initialPayload = json_encode([
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      height: 70px;
+      min-height: 84px;
+      padding: 8px 0;
     }
-    .brand-link { display: flex; align-items: center; gap: 10px; shrink: 0; }
+    .brand-link { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
     .brand-logo {
-      height: 44px;
+      height: 62px;
+      max-width: 210px;
       width: auto;
-      border-radius: 8px;
+      border-radius: 10px;
+      background: #fff;
+      padding: 4px 6px;
+      border: 1px solid var(--border);
       object-fit: contain;
     }
     .brand-text strong {
       display: block;
       font-family: 'Cormorant Garamond', serif;
-      font-size: 22px;
+      font-size: 24px;
       line-height: 1;
       color: var(--teal);
     }
@@ -161,7 +166,7 @@ $initialPayload = json_encode([
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 18px;
       font-size: 13px;
       font-weight: 600;
       color: var(--muted);
@@ -170,12 +175,12 @@ $initialPayload = json_encode([
     .nav-links a:hover { color: var(--teal); }
     .header-actions { display: flex; align-items: center; gap: 10px; }
     .search-box {
-      padding: 8px 12px;
+      padding: 9px 14px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg);
       font-size: 13px;
-      width: 190px;
+      width: 220px;
       color: var(--text);
     }
     .btn {
@@ -601,7 +606,11 @@ $initialPayload = json_encode([
     @media (max-width: 920px) {
       .hero-grid, .slideshow-card, .split-grid, .footer-grid, .modal-card { grid-template-columns: 1fr; }
       .trust-grid { grid-template-columns: 1fr 1fr; }
-      .nav-links, .search-box { display: none; }
+      .nav-links { display: none; }
+      .header-inner { flex-wrap: wrap; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .search-box { flex: 1; width: auto; }
+      .brand-logo { height: 54px; }
     }
   </style>
 </head>
@@ -782,6 +791,10 @@ $initialPayload = json_encode([
         <div style="background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--border);font-size:12.5px;">
           <div><strong>Ingredients:</strong> <span id="modalIngredients"></span></div>
           <div style="margin-top:6px;"><strong>Usage Ritual:</strong> <span id="modalUsage"></span></div>
+          <div id="modalBenefitsWrap" style="margin-top:8px;display:none;">
+            <strong>Wellness Benefits:</strong>
+            <ul id="modalBenefits" style="margin:6px 0 0;padding-left:18px;display:grid;gap:4px;"></ul>
+          </div>
         </div>
         <button id="modalAddBtn" type="button" class="btn btn-primary" style="margin-top:auto;">Add to Cart</button>
       </div>
@@ -895,6 +908,12 @@ $initialPayload = json_encode([
         state.search = e.target.value.trim().toLowerCase();
         renderProducts();
       };
+      document.getElementById('searchInput').onkeydown = (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' });
+        }
+      };
 
       function renderProducts() {
         const filtered = state.products.filter((p) => {
@@ -962,6 +981,15 @@ $initialPayload = json_encode([
         document.getElementById('modalDesc').textContent = p.description;
         document.getElementById('modalIngredients').textContent = p.ingredients;
         document.getElementById('modalUsage').textContent = p.usage;
+        const benWrap = document.getElementById('modalBenefitsWrap');
+        const benList = document.getElementById('modalBenefits');
+        if (Array.isArray(p.benefits) && p.benefits.length > 0) {
+          benList.innerHTML = p.benefits.map((b) => `<li>${esc(b)}</li>`).join('');
+          benWrap.style.display = 'block';
+        } else {
+          benList.innerHTML = '';
+          benWrap.style.display = 'none';
+        }
         document.getElementById('modalAddBtn').onclick = () => {
           addToCart(p.id);
           document.getElementById('productModal').classList.remove('open');

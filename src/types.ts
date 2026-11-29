@@ -46,6 +46,7 @@ export interface Product {
   videos?: string[];
   ingredients: string;
   usageInstructions: string;
+  benefits?: string[];
   specifications: ProductSpecification[];
   ratingAvg: number;
   reviewCount: number;
