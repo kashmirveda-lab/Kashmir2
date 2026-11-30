@@ -533,6 +533,79 @@ function ensureProductMediaEnriched() {
     );
   }
 
+  const wellnessCombo4in1Exists = db
+    .prepare("SELECT id FROM products WHERE id = ? OR slug = ?")
+    .get("prod_shilajit_4in1_wellness_combo", "himalayan-shilajit-4-in-1-wellness-combo");
+  if (!wellnessCombo4in1Exists) {
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    const mrp = 3999;
+    const price = 2500;
+    const discount = Math.round(((mrp - price) / mrp) * 100);
+    db.prepare(`
+      INSERT INTO products (
+        id, name, slug, short_description, description, mrp, selling_price, discount_percent,
+        sku, stock_quantity, low_stock_threshold, category_id, weight, variants_json, images_json, videos_json,
+        ingredients, usage_instructions, benefits_json, specifications_json, rating_avg, review_count,
+        seo_title, seo_description, related_ids_json,
+        is_featured, is_best_seller, is_new_arrival, is_special_offer, is_active, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 1, 1, 1, ?)
+    `).run(
+      "prod_shilajit_4in1_wellness_combo",
+      "Himalayan Wellness 4-in-1 Combo (Shilajit, Saffron, Dry Fruits & Sea Buckthorn)",
+      "himalayan-shilajit-4-in-1-wellness-combo",
+      "Complete 4-piece daily vitality bundle: Pure Shilajit Resin (20g), Pampore Mongra Saffron (2g), Kashmiri Mixed Dry Fruits (250g) & Sea Buckthorn Juice (500ml).",
+      "Designed as a complete morning-to-evening Himalayan wellness ritual, this curated 4-in-1 bundle unites our flagship NABL lab-tested botanicals at a flat ₹2,500 combo price (₹1,499 savings off individual retail value). Includes sun-purified Ladakh Shilajit resin (>72% fulvic acid), GI-tagged Grade-A1 Pampore Mongra saffron strands, orchard-fresh Kashmiri mixed dry fruits (Mamra almonds, snow-white Kagzi walnuts, mountain figs & pistachios), and cold-extracted wild Ladakh Sea Buckthorn juice with zero added sugar.",
+      mrp,
+      price,
+      discount,
+      "KA-CMB-2500",
+      42,
+      8,
+      "cat_shilajit",
+      "4-Piece Curated Box (772g + 500ml)",
+      JSON.stringify([
+        {
+          label: "Complete 4-in-1 Wellness Combo Box",
+          weight: "Shilajit 20g + Saffron 2g + Dry Fruits 250g + Juice 500ml",
+          mrp: 3999,
+          sellingPrice: 2500,
+          sku: "KA-CMB-2500",
+          stock: 42
+        }
+      ]),
+      JSON.stringify([
+        "/src/assets/images/wellness_combo_box_hero_1796053809566.jpg",
+        "/src/assets/images/shilajit_4product_combo_1796051069077.jpg",
+        "/src/assets/images/shilajit_gold_resin_real_1796051068620.jpg",
+        "/src/assets/images/cat_saffron_1795009090608.jpg",
+        "/src/assets/images/wellness_mixed_dry_fruits_1796053809942.jpg",
+        "/src/assets/images/wellness_seabuckthorn_juice_1796053809920.jpg"
+      ]),
+      JSON.stringify([]),
+      "1) Pure Himalayan Shilajit Resin (20g, >72% Fulvic Acid) · 2) Pampore GI-Tagged Mongra Saffron (2g, ISO-3632 Grade-A1) · 3) Kashmiri Mixed Dry Fruits (250g: Mamra Almonds, Snow-White Walnuts, Figs & Pistachios) · 4) Wild Ladakh Sea Buckthorn Juice (500ml Cold-Pressed, Zero Added Sugar)",
+      "Morning: Mix 25ml Sea Buckthorn Juice in water, or dissolve a pea-sized portion (250mg) of Shilajit resin in lukewarm water/milk alongside 5 soaked almonds & walnuts. Evening: Steep 2–3 Mongra saffron strands in warm milk before rest.",
+      JSON.stringify([
+        "Complete Vitality & Stamina: Sun-purified Himalayan Shilajit fuels mitochondrial ATP, physical endurance, and post-work recovery.",
+        "Immunity & Vitamin C Shield: Cold-pressed Ladakh Sea Buckthorn Juice supplies plant Omega 3, 6, 7, 9 and natural bioflavonoids.",
+        "Mood, Glow & Restorative Sleep: GI-tagged Mongra saffron delivers natural crocin and safranal antioxidants.",
+        "Clean Brain & Heart Nutrition: Unbleached Kashmiri Mamra almonds, Kagzi walnuts, figs & pistachios provide clean plant fats and fiber.",
+        "Flat ₹1,499 Bundle Savings: Priced at ₹2,500 inclusive of pan-India express insured shipping."
+      ]),
+      JSON.stringify([
+        { key: "Bundle Items", value: "Shilajit 20g + Saffron 2g + Mixed Dry Fruits 250g + Sea Buckthorn Juice 500ml" },
+        { key: "Retail Value vs Combo", value: "₹3,999 MRP · ₹2,500 Combo Price (Save ₹1,499)" },
+        { key: "Lab Certification", value: "NABL Heavy-Metal Tested & ISO-3632 Saffron Certified" },
+        { key: "Origin", value: "Ladakh (16,000 ft) & Pampore, Kashmir" }
+      ]),
+      4.9,
+      54,
+      "Himalayan 4-in-1 Wellness Combo (Shilajit, Saffron, Dry Fruits & Sea Buckthorn) | ₹2,500",
+      "Shop Kashmir Ayurveda's curated 4-in-1 Wellness Combo of Shilajit, Mongra Saffron, Mixed Dry Fruits, and Sea Buckthorn Juice for ₹2,500.",
+      JSON.stringify(["prod_himalayan_shilajit", "prod_mongra_saffron", "prod_sea_buckthorn_juice", "prod_mamra_almonds"]),
+      now
+    );
+  }
+
   const updates = [
     {
       id: "prod_royal_kahwa",

@@ -26,6 +26,7 @@ import { KashmirSeasonShowcase } from '../components/KashmirSeasonShowcase';
 import { KashmirDelivery3DBanner } from '../components/KashmirDelivery3DBanner';
 import { HeaderProductSlideshow } from '../components/HeaderProductSlideshow';
 import { SeasonalManager } from '../components/SeasonalManager';
+import { WellnessCombosSection } from '../components/WellnessCombosSection';
 
 interface EditorialConcern {
   id: string;
@@ -192,7 +193,7 @@ export function HomePage() {
       ctaLink: '/product/himalayan-shilajit-4-in-1-wellness-combo',
       secondaryText: lang === 'hi' ? 'विशेष ऑफ़र' : 'Explore Offers',
       secondaryLink: '/shop?tag=offer',
-      imageUrl: '/src/assets/images/shilajit_4product_combo_1796051069077.jpg',
+      imageUrl: '/src/assets/images/wellness_combo_box_hero_1796053809566.jpg',
       videoUrl: '',
       originKicker: lang === 'hi' ? 'सर्वाधिक लोकप्रिय पैक' : 'Most Gifted Combo',
       originTitle: lang === 'hi' ? 'मुफ़्त एक्सप्रेस शिपिंग शामिल' : 'Includes Express Insured Shipping',
@@ -677,7 +678,10 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 5. Ayurvedic Expert Consultation & Spotlight Banner */}
+      {/* 5. Curated Wellness Combos Section (₹2,500 4-in-1 Bundle Showcase) */}
+      <WellnessCombosSection />
+
+      {/* 6. Ayurvedic Expert Consultation & Spotlight Banner */}
       <HeaderProductSlideshow />
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
