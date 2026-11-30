@@ -24,6 +24,7 @@ import type {
   Product,
   Review,
   SiteSettings,
+  StorefrontVideo,
   User,
 } from '../types';
 
@@ -48,6 +49,7 @@ interface StoreContextValue {
   products: Product[];
   reviews: Review[];
   blogs: BlogPost[];
+  videos: StorefrontVideo[];
   cart: CartItem[];
   cartCount: number;
   cartSubtotal: number;
@@ -196,6 +198,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     Record<string, { ratingAvg: number; reviewCount: number }>
   >({});
   const [blogs, setBlogs] = useState<BlogPost[]>([]);
+  const [videos, setVideos] = useState<StorefrontVideo[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [sessionId] = useState<string>(() => getOrCreateSessionId());
@@ -239,6 +242,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setRawProducts(data.products);
       setStorefrontReviews(data.reviews);
       setBlogs(data.blogs);
+      setVideos(data.videos || []);
     } catch (err) {
       console.error('Failed to load storefront:', err);
     } finally {
@@ -774,6 +778,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       products,
       reviews,
       blogs,
+      videos,
       cart,
       cartCount,
       cartSubtotal,
@@ -816,6 +821,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       products,
       reviews,
       blogs,
+      videos,
       cart,
       cartCount,
       cartSubtotal,

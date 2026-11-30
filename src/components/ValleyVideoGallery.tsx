@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Camera, Film, MapPin } from 'lucide-react';
 import { VideoMediaPlayer } from './VideoMediaPlayer';
 import { useLanguage, type Language } from '../context/LanguageContext';
+import { useStore } from '../context/StoreContext';
 import { ChinarGlyph } from './KashmirMotifs';
 
 interface FieldCaptureItem {
@@ -164,7 +165,27 @@ const VALLEY_CAPTURES_BY_LANG: Record<Language, FieldCaptureItem[]> = {
 
 export function ValleyVideoGallery() {
   const { lang } = useLanguage();
-  const captures = VALLEY_CAPTURES_BY_LANG[lang];
+  const { videos } = useStore();
+  const baseCaptures = VALLEY_CAPTURES_BY_LANG[lang];
+  const uploadedCaptures: FieldCaptureItem[] = videos
+    .filter((v) => v.isActive && v.videoUrl)
+    .map((v) => ({
+      id: v.id,
+      type: 'video' as const,
+      title: v.title,
+      region: v.region || 'Pampore, Kashmir',
+      caption: v.caption || '',
+      mediaUrl: v.videoUrl,
+      posterUrl: v.posterUrl || '/src/assets/images/story_pampore_valley_1795009090173.jpg',
+      productLabel: v.productLabel || 'Shop Formulation',
+      productLink: v.productLink || '/shop',
+    }));
+
+  const seenUrls = new Set(uploadedCaptures.map((u) => u.mediaUrl));
+  const captures = [
+    ...uploadedCaptures,
+    ...baseCaptures.filter((b) => !seenUrls.has(b.mediaUrl)),
+  ];
   const [selectedId, setSelectedId] = useState<string>(captures[0].id);
   const activeItem = captures.find((item) => item.id === selectedId) || captures[0];
 

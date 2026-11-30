@@ -271,6 +271,7 @@ export function AdminOrdersSection({
                 <div className="flex flex-wrap items-center gap-2">
                   <input
                     type="text"
+                    list="ka-courier-partners"
                     placeholder="Courier Partner"
                     value={trackingEdit[ord.id]?.partner ?? ord.shippingPartner ?? ''}
                     onChange={(e) =>
@@ -282,8 +283,16 @@ export function AdminOrdersSection({
                         },
                       }))
                     }
-                    className="px-2.5 py-1.5 text-xs bg-[#F6F9FB] border border-[#D2DEE6] rounded-lg w-36"
+                    className="px-2.5 py-1.5 text-xs bg-[#F6F9FB] border border-[#D2DEE6] rounded-lg w-40"
                   />
+                  <datalist id="ka-courier-partners">
+                    <option value="Shiprocket" />
+                    <option value="DTDC Courier" />
+                    <option value="VRL Logistics" />
+                    <option value="Delhivery" />
+                    <option value="Blue Dart Express" />
+                    <option value="India Post Speed Post" />
+                  </datalist>
                   <input
                     type="text"
                     placeholder="AWB Tracking #"
@@ -624,6 +633,26 @@ export function AdminMarketingSection({
     reader.readAsDataURL(file);
   };
 
+  const handleBannerVideoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !editingBanner) return;
+    if (file.size > 45 * 1024 * 1024) {
+      notify('Banner video must be under 45 MB.', 'error');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const res = await api.adminUploadMedia(file.name, String(reader.result));
+        setEditingBanner({ ...editingBanner, videoUrl: res.url });
+        notify('Banner video uploaded cleanly');
+      } catch (err) {
+        notify(err instanceof Error ? err.message : 'Banner video upload failed', 'error');
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   return (
     <div className="space-y-10">
       {/* Banners */}
@@ -641,6 +670,7 @@ export function AdminMarketingSection({
                 ctaText: 'Shop Now',
                 ctaLink: '/shop',
                 imageUrl: '/src/assets/images/hero_kashmir_saffron_1795009089993.jpg',
+                videoUrl: '',
                 placement: 'hero',
                 isActive: true,
                 sortOrder: banners.length + 1,
@@ -716,7 +746,7 @@ export function AdminMarketingSection({
             <div className="flex flex-wrap items-center gap-3">
               <input
                 type="text"
-                placeholder="Image URL"
+                placeholder="Image URL (Fallback / Poster)"
                 value={editingBanner.imageUrl || ''}
                 onChange={(e) => setEditingBanner({ ...editingBanner, imageUrl: e.target.value })}
                 className="flex-1 px-3 py-2 text-xs bg-[#F6F9FB] border border-[#D2DEE6] rounded-lg"
@@ -724,6 +754,24 @@ export function AdminMarketingSection({
               <label className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#EBF1F5] border border-[#D2DEE6] rounded-lg text-xs font-semibold cursor-pointer">
                 <Upload className="w-3.5 h-3.5" /> Upload Image
                 <input type="file" accept="image/*" onChange={handleBannerUpload} className="hidden" />
+              </label>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <input
+                type="text"
+                placeholder="Optional Hero Video URL (MP4 / WebM / MOV)"
+                value={editingBanner.videoUrl || ''}
+                onChange={(e) => setEditingBanner({ ...editingBanner, videoUrl: e.target.value })}
+                className="flex-1 px-3 py-2 text-xs font-mono bg-[#F6F9FB] border border-[#D2DEE6] rounded-lg"
+              />
+              <label className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#0D3B49] text-white rounded-lg text-xs font-semibold cursor-pointer">
+                <Upload className="w-3.5 h-3.5" /> Upload Banner Video
+                <input
+                  type="file"
+                  accept="video/mp4,video/webm,video/quicktime"
+                  onChange={handleBannerVideoUpload}
+                  className="hidden"
+                />
               </label>
             </div>
             <div className="flex gap-2">
@@ -749,7 +797,14 @@ export function AdminMarketingSection({
             <div key={b.id} className="bg-white border border-[#D2DEE6] rounded-xl overflow-hidden flex">
               <img src={b.imageUrl} alt={b.title} className="w-32 object-cover shrink-0" />
               <div className="p-4 flex-1 space-y-1">
-                <span className="text-[11px] font-mono uppercase text-[#C97A16]">{b.placement}</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-mono uppercase text-[#C97A16]">{b.placement}</span>
+                  {b.videoUrl && (
+                    <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-[#EBF1F5] text-[#0D3B49]">
+                      Video Active
+                    </span>
+                  )}
+                </div>
                 <h3 className="font-semibold text-sm text-[#0F1F28]">{b.title}</h3>
                 <p className="text-xs text-[#3E5360] line-clamp-2">{b.subtitle}</p>
                 <div className="flex gap-3 pt-2">

@@ -216,9 +216,25 @@ export interface Banner {
   ctaText: string;
   ctaLink: string;
   imageUrl: string;
+  videoUrl?: string;
   placement: 'hero' | 'offer' | 'promo';
   isActive: boolean;
   sortOrder: number;
+}
+
+export interface StorefrontVideo {
+  id: string;
+  title: string;
+  region: string;
+  caption: string;
+  videoUrl: string;
+  posterUrl: string;
+  placement: 'hero' | 'gallery' | 'spotlight';
+  productLabel: string;
+  productLink: string;
+  isActive: boolean;
+  sortOrder: number;
+  createdAt?: string;
 }
 
 export interface WholesaleEnquiry {
@@ -301,6 +317,128 @@ export interface NotificationSettings {
   events: Record<NotifiableOrderEvent, NotificationEventPreference>;
 }
 
+export interface PaymentIntegrationsSettings {
+  codEnabled: boolean;
+  codMaxOrderAmount: number;
+  razorpay: {
+    enabled: boolean;
+    mode: 'test' | 'live';
+    keyId: string;
+    hasKeySecret?: boolean;
+    keySecretMasked?: string;
+    keySecret?: string;
+    clearKeySecret?: boolean;
+    hasWebhookSecret?: boolean;
+    webhookSecretMasked?: string;
+    webhookSecret?: string;
+    clearWebhookSecret?: boolean;
+    upiEnabled: boolean;
+    cardEnabled: boolean;
+    netbankingEnabled: boolean;
+    walletEnabled: boolean;
+  };
+  cashfree: {
+    enabled: boolean;
+    mode: 'sandbox' | 'production';
+    appId: string;
+    hasSecretKey?: boolean;
+    secretKeyMasked?: string;
+    secretKey?: string;
+    clearSecretKey?: boolean;
+  };
+  phonepe: {
+    enabled: boolean;
+    merchantId: string;
+    saltIndex: string;
+    hasSaltKey?: boolean;
+    saltKeyMasked?: string;
+    saltKey?: string;
+    clearSaltKey?: boolean;
+  };
+  paytm: {
+    enabled: boolean;
+    merchantId: string;
+    website: string;
+    hasMerchantKey?: boolean;
+    merchantKeyMasked?: string;
+    merchantKey?: string;
+    clearMerchantKey?: boolean;
+  };
+}
+
+export interface ShippingIntegrationsSettings {
+  shiprocket: {
+    enabled: boolean;
+    apiEmail: string;
+    pickupLocation: string;
+    channelId: string;
+    hasPassword?: boolean;
+    passwordMasked?: string;
+    apiPassword?: string;
+    clearPassword?: boolean;
+    hasToken?: boolean;
+    tokenMasked?: string;
+    apiToken?: string;
+    clearToken?: boolean;
+  };
+  dtdc: {
+    enabled: boolean;
+    customerCode: string;
+    serviceType: string;
+    hasApiKey?: boolean;
+    apiKeyMasked?: string;
+    apiKey?: string;
+    clearApiKey?: boolean;
+  };
+  vrl: {
+    enabled: boolean;
+    customerCode: string;
+    branchCode: string;
+    hasApiKey?: boolean;
+    apiKeyMasked?: string;
+    apiKey?: string;
+    clearApiKey?: boolean;
+  };
+  delhivery: {
+    enabled: boolean;
+    clientName: string;
+    warehouseName: string;
+    hasApiToken?: boolean;
+    apiTokenMasked?: string;
+    apiToken?: string;
+    clearApiToken?: boolean;
+  };
+  bluedart: {
+    enabled: boolean;
+    loginId: string;
+    customerCode: string;
+    areaCode: string;
+    hasLicenceKey?: boolean;
+    licenceKeyMasked?: string;
+    licenceKey?: string;
+    clearLicenceKey?: boolean;
+  };
+  indiapost: {
+    enabled: boolean;
+    customerId: string;
+    contractNumber: string;
+  };
+}
+
+export interface PublicPaymentConfigSummary {
+  codEnabled: boolean;
+  codMaxOrderAmount: number;
+  razorpayReady: boolean;
+  razorpayMode: 'test' | 'live';
+  upiEnabled: boolean;
+  cardEnabled: boolean;
+  netbankingEnabled: boolean;
+  walletEnabled: boolean;
+  cashfreeEnabled: boolean;
+  phonepeEnabled: boolean;
+  paytmEnabled: boolean;
+}
+
 export interface SiteSettings {
   brandName: string;
   tagline: string;
@@ -328,6 +466,10 @@ export interface SiteSettings {
   metaPixelId: string;
   googleSearchConsoleTag: string;
   notificationSettings?: NotificationSettings;
+  paymentIntegrations?: PaymentIntegrationsSettings;
+  shippingIntegrations?: ShippingIntegrationsSettings;
+  activeShippingPartners?: string[];
+  publicPaymentConfig?: PublicPaymentConfigSummary;
 }
 
 export interface AdminDashboardData {

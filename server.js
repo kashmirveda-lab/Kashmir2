@@ -16,6 +16,8 @@ import {
   verifyPassword,
 } from './server/auth.js';
 import {
+  getEffectivePaymentCredentials,
+  getEffectiveShippingCredentials,
   getPublicSiteSettings,
   getSiteSettings,
   mapAddress,
@@ -29,10 +31,15 @@ import {
   mapPincode,
   mapProduct,
   mapReview,
+  mapStorefrontVideo,
   mapUser,
   mapWholesale,
   mergeNotificationSettings,
+  mergePaymentSettings,
+  mergeShippingIntegrations,
   saveNotificationCredentials,
+  savePaymentCredentials,
+  saveShippingCredentials,
   slugify,
 } from './server/helpers.js';
 import {
@@ -339,6 +346,10 @@ app.get('/api/storefront', (_req, res) => {
     .prepare('SELECT * FROM blog_posts WHERE is_published = 1 ORDER BY published_at DESC')
     .all();
 
+  const videos = db
+    .prepare('SELECT * FROM storefront_videos WHERE is_active = 1 ORDER BY sort_order ASC, created_at DESC')
+    .all();
+
   res.json({
     settings: getPublicSiteSettings(),
     categories: categories.map(mapCategory),
@@ -346,6 +357,7 @@ app.get('/api/storefront', (_req, res) => {
     products: allProducts,
     reviews: reviews.map(mapReview),
     blogs: blogs.map(mapBlog),
+    videos: videos.map(mapStorefrontVideo),
   });
 });
 
@@ -896,21 +908,31 @@ function createOrderRecord(params) {
 }
 
 app.get('/api/payments/config', (_req, res) => {
-  const keyId = process.env.RAZORPAY_KEY_ID || '';
-  const keySecret = process.env.RAZORPAY_KEY_SECRET || '';
+  const pay = getEffectivePaymentCredentials();
   res.json({
-    razorpayConfigured: Boolean(keyId && keySecret),
-    keyId: keyId && keySecret ? keyId : null,
+    razorpayConfigured: pay.razorpayReady,
+    razorpayMode: pay.razorpayMode,
+    keyId: pay.razorpayReady ? pay.razorpayKeyId : null,
+    codEnabled: pay.codEnabled,
+    codMaxOrderAmount: pay.codMaxOrderAmount,
+    enabledMethods: {
+      cod: pay.codEnabled,
+      upi: pay.razorpayReady && pay.upiEnabled,
+      card: pay.razorpayReady && pay.cardEnabled,
+      netbanking: pay.razorpayReady && pay.netbankingEnabled,
+      wallet: pay.razorpayReady && pay.walletEnabled,
+    },
   });
 });
 
 app.post('/api/payments/razorpay/create-order', async (req, res) => {
-  const keyId = process.env.RAZORPAY_KEY_ID || '';
-  const keySecret = process.env.RAZORPAY_KEY_SECRET || '';
-  if (!keyId || !keySecret) {
+  const pay = getEffectivePaymentCredentials();
+  const keyId = pay.razorpayKeyId;
+  const keySecret = pay.razorpayKeySecret;
+  if (!pay.razorpayEnabled || !keyId || !keySecret) {
     res.status(503).json({
       error:
-        'Razorpay API credentials (RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET) are not configured on the server. Please configure them in environment secrets or complete checkout using Cash on Delivery.',
+        'Razorpay is not active or credentials (Key ID & Key Secret) are not configured yet. Configure Razorpay in Admin Console -> Payments & Shipping or complete checkout via Cash on Delivery.',
     });
     return;
   }
@@ -918,12 +940,12 @@ app.post('/api/payments/razorpay/create-order', async (req, res) => {
   try {
     const { items, couponCode, shippingAddress } = req.body || {};
     const { totalAmount } = computeOrderTotals(items, couponCode, shippingAddress?.pincode);
-    const auth = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
+    const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
 
     const rzpRes = await fetch('https://api.razorpay.com/v1/orders', {
       method: 'POST',
       headers: {
-        Authorization: `Basic ${auth}`,
+        Authorization: `Basic ${authHeader}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
@@ -947,7 +969,8 @@ app.post('/api/payments/razorpay/create-order', async (req, res) => {
 });
 
 app.post('/api/payments/razorpay/verify', (req, res) => {
-  const keySecret = process.env.RAZORPAY_KEY_SECRET || '';
+  const pay = getEffectivePaymentCredentials();
+  const keySecret = pay.razorpayKeySecret;
   if (!keySecret) {
     res.status(503).json({ error: 'Razorpay secret key is not configured on the server.' });
     return;
@@ -1029,6 +1052,22 @@ app.post('/api/orders', (req, res) => {
   }
 
   try {
+    const pay = getEffectivePaymentCredentials();
+    if (!pay.codEnabled) {
+      res.status(400).json({
+        error: 'Cash on Delivery (COD) is currently disabled. Please complete payment online.',
+      });
+      return;
+    }
+
+    const { totalAmount } = computeOrderTotals(items || [], couponCode, shippingAddress.pincode);
+    if (pay.codMaxOrderAmount > 0 && totalAmount > pay.codMaxOrderAmount) {
+      res.status(400).json({
+        error: `Cash on Delivery is available only for orders up to ₹${pay.codMaxOrderAmount.toLocaleString('en-IN')}. Please pay online for higher-value orders.`,
+      });
+      return;
+    }
+
     const order = createOrderRecord({
       userId: req.session?.userId || null,
       shippingAddress,
@@ -1750,8 +1789,8 @@ app.post('/api/admin/banners', requireAdmin, (req, res) => {
   const b = req.body || {};
   const id = uid('ban_');
   db.prepare(`
-    INSERT INTO banners (id, title, subtitle, cta_text, cta_link, image_url, placement, is_active, sort_order)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO banners (id, title, subtitle, cta_text, cta_link, image_url, video_url, placement, is_active, sort_order)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     id,
     String(b.title),
@@ -1759,6 +1798,7 @@ app.post('/api/admin/banners', requireAdmin, (req, res) => {
     String(b.ctaText || 'Shop Now'),
     String(b.ctaLink || '/shop'),
     String(b.imageUrl || '/src/assets/images/hero_kashmir_saffron_1795009089993.jpg'),
+    String(b.videoUrl || '').trim(),
     String(b.placement || 'hero'),
     b.isActive !== false ? 1 : 0,
     Number(b.sortOrder ?? 1)
@@ -1770,7 +1810,7 @@ app.post('/api/admin/banners', requireAdmin, (req, res) => {
 app.put('/api/admin/banners/:id', requireAdmin, (req, res) => {
   const b = req.body || {};
   db.prepare(`
-    UPDATE banners SET title = ?, subtitle = ?, cta_text = ?, cta_link = ?, image_url = ?, placement = ?, is_active = ?, sort_order = ?
+    UPDATE banners SET title = ?, subtitle = ?, cta_text = ?, cta_link = ?, image_url = ?, video_url = ?, placement = ?, is_active = ?, sort_order = ?
     WHERE id = ?
   `).run(
     String(b.title),
@@ -1778,6 +1818,7 @@ app.put('/api/admin/banners/:id', requireAdmin, (req, res) => {
     String(b.ctaText || 'Shop Now'),
     String(b.ctaLink || '/shop'),
     String(b.imageUrl),
+    String(b.videoUrl || '').trim(),
     String(b.placement || 'hero'),
     b.isActive !== false ? 1 : 0,
     Number(b.sortOrder ?? 1),
@@ -1789,6 +1830,80 @@ app.put('/api/admin/banners/:id', requireAdmin, (req, res) => {
 
 app.delete('/api/admin/banners/:id', requireAdmin, (req, res) => {
   db.prepare('DELETE FROM banners WHERE id = ?').run(req.params.id);
+  res.json({ ok: true });
+});
+
+// Admin Storefront Videos CRUD
+app.get('/api/admin/videos', requireAdmin, (_req, res) => {
+  const rows = db
+    .prepare('SELECT * FROM storefront_videos ORDER BY sort_order ASC, created_at DESC')
+    .all();
+  res.json({ videos: rows.map(mapStorefrontVideo) });
+});
+
+app.post('/api/admin/videos', requireAdmin, (req, res) => {
+  const b = req.body || {};
+  const title = String(b.title || '').trim();
+  const videoUrl = String(b.videoUrl || '').trim();
+  if (!title || !videoUrl) {
+    res.status(400).json({ error: 'Video title and video URL or uploaded file are required.' });
+    return;
+  }
+  const id = uid('vid_');
+  const now = new Date().toISOString();
+  db.prepare(`
+    INSERT INTO storefront_videos (
+      id, title, region, caption, video_url, poster_url, placement, product_label, product_link, is_active, sort_order, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    id,
+    title.slice(0, 160),
+    String(b.region || 'Pampore, Kashmir').trim().slice(0, 140),
+    String(b.caption || '').trim().slice(0, 500),
+    videoUrl.slice(0, 500),
+    String(b.posterUrl || '/src/assets/images/story_pampore_valley_1795009090173.jpg').trim().slice(0, 500),
+    ['hero', 'gallery', 'spotlight'].includes(b.placement) ? b.placement : 'gallery',
+    String(b.productLabel || 'Shop Formulation').trim().slice(0, 80),
+    String(b.productLink || '/shop').trim().slice(0, 240),
+    b.isActive !== false ? 1 : 0,
+    Number(b.sortOrder ?? 1),
+    now
+  );
+  const created = db.prepare('SELECT * FROM storefront_videos WHERE id = ?').get(id);
+  res.status(201).json({ video: mapStorefrontVideo(created) });
+});
+
+app.put('/api/admin/videos/:id', requireAdmin, (req, res) => {
+  const b = req.body || {};
+  const existing = db.prepare('SELECT * FROM storefront_videos WHERE id = ?').get(req.params.id);
+  if (!existing) {
+    res.status(404).json({ error: 'Video entry not found.' });
+    return;
+  }
+  db.prepare(`
+    UPDATE storefront_videos SET
+      title = ?, region = ?, caption = ?, video_url = ?, poster_url = ?, placement = ?,
+      product_label = ?, product_link = ?, is_active = ?, sort_order = ?
+    WHERE id = ?
+  `).run(
+    String(b.title ?? existing.title).trim().slice(0, 160),
+    String(b.region ?? existing.region).trim().slice(0, 140),
+    String(b.caption ?? existing.caption).trim().slice(0, 500),
+    String(b.videoUrl ?? existing.video_url).trim().slice(0, 500),
+    String(b.posterUrl ?? existing.poster_url).trim().slice(0, 500),
+    ['hero', 'gallery', 'spotlight'].includes(b.placement) ? b.placement : existing.placement,
+    String(b.productLabel ?? existing.product_label).trim().slice(0, 80),
+    String(b.productLink ?? existing.product_link).trim().slice(0, 240),
+    b.isActive !== undefined ? (b.isActive ? 1 : 0) : existing.is_active,
+    Number(b.sortOrder ?? existing.sort_order),
+    req.params.id
+  );
+  const updated = db.prepare('SELECT * FROM storefront_videos WHERE id = ?').get(req.params.id);
+  res.json({ video: mapStorefrontVideo(updated) });
+});
+
+app.delete('/api/admin/videos/:id', requireAdmin, (req, res) => {
+  db.prepare('DELETE FROM storefront_videos WHERE id = ?').run(req.params.id);
   res.json({ ok: true });
 });
 
@@ -1961,6 +2076,12 @@ app.put('/api/admin/settings', requireAdmin, (req, res) => {
   if (next.notificationSettings) {
     saveNotificationCredentials(next.notificationSettings);
   }
+  if (next.paymentIntegrations) {
+    savePaymentCredentials(next.paymentIntegrations);
+  }
+  if (next.shippingIntegrations) {
+    saveShippingCredentials(next.shippingIntegrations);
+  }
 
   const rawNotif = next.notificationSettings || current.notificationSettings;
   const sanitizedNotif = rawNotif
@@ -1977,16 +2098,176 @@ app.put('/api/admin/settings', requireAdmin, (req, res) => {
       }
     : undefined;
 
+  const rawPay = next.paymentIntegrations || current.paymentIntegrations;
+  const sanitizedPay = rawPay
+    ? {
+        codEnabled: rawPay.codEnabled ?? true,
+        codMaxOrderAmount: Number(rawPay.codMaxOrderAmount ?? 25000),
+        razorpay: {
+          enabled: rawPay.razorpay?.enabled ?? true,
+          mode: rawPay.razorpay?.mode === 'live' ? 'live' : 'test',
+          upiEnabled: rawPay.razorpay?.upiEnabled ?? true,
+          cardEnabled: rawPay.razorpay?.cardEnabled ?? true,
+          netbankingEnabled: rawPay.razorpay?.netbankingEnabled ?? true,
+          walletEnabled: rawPay.razorpay?.walletEnabled ?? true,
+        },
+        cashfree: {
+          enabled: Boolean(rawPay.cashfree?.enabled),
+          mode: rawPay.cashfree?.mode === 'production' ? 'production' : 'sandbox',
+          appId: String(rawPay.cashfree?.appId ?? ''),
+        },
+        phonepe: {
+          enabled: Boolean(rawPay.phonepe?.enabled),
+          merchantId: String(rawPay.phonepe?.merchantId ?? ''),
+          saltIndex: String(rawPay.phonepe?.saltIndex ?? '1'),
+        },
+        paytm: {
+          enabled: Boolean(rawPay.paytm?.enabled),
+          merchantId: String(rawPay.paytm?.merchantId ?? ''),
+          website: String(rawPay.paytm?.website ?? 'DEFAULT'),
+        },
+      }
+    : undefined;
+
+  const rawShip = next.shippingIntegrations || current.shippingIntegrations;
+  const sanitizedShip = rawShip
+    ? {
+        shiprocket: {
+          enabled: Boolean(rawShip.shiprocket?.enabled),
+          apiEmail: String(rawShip.shiprocket?.apiEmail ?? ''),
+          pickupLocation: String(rawShip.shiprocket?.pickupLocation ?? 'Pampore Primary Hub'),
+          channelId: String(rawShip.shiprocket?.channelId ?? ''),
+        },
+        dtdc: {
+          enabled: Boolean(rawShip.dtdc?.enabled),
+          customerCode: String(rawShip.dtdc?.customerCode ?? ''),
+          serviceType: String(rawShip.dtdc?.serviceType ?? 'EXPRESS'),
+        },
+        vrl: {
+          enabled: Boolean(rawShip.vrl?.enabled),
+          customerCode: String(rawShip.vrl?.customerCode ?? ''),
+          branchCode: String(rawShip.vrl?.branchCode ?? ''),
+        },
+        delhivery: {
+          enabled: Boolean(rawShip.delhivery?.enabled),
+          clientName: String(rawShip.delhivery?.clientName ?? ''),
+          warehouseName: String(rawShip.delhivery?.warehouseName ?? 'Kashmir Ayurveda Pampore'),
+        },
+        bluedart: {
+          enabled: rawShip.bluedart?.enabled ?? true,
+          loginId: String(rawShip.bluedart?.loginId ?? ''),
+          customerCode: String(rawShip.bluedart?.customerCode ?? ''),
+          areaCode: String(rawShip.bluedart?.areaCode ?? 'SXR'),
+        },
+        indiapost: {
+          enabled: Boolean(rawShip.indiapost?.enabled),
+          customerId: String(rawShip.indiapost?.customerId ?? ''),
+          contractNumber: String(rawShip.indiapost?.contractNumber ?? ''),
+        },
+      }
+    : undefined;
+
   const merged = {
     ...current,
     ...next,
     notificationSettings: mergeNotificationSettings(sanitizedNotif),
+    paymentIntegrations: mergePaymentSettings(sanitizedPay),
+    shippingIntegrations: mergeShippingIntegrations(sanitizedShip),
   };
   db.prepare(`
     INSERT INTO site_settings (key, value) VALUES ('main', ?)
     ON CONFLICT(key) DO UPDATE SET value = excluded.value
   `).run(JSON.stringify(merged));
   res.json({ settings: getSiteSettings() });
+});
+
+// Admin Integration Verification Endpoints
+app.post('/api/admin/integrations/test-razorpay', requireAdmin, async (req, res) => {
+  const effective = getEffectivePaymentCredentials();
+  const keyId =
+    typeof req.body?.keyId === 'string' && req.body.keyId.trim()
+      ? req.body.keyId.trim()
+      : effective.razorpayKeyId;
+  const keySecret =
+    typeof req.body?.keySecret === 'string' && req.body.keySecret.trim()
+      ? req.body.keySecret.trim()
+      : effective.razorpayKeySecret;
+
+  if (!keyId || !keySecret) {
+    res.status(400).json({ error: 'Enter both Razorpay Key ID and Key Secret to verify connection.' });
+    return;
+  }
+
+  try {
+    const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
+    const rzpRes = await fetch('https://api.razorpay.com/v1/orders?count=1', {
+      method: 'GET',
+      headers: { Authorization: `Basic ${authHeader}` },
+    });
+    const payload = await rzpRes.json().catch(() => ({}));
+    if (!rzpRes.ok) {
+      res.status(400).json({
+        ok: false,
+        error: payload?.error?.description || 'Razorpay rejected these API credentials.',
+      });
+      return;
+    }
+    res.json({
+      ok: true,
+      mode: keyId.startsWith('rzp_live_') ? 'live' : 'test',
+      message: `Razorpay ${keyId.startsWith('rzp_live_') ? 'Live' : 'Test'} connection verified cleanly.`,
+    });
+  } catch (err) {
+    res.status(502).json({
+      ok: false,
+      error: err instanceof Error ? err.message : 'Unable to reach Razorpay API.',
+    });
+  }
+});
+
+app.post('/api/admin/integrations/test-shiprocket', requireAdmin, async (req, res) => {
+  const effective = getEffectiveShippingCredentials();
+  const email =
+    typeof req.body?.apiEmail === 'string' && req.body.apiEmail.trim()
+      ? req.body.apiEmail.trim()
+      : effective.shiprocketEmail;
+  const password =
+    typeof req.body?.apiPassword === 'string' && req.body.apiPassword.trim()
+      ? req.body.apiPassword.trim()
+      : effective.shiprocketPassword;
+
+  if (!email || !password) {
+    res.status(400).json({ error: 'Enter Shiprocket API Email and API User Password to authenticate.' });
+    return;
+  }
+
+  try {
+    const srRes = await fetch('https://apiv2.shiprocket.in/v1/external/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await srRes.json().catch(() => ({}));
+    if (!srRes.ok || !data.token) {
+      res.status(400).json({
+        ok: false,
+        error: data.message || 'Shiprocket authentication failed. Verify API user credentials.',
+      });
+      return;
+    }
+    saveShippingCredentials({
+      shiprocket: { apiEmail: email, apiPassword: password, apiToken: String(data.token) },
+    });
+    res.json({
+      ok: true,
+      message: 'Shiprocket connected & Bearer token refreshed securely on server.',
+    });
+  } catch (err) {
+    res.status(502).json({
+      ok: false,
+      error: err instanceof Error ? err.message : 'Unable to reach Shiprocket API.',
+    });
+  }
 });
 
 // ==================== VITE / STATIC SERVING ====================

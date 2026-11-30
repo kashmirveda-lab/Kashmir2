@@ -58,6 +58,18 @@ export function CheckoutPage() {
   const [couponCode, setCouponCode] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
   const [razorpayReady, setRazorpayReady] = useState(false);
+  const [paymentConfig, setPaymentConfig] = useState<{
+    razorpayConfigured: boolean;
+    razorpayMode?: 'test' | 'live';
+    codEnabled?: boolean;
+    enabledMethods?: {
+      cod: boolean;
+      upi: boolean;
+      card: boolean;
+      netbanking: boolean;
+      wallet: boolean;
+    };
+  } | null>(null);
   const [pincodeInfo, setPincodeInfo] = useState<{
     serviceable: boolean;
     codAvailable: boolean;
@@ -71,7 +83,13 @@ export function CheckoutPage() {
   useEffect(() => {
     api
       .getPaymentConfig()
-      .then((res) => setRazorpayReady(res.razorpayConfigured))
+      .then((res) => {
+        setRazorpayReady(res.razorpayConfigured);
+        setPaymentConfig(res);
+        if (res.razorpayConfigured && res.enabledMethods?.cod === false) {
+          setPaymentMethod('upi');
+        }
+      })
       .catch(() => {});
 
     if (user) {
@@ -415,15 +433,22 @@ export function CheckoutPage() {
               2. Payment Method
             </h2>
 
-            {!razorpayReady && (
-              <div className="p-3.5 rounded-lg bg-[#EBF1F5] border border-[#D2DEE6] text-xs text-[#0F1F28] flex items-start gap-2.5">
+            {!razorpayReady ? (
+              <div className="p-3.5 rounded-lg bg-[#EBF1F5] border border-[#E6AA3A]/50 text-xs text-[#0F1F28] flex items-start gap-2.5">
                 <AlertCircle className="w-4 h-4 text-[#C97A16] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold">Online Payment Gateway Notice</p>
                   <p className="text-[#3E5360] mt-0.5">
-                    Razorpay server secrets (RAZORPAY_KEY_ID &amp; RAZORPAY_KEY_SECRET) are not configured on this server yet. Cash on Delivery (COD) is active and ready for immediate order placement.
+                    Configure Razorpay Key ID &amp; Key Secret in Admin Console &rarr; Payments &amp; Shipping to activate instant UPI, Cards, and NetBanking. Cash on Delivery (COD) is active below.
                   </p>
                 </div>
+              </div>
+            ) : (
+              <div className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-950 flex items-center justify-between gap-2">
+                <span className="font-semibold">
+                  Razorpay Checkout Active ({paymentConfig?.razorpayMode === 'live' ? 'Live Production' : 'Test Mode'})
+                </span>
+                <span className="text-[11px] font-mono">256-bit HMAC Verified</span>
               </div>
             )}
 
@@ -433,25 +458,25 @@ export function CheckoutPage() {
                   id: 'cod',
                   title: 'Cash on Delivery (COD)',
                   subtitle: 'Pay via cash or UPI at your doorstep upon delivery.',
-                  enabled: true,
+                  enabled: paymentConfig?.enabledMethods?.cod ?? true,
                 },
                 {
                   id: 'upi',
                   title: 'UPI (GPay, PhonePe, Paytm, BHIM)',
                   subtitle: 'Instant Razorpay UPI payment with backend cryptographic verification.',
-                  enabled: razorpayReady,
+                  enabled: paymentConfig?.enabledMethods?.upi ?? razorpayReady,
                 },
                 {
                   id: 'card',
                   title: 'Credit & Debit Cards',
                   subtitle: 'Visa, Mastercard, RuPay via Razorpay encrypted checkout.',
-                  enabled: razorpayReady,
+                  enabled: paymentConfig?.enabledMethods?.card ?? razorpayReady,
                 },
                 {
                   id: 'netbanking',
                   title: 'Net Banking (All Major Indian Banks)',
                   subtitle: 'HDFC, ICICI, SBI, Axis & 50+ banks via Razorpay.',
-                  enabled: razorpayReady,
+                  enabled: paymentConfig?.enabledMethods?.netbanking ?? razorpayReady,
                 },
               ].map((opt) => (
                 <label
@@ -460,12 +485,13 @@ export function CheckoutPage() {
                     paymentMethod === opt.id
                       ? 'border-[#0D3B49] bg-[#F6F9FB]'
                       : 'border-[#D2DEE6] bg-white'
-                  } ${!opt.enabled ? 'opacity-65' : 'cursor-pointer'}`}
+                  } ${!opt.enabled ? 'opacity-60' : 'cursor-pointer'}`}
                 >
                   <input
                     type="radio"
                     name="paymentMethod"
                     value={opt.id}
+                    disabled={!opt.enabled}
                     checked={paymentMethod === opt.id}
                     onChange={() => setPaymentMethod(opt.id as PaymentMethod)}
                     className="mt-1 accent-[#0D3B49]"

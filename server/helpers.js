@@ -171,9 +171,27 @@ export function mapBanner(row) {
     ctaText: String(row.cta_text),
     ctaLink: String(row.cta_link),
     imageUrl: String(row.image_url),
+    videoUrl: String(row.video_url ?? ''),
     placement: String(row.placement) || 'hero',
     isActive: Boolean(row.is_active),
     sortOrder: Number(row.sort_order ?? 0),
+  };
+}
+
+export function mapStorefrontVideo(row) {
+  return {
+    id: String(row.id),
+    title: String(row.title),
+    region: String(row.region ?? 'Pampore, Kashmir'),
+    caption: String(row.caption ?? ''),
+    videoUrl: String(row.video_url),
+    posterUrl: String(row.poster_url ?? ''),
+    placement: String(row.placement ?? 'gallery'),
+    productLabel: String(row.product_label ?? 'Shop Now'),
+    productLink: String(row.product_link ?? '/shop'),
+    isActive: Boolean(row.is_active),
+    sortOrder: Number(row.sort_order ?? 0),
+    createdAt: String(row.created_at ?? ''),
   };
 }
 
@@ -408,6 +426,366 @@ export function mergeNotificationSettings(raw) {
   };
 }
 
+export const DEFAULT_PAYMENT_INTEGRATIONS = {
+  codEnabled: true,
+  codMaxOrderAmount: 25000,
+  razorpay: {
+    enabled: true,
+    mode: 'test',
+    keyId: '',
+    upiEnabled: true,
+    cardEnabled: true,
+    netbankingEnabled: true,
+    walletEnabled: true,
+  },
+  cashfree: {
+    enabled: false,
+    mode: 'sandbox',
+    appId: '',
+  },
+  phonepe: {
+    enabled: false,
+    merchantId: '',
+    saltIndex: '1',
+  },
+  paytm: {
+    enabled: false,
+    merchantId: '',
+    website: 'DEFAULT',
+  },
+};
+
+export function getStoredPaymentCredentials() {
+  const row = db
+    .prepare("SELECT value FROM site_settings WHERE key = 'payment_credentials'")
+    .get();
+  const parsed = safeJson(row?.value, {});
+  return {
+    razorpayKeyId: String(parsed.razorpayKeyId ?? ''),
+    razorpayKeySecret: String(parsed.razorpayKeySecret ?? ''),
+    razorpayWebhookSecret: String(parsed.razorpayWebhookSecret ?? ''),
+    cashfreeAppId: String(parsed.cashfreeAppId ?? ''),
+    cashfreeSecretKey: String(parsed.cashfreeSecretKey ?? ''),
+    phonepeMerchantId: String(parsed.phonepeMerchantId ?? ''),
+    phonepeSaltKey: String(parsed.phonepeSaltKey ?? ''),
+    paytmMerchantId: String(parsed.paytmMerchantId ?? ''),
+    paytmMerchantKey: String(parsed.paytmMerchantKey ?? ''),
+  };
+}
+
+export function getEffectivePaymentCredentials() {
+  const stored = getStoredPaymentCredentials();
+  const mainRow = db.prepare("SELECT value FROM site_settings WHERE key = 'main'").get();
+  const mainParsed = safeJson(mainRow?.value, {});
+  const cfg = mainParsed.paymentIntegrations || {};
+  const rzpEnabled = cfg?.razorpay?.enabled ?? true;
+  const keyId = stored.razorpayKeyId || process.env.RAZORPAY_KEY_ID || '';
+  const keySecret = stored.razorpayKeySecret || process.env.RAZORPAY_KEY_SECRET || '';
+  const webhookSecret = stored.razorpayWebhookSecret || process.env.RAZORPAY_WEBHOOK_SECRET || '';
+  return {
+    razorpayEnabled: Boolean(rzpEnabled),
+    razorpayMode: cfg?.razorpay?.mode === 'live' ? 'live' : 'test',
+    razorpayKeyId: keyId,
+    razorpayKeySecret: keySecret,
+    razorpayWebhookSecret: webhookSecret,
+    razorpayReady: Boolean(rzpEnabled && keyId && keySecret),
+    codEnabled: cfg?.codEnabled ?? true,
+    codMaxOrderAmount: Number(cfg?.codMaxOrderAmount ?? 25000),
+    upiEnabled: cfg?.razorpay?.upiEnabled ?? true,
+    cardEnabled: cfg?.razorpay?.cardEnabled ?? true,
+    netbankingEnabled: cfg?.razorpay?.netbankingEnabled ?? true,
+    walletEnabled: cfg?.razorpay?.walletEnabled ?? true,
+    cashfreeAppId: stored.cashfreeAppId || cfg?.cashfree?.appId || '',
+    cashfreeSecretKey: stored.cashfreeSecretKey || '',
+    phonepeMerchantId: stored.phonepeMerchantId || cfg?.phonepe?.merchantId || '',
+    phonepeSaltKey: stored.phonepeSaltKey || '',
+    paytmMerchantId: stored.paytmMerchantId || cfg?.paytm?.merchantId || '',
+    paytmMerchantKey: stored.paytmMerchantKey || '',
+  };
+}
+
+export function savePaymentCredentials(patch) {
+  if (!patch) return;
+  const existing = getStoredPaymentCredentials();
+  const rzp = patch.razorpay || {};
+  const cf = patch.cashfree || {};
+  const pp = patch.phonepe || {};
+  const ptm = patch.paytm || {};
+
+  const resolveSecret = (prev, nextVal, clearFlag) => {
+    if (clearFlag) return '';
+    if (typeof nextVal === 'string' && nextVal.trim()) return nextVal.trim();
+    return prev;
+  };
+
+  const nextRecord = {
+    razorpayKeyId:
+      typeof rzp.keyId === 'string' ? rzp.keyId.trim() : existing.razorpayKeyId,
+    razorpayKeySecret: resolveSecret(
+      existing.razorpayKeySecret,
+      rzp.keySecret,
+      rzp.clearKeySecret
+    ),
+    razorpayWebhookSecret: resolveSecret(
+      existing.razorpayWebhookSecret,
+      rzp.webhookSecret,
+      rzp.clearWebhookSecret
+    ),
+    cashfreeAppId:
+      typeof cf.appId === 'string' ? cf.appId.trim() : existing.cashfreeAppId,
+    cashfreeSecretKey: resolveSecret(
+      existing.cashfreeSecretKey,
+      cf.secretKey,
+      cf.clearSecretKey
+    ),
+    phonepeMerchantId:
+      typeof pp.merchantId === 'string' ? pp.merchantId.trim() : existing.phonepeMerchantId,
+    phonepeSaltKey: resolveSecret(
+      existing.phonepeSaltKey,
+      pp.saltKey,
+      pp.clearSaltKey
+    ),
+    paytmMerchantId:
+      typeof ptm.merchantId === 'string' ? ptm.merchantId.trim() : existing.paytmMerchantId,
+    paytmMerchantKey: resolveSecret(
+      existing.paytmMerchantKey,
+      ptm.merchantKey,
+      ptm.clearMerchantKey
+    ),
+  };
+
+  db.prepare(`
+    INSERT INTO site_settings (key, value) VALUES ('payment_credentials', ?)
+    ON CONFLICT(key) DO UPDATE SET value = excluded.value
+  `).run(JSON.stringify(nextRecord));
+}
+
+export function mergePaymentSettings(raw) {
+  const stored = getStoredPaymentCredentials();
+  const effectiveRzpId = stored.razorpayKeyId || process.env.RAZORPAY_KEY_ID || '';
+  const effectiveRzpSecret = stored.razorpayKeySecret || process.env.RAZORPAY_KEY_SECRET || '';
+  const effectiveRzpWebhook =
+    stored.razorpayWebhookSecret || process.env.RAZORPAY_WEBHOOK_SECRET || '';
+
+  return {
+    codEnabled: raw?.codEnabled ?? DEFAULT_PAYMENT_INTEGRATIONS.codEnabled,
+    codMaxOrderAmount: Number(
+      raw?.codMaxOrderAmount ?? DEFAULT_PAYMENT_INTEGRATIONS.codMaxOrderAmount
+    ),
+    razorpay: {
+      enabled: raw?.razorpay?.enabled ?? DEFAULT_PAYMENT_INTEGRATIONS.razorpay.enabled,
+      mode: raw?.razorpay?.mode === 'live' ? 'live' : 'test',
+      keyId: effectiveRzpId,
+      hasKeySecret: Boolean(effectiveRzpSecret),
+      keySecretMasked: effectiveRzpSecret ? maskSecret(effectiveRzpSecret) : '',
+      hasWebhookSecret: Boolean(effectiveRzpWebhook),
+      webhookSecretMasked: effectiveRzpWebhook ? maskSecret(effectiveRzpWebhook) : '',
+      upiEnabled: raw?.razorpay?.upiEnabled ?? true,
+      cardEnabled: raw?.razorpay?.cardEnabled ?? true,
+      netbankingEnabled: raw?.razorpay?.netbankingEnabled ?? true,
+      walletEnabled: raw?.razorpay?.walletEnabled ?? true,
+    },
+    cashfree: {
+      enabled: Boolean(raw?.cashfree?.enabled),
+      mode: raw?.cashfree?.mode === 'production' ? 'production' : 'sandbox',
+      appId: stored.cashfreeAppId || String(raw?.cashfree?.appId ?? ''),
+      hasSecretKey: Boolean(stored.cashfreeSecretKey),
+      secretKeyMasked: stored.cashfreeSecretKey ? maskSecret(stored.cashfreeSecretKey) : '',
+    },
+    phonepe: {
+      enabled: Boolean(raw?.phonepe?.enabled),
+      merchantId: stored.phonepeMerchantId || String(raw?.phonepe?.merchantId ?? ''),
+      saltIndex: String(raw?.phonepe?.saltIndex ?? '1'),
+      hasSaltKey: Boolean(stored.phonepeSaltKey),
+      saltKeyMasked: stored.phonepeSaltKey ? maskSecret(stored.phonepeSaltKey) : '',
+    },
+    paytm: {
+      enabled: Boolean(raw?.paytm?.enabled),
+      merchantId: stored.paytmMerchantId || String(raw?.paytm?.merchantId ?? ''),
+      website: String(raw?.paytm?.website ?? 'DEFAULT'),
+      hasMerchantKey: Boolean(stored.paytmMerchantKey),
+      merchantKeyMasked: stored.paytmMerchantKey ? maskSecret(stored.paytmMerchantKey) : '',
+    },
+  };
+}
+
+export const DEFAULT_SHIPPING_INTEGRATIONS = {
+  shiprocket: {
+    enabled: false,
+    apiEmail: '',
+    pickupLocation: 'Pampore Primary Hub',
+    channelId: '',
+  },
+  dtdc: {
+    enabled: false,
+    customerCode: '',
+    serviceType: 'EXPRESS',
+  },
+  vrl: {
+    enabled: false,
+    customerCode: '',
+    branchCode: '',
+  },
+  delhivery: {
+    enabled: false,
+    clientName: '',
+    warehouseName: 'Kashmir Ayurveda Pampore',
+  },
+  bluedart: {
+    enabled: true,
+    loginId: '',
+    customerCode: '',
+    areaCode: 'SXR',
+  },
+  indiapost: {
+    enabled: false,
+    customerId: '',
+    contractNumber: '',
+  },
+};
+
+export function getStoredShippingCredentials() {
+  const row = db
+    .prepare("SELECT value FROM site_settings WHERE key = 'shipping_credentials'")
+    .get();
+  const parsed = safeJson(row?.value, {});
+  return {
+    shiprocketEmail: String(parsed.shiprocketEmail ?? ''),
+    shiprocketPassword: String(parsed.shiprocketPassword ?? ''),
+    shiprocketToken: String(parsed.shiprocketToken ?? ''),
+    dtdcApiKey: String(parsed.dtdcApiKey ?? ''),
+    vrlApiKey: String(parsed.vrlApiKey ?? ''),
+    delhiveryApiToken: String(parsed.delhiveryApiToken ?? ''),
+    bluedartLicenceKey: String(parsed.bluedartLicenceKey ?? ''),
+  };
+}
+
+export function getEffectiveShippingCredentials() {
+  const stored = getStoredShippingCredentials();
+  return {
+    shiprocketEmail: stored.shiprocketEmail || process.env.SHIPROCKET_EMAIL || '',
+    shiprocketPassword: stored.shiprocketPassword || process.env.SHIPROCKET_PASSWORD || '',
+    shiprocketToken: stored.shiprocketToken || '',
+    dtdcApiKey: stored.dtdcApiKey || process.env.DTDC_API_KEY || '',
+    vrlApiKey: stored.vrlApiKey || process.env.VRL_API_KEY || '',
+    delhiveryApiToken: stored.delhiveryApiToken || process.env.DELHIVERY_API_TOKEN || '',
+    bluedartLicenceKey: stored.bluedartLicenceKey || process.env.BLUEDART_LICENCE_KEY || '',
+  };
+}
+
+export function saveShippingCredentials(patch) {
+  if (!patch) return;
+  const existing = getStoredShippingCredentials();
+  const sr = patch.shiprocket || {};
+  const dtdc = patch.dtdc || {};
+  const vrl = patch.vrl || {};
+  const dlv = patch.delhivery || {};
+  const bd = patch.bluedart || {};
+
+  const resolveSecret = (prev, nextVal, clearFlag) => {
+    if (clearFlag) return '';
+    if (typeof nextVal === 'string' && nextVal.trim()) return nextVal.trim();
+    return prev;
+  };
+
+  const nextRecord = {
+    shiprocketEmail:
+      typeof sr.apiEmail === 'string' ? sr.apiEmail.trim() : existing.shiprocketEmail,
+    shiprocketPassword: resolveSecret(
+      existing.shiprocketPassword,
+      sr.apiPassword,
+      sr.clearPassword
+    ),
+    shiprocketToken: resolveSecret(existing.shiprocketToken, sr.apiToken, sr.clearToken),
+    dtdcApiKey: resolveSecret(existing.dtdcApiKey, dtdc.apiKey, dtdc.clearApiKey),
+    vrlApiKey: resolveSecret(existing.vrlApiKey, vrl.apiKey, vrl.clearApiKey),
+    delhiveryApiToken: resolveSecret(
+      existing.delhiveryApiToken,
+      dlv.apiToken,
+      dlv.clearApiToken
+    ),
+    bluedartLicenceKey: resolveSecret(
+      existing.bluedartLicenceKey,
+      bd.licenceKey,
+      bd.clearLicenceKey
+    ),
+  };
+
+  db.prepare(`
+    INSERT INTO site_settings (key, value) VALUES ('shipping_credentials', ?)
+    ON CONFLICT(key) DO UPDATE SET value = excluded.value
+  `).run(JSON.stringify(nextRecord));
+}
+
+export function mergeShippingIntegrations(raw) {
+  const effective = getEffectiveShippingCredentials();
+  return {
+    shiprocket: {
+      enabled: Boolean(raw?.shiprocket?.enabled),
+      apiEmail: effective.shiprocketEmail || String(raw?.shiprocket?.apiEmail ?? ''),
+      pickupLocation: String(
+        raw?.shiprocket?.pickupLocation ?? DEFAULT_SHIPPING_INTEGRATIONS.shiprocket.pickupLocation
+      ),
+      channelId: String(raw?.shiprocket?.channelId ?? ''),
+      hasPassword: Boolean(effective.shiprocketPassword),
+      passwordMasked: effective.shiprocketPassword
+        ? maskSecret(effective.shiprocketPassword)
+        : '',
+      hasToken: Boolean(effective.shiprocketToken),
+      tokenMasked: effective.shiprocketToken ? maskSecret(effective.shiprocketToken) : '',
+    },
+    dtdc: {
+      enabled: Boolean(raw?.dtdc?.enabled),
+      customerCode: String(raw?.dtdc?.customerCode ?? ''),
+      serviceType: String(raw?.dtdc?.serviceType ?? 'EXPRESS'),
+      hasApiKey: Boolean(effective.dtdcApiKey),
+      apiKeyMasked: effective.dtdcApiKey ? maskSecret(effective.dtdcApiKey) : '',
+    },
+    vrl: {
+      enabled: Boolean(raw?.vrl?.enabled),
+      customerCode: String(raw?.vrl?.customerCode ?? ''),
+      branchCode: String(raw?.vrl?.branchCode ?? ''),
+      hasApiKey: Boolean(effective.vrlApiKey),
+      apiKeyMasked: effective.vrlApiKey ? maskSecret(effective.vrlApiKey) : '',
+    },
+    delhivery: {
+      enabled: Boolean(raw?.delhivery?.enabled),
+      clientName: String(raw?.delhivery?.clientName ?? ''),
+      warehouseName: String(
+        raw?.delhivery?.warehouseName ?? DEFAULT_SHIPPING_INTEGRATIONS.delhivery.warehouseName
+      ),
+      hasApiToken: Boolean(effective.delhiveryApiToken),
+      apiTokenMasked: effective.delhiveryApiToken ? maskSecret(effective.delhiveryApiToken) : '',
+    },
+    bluedart: {
+      enabled: raw?.bluedart?.enabled ?? true,
+      loginId: String(raw?.bluedart?.loginId ?? ''),
+      customerCode: String(raw?.bluedart?.customerCode ?? ''),
+      areaCode: String(raw?.bluedart?.areaCode ?? 'SXR'),
+      hasLicenceKey: Boolean(effective.bluedartLicenceKey),
+      licenceKeyMasked: effective.bluedartLicenceKey
+        ? maskSecret(effective.bluedartLicenceKey)
+        : '',
+    },
+    indiapost: {
+      enabled: Boolean(raw?.indiapost?.enabled),
+      customerId: String(raw?.indiapost?.customerId ?? ''),
+      contractNumber: String(raw?.indiapost?.contractNumber ?? ''),
+    },
+  };
+}
+
+export function getPublicShippingPartners(shippingIntegrations) {
+  const list = [];
+  if (shippingIntegrations?.shiprocket?.enabled) list.push('Shiprocket');
+  if (shippingIntegrations?.dtdc?.enabled) list.push('DTDC Courier');
+  if (shippingIntegrations?.vrl?.enabled) list.push('VRL Logistics');
+  if (shippingIntegrations?.delhivery?.enabled) list.push('Delhivery');
+  if (shippingIntegrations?.bluedart?.enabled) list.push('Blue Dart Express');
+  if (shippingIntegrations?.indiapost?.enabled) list.push('India Post Speed Post');
+  return list.length > 0 ? list : ['Blue Dart Express'];
+}
+
 export function getSiteSettings() {
   const row = db.prepare("SELECT value FROM site_settings WHERE key = 'main'").get();
   const parsed = safeJson(row?.value, {
@@ -440,13 +818,37 @@ export function getSiteSettings() {
   return {
     ...parsed,
     notificationSettings: mergeNotificationSettings(parsed.notificationSettings),
+    paymentIntegrations: mergePaymentSettings(parsed.paymentIntegrations),
+    shippingIntegrations: mergeShippingIntegrations(parsed.shippingIntegrations),
   };
 }
 
 export function getPublicSiteSettings() {
   const settings = getSiteSettings();
-  const { notificationSettings: _omitted, ...publicOnly } = settings;
-  return publicOnly;
+  const {
+    notificationSettings: _omittedNotif,
+    paymentIntegrations,
+    shippingIntegrations,
+    ...publicOnly
+  } = settings;
+  const effectivePay = getEffectivePaymentCredentials();
+  return {
+    ...publicOnly,
+    activeShippingPartners: getPublicShippingPartners(shippingIntegrations),
+    publicPaymentConfig: {
+      codEnabled: effectivePay.codEnabled,
+      codMaxOrderAmount: effectivePay.codMaxOrderAmount,
+      razorpayReady: effectivePay.razorpayReady,
+      razorpayMode: effectivePay.razorpayMode,
+      upiEnabled: effectivePay.upiEnabled,
+      cardEnabled: effectivePay.cardEnabled,
+      netbankingEnabled: effectivePay.netbankingEnabled,
+      walletEnabled: effectivePay.walletEnabled,
+      cashfreeEnabled: Boolean(paymentIntegrations?.cashfree?.enabled),
+      phonepeEnabled: Boolean(paymentIntegrations?.phonepe?.enabled),
+      paytmEnabled: Boolean(paymentIntegrations?.paytm?.enabled),
+    },
+  };
 }
 
 export function isNotifiableEventKey(status) {

@@ -14,6 +14,7 @@ import type {
   Review,
   ShippingAddress,
   SiteSettings,
+  StorefrontVideo,
   User,
   WholesaleEnquiry,
 } from '../types';
@@ -137,6 +138,7 @@ async function getFallbackCatalog() {
     products,
     reviews,
     blogs: [] as BlogPost[],
+    videos: [] as StorefrontVideo[],
   };
 }
 
@@ -151,6 +153,7 @@ export const api = {
         products: Product[];
         reviews: Review[];
         blogs: BlogPost[];
+        videos?: StorefrontVideo[];
       }>('/api/storefront');
     } catch {
       return getFallbackCatalog();
@@ -560,11 +563,29 @@ export const api = {
   // Payments & Orders
   getPaymentConfig: async () => {
     try {
-      return await request<{ razorpayConfigured: boolean; keyId: string | null }>(
-        '/api/payments/config'
-      );
+      return await request<{
+        razorpayConfigured: boolean;
+        razorpayMode?: 'test' | 'live';
+        keyId: string | null;
+        codEnabled?: boolean;
+        codMaxOrderAmount?: number;
+        enabledMethods?: {
+          cod: boolean;
+          upi: boolean;
+          card: boolean;
+          netbanking: boolean;
+          wallet: boolean;
+        };
+      }>('/api/payments/config');
     } catch {
-      return { razorpayConfigured: false, keyId: null };
+      return {
+        razorpayConfigured: false,
+        razorpayMode: 'test' as const,
+        keyId: null,
+        codEnabled: true,
+        codMaxOrderAmount: 25000,
+        enabledMethods: { cod: true, upi: false, card: false, netbanking: false, wallet: false },
+      };
     }
   },
 
@@ -845,6 +866,20 @@ export const api = {
   adminDeleteBanner: (id: string) =>
     request<{ ok: boolean }>(`/api/admin/banners/${id}`, { method: 'DELETE' }),
 
+  adminGetVideos: () => request<{ videos: StorefrontVideo[] }>('/api/admin/videos'),
+  adminCreateVideo: (payload: Record<string, unknown>) =>
+    request<{ video: StorefrontVideo }>('/api/admin/videos', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  adminUpdateVideo: (id: string, payload: Record<string, unknown>) =>
+    request<{ video: StorefrontVideo }>(`/api/admin/videos/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  adminDeleteVideo: (id: string) =>
+    request<{ ok: boolean }>(`/api/admin/videos/${id}`, { method: 'DELETE' }),
+
   adminGetReviews: () => request<{ reviews: Review[] }>('/api/admin/reviews'),
   adminToggleReview: (id: string, isApproved: boolean) =>
     request<{ review: Review }>(`/api/admin/reviews/${id}`, {
@@ -906,4 +941,16 @@ export const api = {
       method: 'PUT',
       body: JSON.stringify(settings),
     }),
+
+  adminTestRazorpay: (payload: { keyId?: string; keySecret?: string }) =>
+    request<{ ok: boolean; mode?: 'test' | 'live'; message?: string; error?: string }>(
+      '/api/admin/integrations/test-razorpay',
+      { method: 'POST', body: JSON.stringify(payload) }
+    ),
+
+  adminTestShiprocket: (payload: { apiEmail?: string; apiPassword?: string }) =>
+    request<{ ok: boolean; message?: string; error?: string }>(
+      '/api/admin/integrations/test-shiprocket',
+      { method: 'POST', body: JSON.stringify(payload) }
+    ),
 };

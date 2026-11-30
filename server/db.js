@@ -155,9 +155,25 @@ function initDatabase() {
       cta_text TEXT NOT NULL,
       cta_link TEXT NOT NULL,
       image_url TEXT NOT NULL,
+      video_url TEXT NOT NULL DEFAULT '',
       placement TEXT NOT NULL DEFAULT 'hero',
       is_active INTEGER NOT NULL DEFAULT 1,
       sort_order INTEGER NOT NULL DEFAULT 0
+    );
+
+    CREATE TABLE IF NOT EXISTS storefront_videos (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      region TEXT NOT NULL DEFAULT 'Pampore, Kashmir',
+      caption TEXT NOT NULL DEFAULT '',
+      video_url TEXT NOT NULL,
+      poster_url TEXT NOT NULL DEFAULT '',
+      placement TEXT NOT NULL DEFAULT 'gallery',
+      product_label TEXT NOT NULL DEFAULT 'Shop Now',
+      product_link TEXT NOT NULL DEFAULT '/shop',
+      is_active INTEGER NOT NULL DEFAULT 1,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
     );
 
     CREATE TABLE IF NOT EXISTS wholesale_enquiries (
@@ -268,10 +284,65 @@ function initDatabase() {
   if (!orderCols.some((c) => c.name === "invoice_generated_at")) {
     db.exec("ALTER TABLE orders ADD COLUMN invoice_generated_at TEXT;");
   }
+  const bannerCols = db.prepare("PRAGMA table_info(banners)").all();
+  if (!bannerCols.some((c) => c.name === "video_url")) {
+    db.exec("ALTER TABLE banners ADD COLUMN video_url TEXT NOT NULL DEFAULT '';");
+  }
   seedIfEmpty();
   ensureProductMediaEnriched();
+  ensureDefaultStorefrontVideos();
 }
 __name(initDatabase, "initDatabase");
+function ensureDefaultStorefrontVideos() {
+  const existing = db.prepare("SELECT COUNT(*) as c FROM storefront_videos").get();
+  if (existing && Number(existing.c) > 0) return;
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const stmt = db.prepare(`
+    INSERT INTO storefront_videos (
+      id, title, region, caption, video_url, poster_url, placement, product_label, product_link, is_active, sort_order, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+  `);
+  stmt.run(
+    "vid_pampore_picking",
+    "Dawn Saffron Flower Picking in Pampore",
+    "Karewa Terraces, Pampore · Kashmir",
+    "Real field harvest footage showing hand-picking fresh purple Crocus sativus blossoms into willow baskets before morning warmth opens the crimson threads.",
+    "/assets/aistudio/WhatsApp_Video_2026-11-19_at_11.54.23_PM_33078a3d.mp4",
+    "/src/assets/images/artisan_pampore_saffron_farmer_1795110367950.jpg",
+    "gallery",
+    "Shop Grade-A1 Mongra Saffron",
+    "/product/pampore-grade-a1-mongra-saffron",
+    1,
+    now
+  );
+  stmt.run(
+    "vid_saffron_sieving",
+    "Crimson Mongra Stigma Sieving & Grading",
+    "Gundbal Processing Hub · Pampore",
+    "Hygienic gloved grading and traditional fine-mesh sieving of shade-cured Grade-A1 crimson saffron stigmas for batch purity.",
+    "/assets/aistudio/WhatsApp_Video_2026-11-19_at_11.54.27_PM_dade7447.mp4",
+    "/src/assets/images/cat_saffron_1795009092482.jpg",
+    "gallery",
+    "Shop Pure Saffron",
+    "/product/pampore-grade-a1-mongra-saffron",
+    2,
+    now
+  );
+  stmt.run(
+    "vid_almond_orchard",
+    "Kashmiri Almonds Ripening on Orchard Trees",
+    "Pulwama Orchard Belt · Kashmir",
+    "Wild-grown heirloom Kashmiri almonds naturally splitting green outer hulls on rain-fed mountain orchard branches before autumn harvest.",
+    "/assets/aistudio/WhatsApp_Video_2026-11-19_at_11.54.24_PM_cec9bad9.mp4",
+    "/assets/aistudio/IMG20250512161041_ed5842ee.jpg",
+    "gallery",
+    "Shop Mamra Almonds",
+    "/product/kashmiri-heritage-mamra-almonds",
+    3,
+    now
+  );
+}
+__name(ensureDefaultStorefrontVideos, "ensureDefaultStorefrontVideos");
 function ensureProductMediaEnriched() {
   const removedWalnutVideo = "/assets/aistudio/.trashed-1784716233-VID20260610184557_a20e9965.mp4";
   const saffronPickingVideo = "/assets/aistudio/WhatsApp_Video_2026-11-19_at_11.54.23_PM_33078a3d.mp4";

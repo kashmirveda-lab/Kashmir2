@@ -4,8 +4,10 @@ import {
   AlertTriangle,
   BarChart3,
   Bell,
+  CreditCard,
   Download,
   ExternalLink,
+  Film,
   FolderTree,
   Lock,
   LogOut,
@@ -29,6 +31,8 @@ import {
   AdminSettingsAndShippingSection,
 } from './AdminSections';
 import { NotificationSettingsSection } from './NotificationSettingsSection';
+import { AdminVideoSection } from './AdminVideoSection';
+import { PaymentAndShippingSection } from './PaymentAndShippingSection';
 import type {
   AdminDashboardData,
   Banner,
@@ -41,6 +45,7 @@ import type {
   Product,
   Review,
   SiteSettings,
+  StorefrontVideo,
   User,
   WholesaleEnquiry,
 } from '../../types';
@@ -51,6 +56,8 @@ type AdminTab =
   | 'orders'
   | 'categories'
   | 'marketing'
+  | 'videos'
+  | 'integrations'
   | 'enquiries'
   | 'notifications'
   | 'settings';
@@ -94,6 +101,7 @@ export function AdminDashboardPage() {
   >([]);
   const [pincodes, setPincodes] = useState<PincodeRule[]>([]);
   const [blogs, setBlogs] = useState<BlogPost[]>([]);
+  const [videos, setVideos] = useState<StorefrontVideo[]>([]);
   const [adminSettings, setAdminSettings] = useState<SiteSettings | null>(null);
 
   const [editingProduct, setEditingProduct] = useState<Product | null | undefined>(undefined);
@@ -118,6 +126,7 @@ export function AdminDashboardPage() {
         enqRes,
         pinRes,
         blgRes,
+        vidRes,
         setRes,
       ] = await Promise.all([
         api.adminDashboard(),
@@ -131,6 +140,7 @@ export function AdminDashboardPage() {
         api.adminGetEnquiries(),
         api.adminGetPincodes(),
         api.adminGetBlogs(),
+        api.adminGetVideos(),
         api.adminGetSettings(),
       ]);
 
@@ -148,6 +158,7 @@ export function AdminDashboardPage() {
       setAbandonedCarts(enqRes.abandonedCarts);
       setPincodes(pinRes.pincodes);
       setBlogs(blgRes.posts);
+      setVideos(vidRes.videos);
       setAdminSettings(setRes.settings);
       setBackendOffline(false);
       await refreshStorefront();
@@ -330,9 +341,11 @@ export function AdminDashboardPage() {
               { id: 'orders', label: 'Orders & Invoices', icon: ShoppingCart },
               { id: 'categories', label: 'Categories', icon: FolderTree },
               { id: 'marketing', label: 'Banners & Coupons', icon: Megaphone },
+              { id: 'videos', label: 'Videos & Media', icon: Film },
+              { id: 'integrations', label: 'Payments & Shipping', icon: CreditCard },
               { id: 'enquiries', label: 'B2B, Customers & Carts', icon: MessageSquare },
               { id: 'notifications', label: 'Notification Settings', icon: Bell },
-              { id: 'settings', label: 'Shipping, SEO & Site', icon: Settings },
+              { id: 'settings', label: 'Pincodes, SEO & Site', icon: Settings },
             ].map((item) => (
               <button
                 key={item.id}
@@ -675,6 +688,23 @@ export function AdminDashboardPage() {
                 coupons={coupons}
                 banners={banners}
                 reviews={reviews}
+                onReload={loadAllAdminData}
+                notify={notify}
+              />
+            )}
+
+            {activeTab === 'videos' && (
+              <AdminVideoSection
+                videos={videos}
+                products={products}
+                onReload={loadAllAdminData}
+                notify={notify}
+              />
+            )}
+
+            {activeTab === 'integrations' && adminSettings && (
+              <PaymentAndShippingSection
+                settings={adminSettings}
                 onReload={loadAllAdminData}
                 notify={notify}
               />

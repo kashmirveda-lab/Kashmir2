@@ -108,7 +108,7 @@ function SafeEditorialImage({
 }
 
 export function HomePage() {
-  const { settings, categories, banners, products, reviews, loadingStore } = useStore();
+  const { settings, categories, banners, products, reviews, videos, loadingStore } = useStore();
   const { lang, ui, tCategory } = useLanguage();
   const [activeShelf, setActiveShelf] = useState<'bestseller' | 'featured' | 'new' | 'offer'>(
     'bestseller'
@@ -117,12 +117,14 @@ export function HomePage() {
   const [heroIdx, setHeroIdx] = useState(0);
 
   const localizedCategories = categories.map(tCategory);
-  const rawHeroBanner = banners.find((b) => b.placement === 'hero');
+  const heroBanners = banners.filter((b) => b.placement === 'hero' && b.isActive);
+  const rawHeroBanner = heroBanners[0];
+  const heroAdminVideos = videos.filter((v) => v.placement === 'hero' && v.isActive);
   const offerBanner = banners.find((b) => b.placement === 'offer');
 
-  const heroCampaigns = [
+  const baseCampaigns = [
     {
-      id: 'heritage',
+      id: rawHeroBanner?.id || 'heritage',
       eyebrow:
         lang === 'hi'
           ? 'न्यू-एज हिमालयी आयुर्वेद · NABL लैब-परीक्षित'
@@ -141,6 +143,7 @@ export function HomePage() {
       secondaryText: ui.home.shopBestSellers,
       secondaryLink: '/shop?tag=bestseller',
       imageUrl: rawHeroBanner?.imageUrl || '/src/assets/images/kashmir_snow_mountains_1795109569476.jpg',
+      videoUrl: rawHeroBanner?.videoUrl || heroAdminVideos[0]?.videoUrl || '',
       originKicker: ui.home.heroOriginKicker,
       originTitle: ui.home.heroOriginTitle,
       originLink: '/product/kashmir-ayurveda-kashmiri-kehwa-tea-sugar-free-100g',
@@ -165,6 +168,7 @@ export function HomePage() {
       secondaryText: lang === 'hi' ? 'कहवा संग्रह' : 'All Infusions',
       secondaryLink: '/category/kashmiri-kahwa',
       imageUrl: '/src/assets/images/kahwa_spices_real_1796051070292.jpg',
+      videoUrl: '',
       originKicker: lang === 'hi' ? 'दैनिक वेलनेस चाय' : 'Daily Metabolism & Immunity',
       originTitle: lang === 'hi' ? '100 ग्राम कलेक्टर टिन · बिना चीनी' : '100g Collector Tin · Pure Spices',
       originLink: '/category/kashmiri-kahwa',
@@ -189,6 +193,7 @@ export function HomePage() {
       secondaryText: lang === 'hi' ? 'विशेष ऑफ़र' : 'Explore Offers',
       secondaryLink: '/shop?tag=offer',
       imageUrl: '/src/assets/images/shilajit_4product_combo_1796051069077.jpg',
+      videoUrl: '',
       originKicker: lang === 'hi' ? 'सर्वाधिक लोकप्रिय पैक' : 'Most Gifted Combo',
       originTitle: lang === 'hi' ? 'मुफ़्त एक्सप्रेस शिपिंग शामिल' : 'Includes Express Insured Shipping',
       originLink: '/shop?tag=offer',
@@ -196,10 +201,47 @@ export function HomePage() {
     },
   ];
 
+  const extraHeroSlides = [
+    ...heroBanners.slice(1).map((b) => ({
+      id: b.id,
+      eyebrow: settings.heroEyebrow || 'Direct From Gundbal, Pampore',
+      title: b.title,
+      subtitle: b.subtitle,
+      ctaText: b.ctaText || 'Shop Now',
+      ctaLink: b.ctaLink || '/shop',
+      secondaryText: ui.home.shopBestSellers,
+      secondaryLink: '/shop?tag=bestseller',
+      imageUrl: b.imageUrl,
+      videoUrl: b.videoUrl || '',
+      originKicker: ui.home.heroOriginKicker,
+      originTitle: ui.home.heroOriginTitle,
+      originLink: b.ctaLink || '/shop',
+      originCta: b.ctaText || 'Explore',
+    })),
+    ...heroAdminVideos.slice(rawHeroBanner?.videoUrl ? 0 : 1).map((v) => ({
+      id: v.id,
+      eyebrow: v.region || 'Kashmir Ayurveda Harvest Reel',
+      title: v.title,
+      subtitle: v.caption || 'Small-batch Himalayan formulations harvested at peak potency.',
+      ctaText: v.productLabel || 'Shop Formulation',
+      ctaLink: v.productLink || '/shop',
+      secondaryText: ui.home.shopBestSellers,
+      secondaryLink: '/shop',
+      imageUrl: v.posterUrl || '/src/assets/images/kashmir_snow_mountains_1795109569476.jpg',
+      videoUrl: v.videoUrl,
+      originKicker: v.region || 'Pampore Valley',
+      originTitle: v.title,
+      originLink: v.productLink || '/shop',
+      originCta: v.productLabel || 'Explore',
+    })),
+  ];
+
+  const heroCampaigns = [...baseCampaigns, ...extraHeroSlides];
+
   useEffect(() => {
     const timer = window.setInterval(() => {
       setHeroIdx((prev) => (prev + 1) % heroCampaigns.length);
-    }, 6500);
+    }, 7500);
     return () => window.clearInterval(timer);
   }, [heroCampaigns.length]);
 
@@ -221,43 +263,76 @@ export function HomePage() {
 
   return (
     <div className="bg-[#FFFFFF] text-[#1C2420]">
-      {/* 1. Modern Ayurvedic Campaign Hero Slider (Dr. Vaidya's Style) */}
-      <section className="bg-[#F7F8F5] border-b border-[#E2E7E3]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
-            {/* Left: Crisp Benefit Copy + High-Visibility Saffron Orange CTA */}
-            <div className="lg:col-span-6 space-y-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#164A36]">
+      {/* 1. Full-Screen Edge-to-Edge Hero Banner (Supports Image & Admin-Uploaded Video) */}
+      <section className="relative w-full min-h-[calc(100dvh-104px)] flex items-end lg:items-center overflow-hidden bg-[#0E2B1F] text-[#FFFFFF]">
+        {/* Full-Bleed Background Media Layer */}
+        <div className="absolute inset-0">
+          {activeHero.videoUrl ? (
+            <video
+              key={activeHero.videoUrl}
+              src={activeHero.videoUrl}
+              poster={activeHero.imageUrl}
+              autoPlay
+              muted
+              loop
+              playsInline
+              className="w-full h-full object-cover object-center"
+            />
+          ) : (
+            <SafeEditorialImage
+              key={activeHero.id}
+              src={activeHero.imageUrl}
+              alt={activeHero.title}
+              fallbackTitle={settings.brandName}
+              className="w-full h-full object-cover object-center"
+            />
+          )}
+          {/* High-Contrast Emerald Editorial Scrim */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-[#081F16]/90 via-[#0C2C1F]/68 to-[#081F16]/30"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-[#081F16]/85 via-transparent to-[#081F16]/25"
+          />
+        </div>
+
+        {/* Full-Screen Foreground Content */}
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-20 sm:py-20 lg:py-24 flex flex-col justify-between min-h-[calc(100dvh-104px)]">
+          <div className="my-auto grid grid-cols-1 lg:grid-cols-12 items-end gap-10">
+            <div className="lg:col-span-8 space-y-6">
+              <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-[#EFA124]">
                 {activeHero.eyebrow}
               </p>
 
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.4rem] font-semibold text-[#1C2420] leading-[1.07] [text-wrap:balance]">
+              <h1 className="font-display text-4xl sm:text-6xl lg:text-[4.1rem] font-semibold text-[#FFFFFF] leading-[1.05] [text-wrap:balance] drop-shadow-sm">
                 {activeHero.title}
               </h1>
 
-              <p className="text-sm sm:text-base lg:text-[17px] text-[#4F5E56] leading-relaxed max-w-xl">
+              <p className="text-base sm:text-lg lg:text-[19px] text-[#E9EFEA] leading-relaxed max-w-2xl">
                 {activeHero.subtitle}
               </p>
 
-              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+              <div className="flex flex-wrap items-center gap-4 pt-2">
                 <Link
                   to={activeHero.ctaLink}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-[#D9531E] text-[#FFFFFF] text-sm font-semibold hover:bg-[#C04415] transition-colors whitespace-nowrap shadow-xs"
+                  className="inline-flex items-center gap-2 px-7 py-4 rounded-lg bg-[#D9531E] text-[#FFFFFF] text-sm sm:text-base font-semibold hover:bg-[#C04415] transition-colors whitespace-nowrap shadow-lg"
                 >
                   {activeHero.ctaText}
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
                   to={activeHero.secondaryLink}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg border border-[#164A36]/35 bg-[#FFFFFF] text-[#164A36] text-sm font-semibold hover:bg-[#E7F0EB] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-7 py-4 rounded-lg border border-white/40 bg-white/10 backdrop-blur-sm text-[#FFFFFF] text-sm sm:text-base font-semibold hover:bg-white/20 transition-colors whitespace-nowrap"
                 >
                   {activeHero.secondaryText}
                 </Link>
               </div>
 
-              <div className="pt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#4F5E56]">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-[#1C2420] tabular-nums">
-                  <Star className="w-3.5 h-3.5 fill-[#EFA124] text-[#EFA124]" />
+              <div className="pt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-[#D7E4DC]">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[#FFFFFF] tabular-nums">
+                  <Star className="w-4 h-4 fill-[#EFA124] text-[#EFA124]" />
                   {ui.home.heroRating}
                 </span>
                 <span aria-hidden="true">·</span>
@@ -267,69 +342,61 @@ export function HomePage() {
               </div>
             </div>
 
-            {/* Right: Campaign Showcase Visual + Slide Switcher */}
-            <div className="lg:col-span-6">
-              <div className="rounded-2xl overflow-hidden bg-[#FFFFFF] border border-[#E2E7E3] shadow-[0_20px_44px_-24px_rgba(22,74,54,0.2)]">
-                <div className="relative aspect-[4/3] overflow-hidden bg-[#E7F0EB]">
-                  <SafeEditorialImage
-                    key={activeHero.id}
-                    src={activeHero.imageUrl}
-                    alt={activeHero.title}
-                    fallbackTitle={settings.brandName}
-                    className="w-full h-full object-cover object-center"
-                  />
-                  <div className="absolute bottom-3 right-3 flex items-center gap-1 bg-white/92 backdrop-blur-sm border border-[#E2E7E3] rounded-lg p-1 shadow-xs">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setHeroIdx((prev) => (prev - 1 + heroCampaigns.length) % heroCampaigns.length)
-                      }
-                      aria-label="Previous campaign"
-                      className="w-7 h-7 rounded-md flex items-center justify-center text-[#1C2420] hover:bg-[#F7F8F5] cursor-pointer"
-                    >
-                      <ChevronLeft className="w-4 h-4" />
-                    </button>
-                    <div className="flex items-center gap-1 px-1.5">
-                      {heroCampaigns.map((c, idx) => (
-                        <button
-                          key={c.id}
-                          type="button"
-                          onClick={() => setHeroIdx(idx)}
-                          aria-label={c.title}
-                          className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                            idx === heroIdx ? 'w-5 bg-[#D9531E]' : 'w-1.5 bg-[#CBD5CE]'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setHeroIdx((prev) => (prev + 1) % heroCampaigns.length)}
-                      aria-label="Next campaign"
-                      className="w-7 h-7 rounded-md flex items-center justify-center text-[#1C2420] hover:bg-[#F7F8F5] cursor-pointer"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-                <div className="px-5 py-4 bg-[#FFFFFF] border-t border-[#E2E7E3] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[0.14em] text-[#164A36] font-semibold">
-                      {activeHero.originKicker}
-                    </p>
-                    <p className="text-sm font-medium text-[#1C2420] mt-0.5">
-                      {activeHero.originTitle}
-                    </p>
-                  </div>
-                  <Link
-                    to={activeHero.originLink}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#D9531E] hover:underline whitespace-nowrap shrink-0"
-                  >
-                    {activeHero.originCta}
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
+            {/* Right-Bottom Origin Spotlight Card */}
+            <div className="lg:col-span-4 lg:justify-self-end w-full max-w-sm">
+              <div className="rounded-xl bg-[#0B241A]/80 backdrop-blur-md border border-white/15 p-5 space-y-2 shadow-xl">
+                <p className="text-[11px] uppercase tracking-[0.16em] text-[#EFA124] font-semibold">
+                  {activeHero.originKicker}
+                </p>
+                <p className="text-base font-medium text-[#FFFFFF] leading-snug">
+                  {activeHero.originTitle}
+                </p>
+                <Link
+                  to={activeHero.originLink}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#EFA124] hover:underline pt-1"
+                >
+                  {activeHero.originCta}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
+            </div>
+          </div>
+
+          {/* Bottom Carousel Navigation Bar */}
+          <div className="pt-8 flex items-center justify-between gap-4 border-t border-white/15">
+            <div className="flex items-center gap-2">
+              {heroCampaigns.map((c, idx) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setHeroIdx(idx)}
+                  aria-label={c.title}
+                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                    idx === heroIdx ? 'w-10 bg-[#D9531E]' : 'w-2.5 bg-white/40 hover:bg-white/70'
+                  }`}
+                />
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setHeroIdx((prev) => (prev - 1 + heroCampaigns.length) % heroCampaigns.length)
+                }
+                aria-label="Previous campaign"
+                className="w-9 h-9 rounded-lg border border-white/25 bg-black/25 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white/20 cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setHeroIdx((prev) => (prev + 1) % heroCampaigns.length)}
+                aria-label="Next campaign"
+                className="w-9 h-9 rounded-lg border border-white/25 bg-black/25 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white/20 cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
           </div>
         </div>
