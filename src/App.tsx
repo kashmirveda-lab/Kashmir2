@@ -1,5 +1,5 @@
-import { Component, Suspense, lazy, type ErrorInfo, type ReactNode } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { Component, Suspense, lazy, useEffect, type ErrorInfo, type ReactNode } from 'react';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { StoreProvider } from './context/StoreContext';
 import { LanguageProvider } from './context/LanguageContext';
@@ -18,6 +18,26 @@ import { AboutPage, BlogPage, ContactPage, FaqPage, PolicyPage } from './pages/C
 const AdminDashboardPage = lazy(() =>
   import('./pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage }))
 );
+
+function ScrollToLocation() {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      const targetId = hash.slice(1);
+      const timer = window.setTimeout(() => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 60);
+      return () => window.clearTimeout(timer);
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [pathname, hash]);
+
+  return null;
+}
 
 class AppErrorBoundary extends Component<
   { children: ReactNode },
@@ -39,14 +59,14 @@ class AppErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#F6F9FB] text-[#0F1F28] flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-white border border-[#D2DEE6] rounded-2xl p-8 text-center space-y-4">
-            <h1 className="font-display text-3xl font-semibold text-[#0D3B49]">Kashmir Ayurveda</h1>
-            <p className="text-sm text-[#3E5360]">{this.state.message}</p>
+        <div className="min-h-screen bg-[#F7F8F5] text-[#1C2420] flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-white border border-[#E2E7E3] rounded-2xl p-8 text-center space-y-4">
+            <h1 className="font-display text-3xl font-semibold text-[#164A36]">Kashmir Ayurveda</h1>
+            <p className="text-sm text-[#4F5E56]">{this.state.message}</p>
             <button
               type="button"
               onClick={() => window.location.assign('/')}
-              className="px-5 py-2.5 bg-[#0D3B49] text-[#F6F9FB] text-sm font-semibold rounded-lg cursor-pointer"
+              className="px-5 py-2.5 bg-[#D9531E] text-white text-sm font-semibold rounded-lg cursor-pointer"
             >
               Reload Storefront
             </button>
@@ -64,12 +84,13 @@ export default function App() {
     <AppErrorBoundary>
       <HelmetProvider>
         <BrowserRouter>
+          <ScrollToLocation />
           <LanguageProvider>
             <StoreProvider>
               <DefaultSeoMeta />
               <Suspense
                 fallback={
-                  <div className="min-h-screen bg-[#F6F9FB] flex items-center justify-center text-sm text-[#3E5360]">
+                  <div className="min-h-screen bg-[#F7F8F5] flex items-center justify-center text-sm text-[#4F5E56]">
                     Loading Kashmir Ayurveda...
                   </div>
                 }

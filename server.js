@@ -488,6 +488,76 @@ app.post('/api/products/:id/reviews', (req, res) => {
   res.status(201).json({ review: mapReview(created), ratingAvg, reviewCount });
 });
 
+app.put('/api/reviews/:id', requireAuth, (req, res) => {
+  const existing = db.prepare('SELECT * FROM reviews WHERE id = ?').get(req.params.id);
+  if (!existing) {
+    res.status(404).json({ error: 'Review not found.' });
+    return;
+  }
+  if (existing.user_id !== req.session.userId && req.session.role !== 'admin') {
+    res.status(403).json({ error: 'You can only edit your own reviews.' });
+    return;
+  }
+
+  const { rating, title, comment } = req.body || {};
+  const cleanTitle = String(title || '').trim();
+  const cleanComment = String(comment || '').trim();
+  if (cleanTitle.length < 3 || cleanComment.length < 10) {
+    res.status(400).json({ error: 'Headline (3+ chars) and review comment (10+ chars) are required.' });
+    return;
+  }
+  const cleanRating = Math.min(5, Math.max(1, Math.round(Number(rating) || existing.rating)));
+
+  db.prepare('UPDATE reviews SET rating = ?, title = ?, comment = ? WHERE id = ?').run(
+    cleanRating,
+    cleanTitle.slice(0, 160),
+    cleanComment.slice(0, 2000),
+    req.params.id
+  );
+
+  const stats = db
+    .prepare(
+      'SELECT AVG(rating) as avg_r, COUNT(*) as cnt FROM reviews WHERE product_id = ? AND is_approved = 1'
+    )
+    .get(existing.product_id);
+  const ratingAvg = stats.cnt > 0 ? Number((stats.avg_r || 5).toFixed(1)) : 5.0;
+  db.prepare('UPDATE products SET rating_avg = ?, review_count = ? WHERE id = ?').run(
+    ratingAvg,
+    stats.cnt || 0,
+    existing.product_id
+  );
+
+  res.json({ rating: cleanRating, title: cleanTitle, comment: cleanComment, ratingAvg, reviewCount: stats.cnt || 0 });
+});
+
+app.delete('/api/reviews/:id', requireAuth, (req, res) => {
+  const existing = db.prepare('SELECT * FROM reviews WHERE id = ?').get(req.params.id);
+  if (!existing) {
+    res.status(404).json({ error: 'Review not found.' });
+    return;
+  }
+  if (existing.user_id !== req.session.userId && req.session.role !== 'admin') {
+    res.status(403).json({ error: 'You can only delete your own reviews.' });
+    return;
+  }
+
+  db.prepare('DELETE FROM reviews WHERE id = ?').run(req.params.id);
+
+  const stats = db
+    .prepare(
+      'SELECT AVG(rating) as avg_r, COUNT(*) as cnt FROM reviews WHERE product_id = ? AND is_approved = 1'
+    )
+    .get(existing.product_id);
+  const ratingAvg = stats.cnt > 0 ? Number((stats.avg_r || 5).toFixed(1)) : 5.0;
+  db.prepare('UPDATE products SET rating_avg = ?, review_count = ? WHERE id = ?').run(
+    ratingAvg,
+    stats.cnt || 0,
+    existing.product_id
+  );
+
+  res.json({ ok: true, ratingAvg, reviewCount: stats.cnt || 0 });
+});
+
 app.post('/api/coupons/validate', (req, res) => {
   const { code, subtotal } = req.body || {};
   if (!code?.trim()) {

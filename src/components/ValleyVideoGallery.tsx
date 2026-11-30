@@ -178,13 +178,13 @@ export function ValleyVideoGallery() {
           </p>
           <h2
             id="valley-video-heading"
-            className="font-display text-3xl sm:text-4xl font-semibold text-[#0F1F28] mt-1"
+            className="font-display text-3xl sm:text-4xl font-semibold text-[#14221D] mt-1"
           >
             {lang === 'hi'
               ? 'फसल वीडियो, सी बकथॉर्न जूस और बागान दृश्य'
               : 'Harvest Videos, Sea Buckthorn Juice & Valley Captures'}
           </h2>
-          <p className="text-sm sm:text-base text-[#3E5360] mt-2 leading-relaxed">
+          <p className="text-sm sm:text-base text-[#4B5D56] mt-2 leading-relaxed">
             {lang === 'hi'
               ? 'पंपोर में केसर तुड़ाई, मोंगरा ग्रेडिंग, कश्मीरी बादाम बागान के लाइव वीडियो और हमारे शुद्ध लद्दाख सी बकथॉर्न जूस की झलक देखें।'
               : 'Watch live Pampore saffron harvest & sieving videos, Kashmiri almond orchard clips, and inspect our pure Ladakh Sea Buckthorn Juice & dried berries.'}
@@ -193,7 +193,7 @@ export function ValleyVideoGallery() {
 
         <Link
           to="/shop"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0D3B49] hover:underline whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#174136] hover:underline whitespace-nowrap shrink-0"
         >
           {lang === 'hi' ? 'सभी उत्पाद देखें' : 'Browse All Formulations'}{' '}
           <ArrowRight className="w-4 h-4" />
@@ -202,8 +202,8 @@ export function ValleyVideoGallery() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
         {/* Main Video / Media Stage */}
-        <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#D2DEE6] rounded-2xl overflow-hidden flex flex-col">
-          <div className="aspect-[16/10] bg-[#0D3B49] relative overflow-hidden">
+        <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#E1E8E3] rounded-2xl overflow-hidden flex flex-col">
+          <div className="aspect-[16/10] bg-[#174136] relative overflow-hidden">
             {activeItem.type === 'video' ? (
               <VideoMediaPlayer
                 key={activeItem.id}
@@ -236,17 +236,17 @@ export function ValleyVideoGallery() {
                       : 'Field Photo'}
                 </span>
               </div>
-              <h3 className="font-display text-2xl font-semibold text-[#0F1F28]">
+              <h3 className="font-display text-2xl font-semibold text-[#14221D]">
                 {activeItem.title}
               </h3>
-              <p className="text-sm text-[#3E5360] leading-relaxed max-w-xl">
+              <p className="text-sm text-[#4B5D56] leading-relaxed max-w-xl">
                 {activeItem.caption}
               </p>
             </div>
 
             <Link
               to={activeItem.productLink}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#0D3B49] text-[#F6F9FB] text-xs font-semibold hover:bg-[#155464] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#174136] text-[#F7F9F7] text-xs font-semibold hover:bg-[#155464] transition-colors whitespace-nowrap shrink-0"
             >
               {activeItem.productLabel} <ArrowRight className="w-3.5 h-3.5" />
             </Link>
@@ -264,11 +264,11 @@ export function ValleyVideoGallery() {
                 onClick={() => setSelectedId(item.id)}
                 className={`w-full text-left p-3 rounded-xl border transition-all flex items-center gap-3.5 cursor-pointer shrink-0 ${
                   isSelected
-                    ? 'bg-[#EBF1F5] border-[#0D3B49] shadow-sm'
-                    : 'bg-[#FFFFFF] border-[#D2DEE6] hover:border-[#C97A16]'
+                    ? 'bg-[#EBF1F5] border-[#174136] shadow-sm'
+                    : 'bg-[#FFFFFF] border-[#E1E8E3] hover:border-[#C97A16]'
                 }`}
               >
-                <div className="relative w-20 h-14 rounded-lg overflow-hidden bg-[#07242C] shrink-0 border border-[#D2DEE6]">
+                <div className="relative w-20 h-14 rounded-lg overflow-hidden bg-[#07242C] shrink-0 border border-[#E1E8E3]">
                   {item.type === 'video' ? (
                     <>
                       <img
@@ -276,7 +276,7 @@ export function ValleyVideoGallery() {
                         alt={item.title}
                         className="w-full h-full object-cover opacity-85"
                       />
-                      <span className="absolute inset-0 flex items-center justify-center bg-[#07242C]/35 text-[#F6F9FB]">
+                      <span className="absolute inset-0 flex items-center justify-center bg-[#07242C]/35 text-[#F7F9F7]">
                         <Film className="w-4 h-4" />
                       </span>
                     </>
@@ -306,10 +306,10 @@ export function ValleyVideoGallery() {
                       </>
                     )}
                   </div>
-                  <p className="font-display text-lg font-semibold text-[#0F1F28] truncate mt-0.5">
+                  <p className="font-display text-lg font-semibold text-[#14221D] truncate mt-0.5">
                     {item.title}
                   </p>
-                  <p className="text-xs text-[#3E5360] truncate">{item.region}</p>
+                  <p className="text-xs text-[#4B5D56] truncate">{item.region}</p>
                 </div>
               </button>
             );

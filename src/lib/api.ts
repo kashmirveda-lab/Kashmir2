@@ -323,7 +323,20 @@ export const api = {
     if (auth.currentUser) {
       return updateReviewInFirestore(reviewId, payload);
     }
-    throw new Error(STATIC_GOOGLE_SIGNIN_MSG);
+    try {
+      return await request<{ rating: number; title: string; comment: string }>(
+        `/api/reviews/${encodeURIComponent(reviewId)}`,
+        {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        }
+      );
+    } catch (err) {
+      if (isBackendUnavailableError(err)) {
+        throw new Error(STATIC_GOOGLE_SIGNIN_MSG);
+      }
+      throw err;
+    }
   },
 
   deleteReview: async (reviewId: string) => {
@@ -331,7 +344,16 @@ export const api = {
       await deleteReviewInFirestore(reviewId);
       return { ok: true };
     }
-    throw new Error(STATIC_GOOGLE_SIGNIN_MSG);
+    try {
+      return await request<{ ok: boolean }>(`/api/reviews/${encodeURIComponent(reviewId)}`, {
+        method: 'DELETE',
+      });
+    } catch (err) {
+      if (isBackendUnavailableError(err)) {
+        throw new Error(STATIC_GOOGLE_SIGNIN_MSG);
+      }
+      throw err;
+    }
   },
 
   validateCoupon: async (code: string, subtotal: number) => {

@@ -654,6 +654,90 @@ function ensureProductMediaEnriched() {
       updateBenStmt.run(JSON.stringify(benList), pid);
     }
   }
+
+  const seedReviewsByProduct = {
+    prod_kashmiri_kehwa_sugarfree: [
+      {
+        id: "rev_kehwa_sf_01",
+        name: "Dr. Farhana Qureshi · Srinagar",
+        rating: 5,
+        title: "Authentic samovar aroma without any sugar",
+        comment: "Finally a pure Sugar-Free Kashmiri Kehwa with real saffron strands and whole cardamom. My parents are diabetic and enjoy a warm cup every evening with zero sugar spikes.",
+        daysAgo: 4
+      },
+      {
+        id: "rev_kehwa_sf_02",
+        name: "Raghavendra Nair · Bengaluru",
+        rating: 5,
+        title: "Collector tin keeps the spices super fresh",
+        comment: "The 100g metal tin looks gorgeous on the kitchen counter and seals tightly. Great post-lunch digestive tea — cinnamon and green tea balance nicely without bitterness.",
+        daysAgo: 9
+      },
+      {
+        id: "rev_kehwa_sf_03",
+        name: "Shalini Verma · Jaipur",
+        rating: 4,
+        title: "Refreshing winter cup with crushed almonds",
+        comment: "Brews in 3 minutes into a soothing golden infusion. Very calming after a long workday.",
+        daysAgo: 14
+      }
+    ],
+    prod_royal_kahwa: [
+      {
+        id: "rev_royal_kahwa_01",
+        name: "Meenakshi Iyer · Chennai",
+        rating: 5,
+        title: "Rich saffron & rose notes",
+        comment: "Paired with a spoon of White Sulai honey, this tastes just like the kahwa served on Dal Lake shikaras.",
+        daysAgo: 6
+      },
+      {
+        id: "rev_royal_kahwa_02",
+        name: "Kabir Malhotra · Gurugram",
+        rating: 5,
+        title: "Replaced our evening masala chai",
+        comment: "Light on the stomach, aromatic cardamom & cinnamon finish, and genuinely helps with digestion.",
+        daysAgo: 12
+      }
+    ],
+    prod_kashmiri_kehwa_immunity_duo: [
+      {
+        id: "rev_kehwa_duo_01",
+        name: "Neha Kulkarni · Pune",
+        rating: 5,
+        title: "Perfect wellness gift set",
+        comment: "Bought the Sugar-Free Kehwa Tin + Raw Sulai Honey combo for my in-laws. Both came securely packed and taste ultra fresh.",
+        daysAgo: 5
+      }
+    ],
+    prod_sea_buckthorn_juice: [
+      {
+        id: "rev_sbj_01",
+        name: "Arjun Dev · Chandigarh",
+        rating: 5,
+        title: "Tangy, pure, and zero added sugar",
+        comment: "You can taste the wild Ladakh berry tartness immediately. Taking 25ml every morning in water has made a noticeable difference in skin hydration and energy.",
+        daysAgo: 7
+      }
+    ]
+  };
+
+  const countRevStmt = db.prepare("SELECT COUNT(*) as c FROM reviews WHERE product_id = ?");
+  const insertSeedRevStmt = db.prepare(`
+    INSERT OR IGNORE INTO reviews (id, product_id, user_id, customer_name, rating, title, comment, is_approved, created_at)
+    VALUES (?, ?, NULL, ?, ?, ?, ?, 1, ?)
+  `);
+  for (const [pid, items] of Object.entries(seedReviewsByProduct)) {
+    const prodExists = db.prepare("SELECT id FROM products WHERE id = ?").get(pid);
+    if (!prodExists) continue;
+    const revCount = countRevStmt.get(pid);
+    if ((revCount?.c || 0) === 0) {
+      for (const item of items) {
+        const createdIso = new Date(Date.now() - item.daysAgo * 86400 * 1000).toISOString();
+        insertSeedRevStmt.run(item.id, pid, item.name, item.rating, item.title, item.comment, createdIso);
+      }
+    }
+  }
 }
 __name(ensureProductMediaEnriched, "ensureProductMediaEnriched");
 function seedIfEmpty() {

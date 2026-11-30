@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import { ChinarGlyph } from './KashmirMotifs';
 
 interface HeaderSlide {
   id: string;
@@ -20,6 +19,19 @@ interface HeaderSlide {
 
 const HEADER_SLIDES: HeaderSlide[] = [
   {
+    id: 'shilajit-combo',
+    tabEn: '₹2,500 Combo',
+    tabHi: '₹2,500 कॉम्बो',
+    eyebrowEn: '4-Product Power Pack · Save ₹1,499',
+    eyebrowHi: '4-प्रोडक्ट महाबचत कॉम्बो · ₹1,499 बचाएँ',
+    titleEn: 'Shilajit 4-in-1 Wellness Combo (₹2,500)',
+    titleHi: 'शिलाजीत 4-इन-1 वेलनेस कॉम्बो (₹2,500)',
+    detailEn: 'Pure Shilajit Resin + Mongra Saffron + Mix Dry Fruit + Ladakh Sea Buckthorn Juice.',
+    detailHi: 'शुद्ध शिलाजीत रेज़िन + मोंगरा केसर + मिक्स ड्राई फ्रूट + लद्दाख सी बकथॉर्न जूस।',
+    to: '/product/himalayan-shilajit-4-in-1-wellness-combo',
+    imageUrl: '/src/assets/images/shilajit_4product_combo_1796051069077.jpg',
+  },
+  {
     id: 'saffron',
     tabEn: 'Mongra Saffron',
     tabHi: 'मोंगरा केसर',
@@ -34,15 +46,15 @@ const HEADER_SLIDES: HeaderSlide[] = [
   },
   {
     id: 'walnuts',
-    tabEn: 'Kagzi Walnuts',
-    tabHi: 'कागज़ी अखरोट',
+    tabEn: 'Mix Dry Fruit',
+    tabHi: 'मिक्स ड्राई फ्रूट',
     eyebrowEn: 'Pulwama Orchard Crop · Hand-Cracked',
     eyebrowHi: 'पुलवामा बाग़ान · हाथ से छीले',
-    titleEn: 'Kashmiri Kagzi Walnuts',
-    titleHi: 'कश्मीरी कागज़ी अखरोट की गिरी',
-    detailEn: 'Unbleached snow-white halves abundant in natural omega fats.',
-    detailHi: 'बिना ब्लीच की ताज़ा सफ़ेद अखरोट की गिरी — मस्तिष्क व हृदय हेतु उत्तम।',
-    to: '/product/snow-white-kashmiri-kagzi-walnut-kernels',
+    titleEn: 'Kashmiri Mix Dry Fruit (Mamra & Walnuts)',
+    titleHi: 'कश्मीरी मिक्स ड्राई फ्रूट (मामरा व अखरोट)',
+    detailEn: 'Heirloom Mamra almonds & unbleached snow-white Kagzi walnut halves.',
+    detailHi: 'बिना ब्लीच की ताज़ा सफ़ेद अखरोट की गिरी व उच्च-तेल युक्त मामरा बादाम।',
+    to: '/product/kashmiri-premium-mix-dry-fruit',
     imageUrl: '/src/assets/images/cat_dryfruits_1795009092003.jpg',
   },
   {
@@ -56,7 +68,7 @@ const HEADER_SLIDES: HeaderSlide[] = [
     detailEn: 'Green tea steeped with saffron, cardamom, cinnamon & almonds — zero added sugar.',
     detailHi: 'केसर, हरी इलायची, दालचीनी व बादाम से भरपूर — शून्य अतिरिक्त चीनी।',
     to: '/product/kashmir-ayurveda-kashmiri-kehwa-tea-sugar-free-100g',
-    imageUrl: '/src/assets/images/kehwa_sugarfree_studio_front_1795979796809.jpg',
+    imageUrl: '/src/assets/images/kahwa_spices_real_1796051070292.jpg',
   },
   {
     id: 'seabuckthorn',
@@ -64,12 +76,25 @@ const HEADER_SLIDES: HeaderSlide[] = [
     tabHi: 'सी बकथॉर्न',
     eyebrowEn: 'Leh-Ladakh Wild · Zero Added Sugar',
     eyebrowHi: 'लेह-लद्दाख जंगली उपज · बिना चीनी',
-    titleEn: 'Ladakh Sea Buckthorn Juice & Berries',
-    titleHi: 'लद्दाख सी बकथॉर्न जूस व बेरी',
+    titleEn: 'Ladakh Sea Buckthorn Juice (500 ML)',
+    titleHi: 'लद्दाख सी बकथॉर्न जूस (500 ML)',
     detailEn: 'Cold-extracted 500ml Omega-7 juice & sun-dried golden berries.',
     detailHi: 'कोल्ड-एक्सट्रैक्टेड 500ml ओमेगा-7 जूस और धूप में सूखी जंगली बेरी।',
-    to: '/category/sea-buckthorn',
-    imageUrl: '/src/assets/images/real_ladakh_seabuckthorn_1795109970332.jpg',
+    to: '/product/kashmir-ayurveda-sea-buckthorn-juice-500ml',
+    imageUrl: '/assets/aistudio/WhatsApp_Image_2026-11-19_at_11.54.26_PM_8829d52b.jpeg',
+  },
+  {
+    id: 'shilajit',
+    tabEn: 'Shilajit Resin',
+    tabHi: 'शिलाजीत',
+    eyebrowEn: '16,000 ft Himalayan · >72% Fulvic Acid',
+    eyebrowHi: '16,000 फीट हिमालयी · सूर्य-शोधित',
+    titleEn: 'Pure Himalayan Shilajit Resin',
+    titleHi: 'शुद्ध हिमालयी गोल्ड शिलाजीत',
+    detailEn: 'Surya Tapi Triphala-purified resin for daily stamina, strength & recovery.',
+    detailHi: 'त्रिफला क्वाथ से सूर्य-शोधित शुद्ध रेज़िन — शक्ति और स्फूर्ति के लिए।',
+    to: '/product/pure-himalayan-gold-grade-shilajit-resin',
+    imageUrl: '/src/assets/images/shilajit_gold_resin_real_1796051068620.jpg',
   },
   {
     id: 'oils',
@@ -83,32 +108,6 @@ const HEADER_SLIDES: HeaderSlide[] = [
     detailHi: 'त्वचा व बालों के पोषण के लिए शुद्ध मीठा बादाम तेल व केसर एलेक्सिर।',
     to: '/category/natural-oils',
     imageUrl: '/src/assets/images/cat_oils_1795009092912.jpg',
-  },
-  {
-    id: 'mamra',
-    tabEn: 'Mamra & Nuts',
-    tabHi: 'मामरा बादाम',
-    eyebrowEn: 'High-Oil Heritage Dry Fruits',
-    eyebrowHi: 'उच्च-तेल युक्त पहाड़ी मेवे',
-    titleEn: 'Mamra Almonds & Walnut Kernels',
-    titleHi: 'कश्मीरी मामरा बादाम व मेवे',
-    detailEn: 'Crisp unroasted Kashmiri Mamra almonds & mountain-grown dry fruits.',
-    detailHi: 'पारंपरिक कश्मीरी मामरा बादाम और चुनेंदा ताज़ा पहाड़ी सूखे मेवे।',
-    to: '/category/dry-fruits-nuts',
-    imageUrl: '/src/assets/images/concern_radiance_saffron_1795108849306.jpg',
-  },
-  {
-    id: 'shilajit',
-    tabEn: 'Shilajit Resin',
-    tabHi: 'शिलाजीत',
-    eyebrowEn: '16,000 ft Himalayan · >72% Fulvic Acid',
-    eyebrowHi: '16,000 फीट हिमालयी · सूर्य-शोधित',
-    titleEn: 'Pure Himalayan Shilajit Resin',
-    titleHi: 'शुद्ध हिमालयी गोल्ड शिलाजीत',
-    detailEn: 'Surya Tapi Triphala-purified resin for daily stamina, strength & recovery.',
-    detailHi: 'त्रिफला क्वाथ से सूर्य-शोधित शुद्ध रेज़िन — शक्ति और स्फूर्ति के लिए।',
-    to: '/product/pure-himalayan-gold-grade-shilajit-resin',
-    imageUrl: '/src/assets/images/cat_shilajit_1795009091144.jpg',
   },
   {
     id: 'more',
@@ -148,34 +147,22 @@ export function HeaderProductSlideshow() {
       aria-label={
         lang === 'hi'
           ? 'कश्मीर आयुर्वेदा प्रमुख उत्पाद बैनर स्लाइडशो'
-          : 'Kashmir Ayurveda Featured Botanicals Banner Slideshow'
+          : 'Kashmir Ayurveda Featured Botanicals Spotlight'
       }
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-2 no-print"
+      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 no-print"
     >
-      <div className="relative rounded-2xl bg-gradient-to-r from-[#102B38] via-[#0D3B49] to-[#102B38] text-[#F6F9FB] border-2 border-[#C97A16]/55 shadow-[0_20px_44px_-22px_rgba(13,59,73,0.45)] overflow-hidden">
-        {/* Background blurred ambiance from active product slide */}
-        <img
-          src={current.imageUrl}
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover opacity-20 scale-105 transition-all duration-700"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#102B38]/92 via-[#0D3B49]/82 to-[#102B38]/92"
-        />
-
-        <div className="relative z-10 p-5 sm:p-7 lg:p-8">
-          {/* Main Active Banner Content */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
-            {/* Left: Framed Product Photo + Heritage Copy */}
+      <div className="rounded-2xl bg-[#FFFFFF] border border-[#E1E8E3] shadow-sm overflow-hidden">
+        <div className="p-6 sm:p-8 lg:p-10">
+          {/* Main Active Spotlight Content */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-8">
+            {/* Left: Studio Product Photo + Clean Typography */}
             <Link
               to={current.to}
-              className="flex items-center gap-4 sm:gap-5 min-w-0 flex-1 group"
+              className="flex items-center gap-5 sm:gap-6 min-w-0 flex-1 group"
             >
-              <div className="relative w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-xl overflow-hidden border-2 border-[#E6AA3A]/60 bg-[#102B38] shrink-0 shadow-lg">
+              <div className="relative w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-xl overflow-hidden border border-[#E1E8E3] bg-[#F4F7F5] shrink-0">
                 <img
                   key={current.id}
                   src={current.imageUrl}
@@ -185,37 +172,34 @@ export function HeaderProductSlideshow() {
               </div>
 
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-[#E6AA3A] flex items-center gap-1.5 truncate">
-                  <ChinarGlyph className="w-3.5 h-3.5 text-[#E6AA3A] shrink-0" />
-                  <span className="truncate">
-                    {lang === 'hi' ? current.eyebrowHi : current.eyebrowEn}
-                  </span>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D9531E] truncate">
+                  {lang === 'hi' ? current.eyebrowHi : current.eyebrowEn}
                 </p>
-                <h2 className="font-display text-xl sm:text-2xl lg:text-3xl font-semibold text-[#FFFFFF] leading-tight mt-1 group-hover:text-[#F2C56D] transition-colors">
+                <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#1C2420] leading-tight mt-1 group-hover:text-[#164A36] transition-colors">
                   {lang === 'hi' ? current.titleHi : current.titleEn}
                 </h2>
-                <p className="text-xs sm:text-sm text-[#F6F9FB]/85 mt-1.5 line-clamp-2 max-w-2xl leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#4F5E56] mt-1.5 line-clamp-2 max-w-2xl leading-relaxed">
                   {lang === 'hi' ? current.detailHi : current.detailEn}
                 </p>
               </div>
             </Link>
 
-            {/* Right: CTA + Slide Controls */}
+            {/* Right: Clean Primary Button + Slide Controls */}
             <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
               <Link
                 to={current.to}
-                className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-lg bg-[#C97A16] text-[#0F1F28] hover:bg-[#E6AA3A] text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shadow-sm"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#D9531E] text-[#FFFFFF] hover:bg-[#C04415] text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
               >
                 <span>{lang === 'hi' ? 'अभी देखें' : 'Explore Product'}</span>
                 <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </Link>
 
-              <div className="flex items-center gap-0.5 bg-white/10 border border-white/15 rounded-lg p-0.5">
+              <div className="flex items-center gap-0.5 bg-[#F7F8F5] border border-[#E2E7E3] rounded-lg p-0.5">
                 <button
                   type="button"
                   onClick={prevSlide}
                   aria-label="Previous product slide"
-                  className="w-8 h-8 rounded-md flex items-center justify-center text-[#F6F9FB]/85 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-md flex items-center justify-center text-[#4F5E56] hover:text-[#1C2420] hover:bg-white transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -223,7 +207,7 @@ export function HeaderProductSlideshow() {
                   type="button"
                   onClick={() => setPaused((p) => !p)}
                   aria-label={paused ? 'Play slideshow' : 'Pause slideshow'}
-                  className="flex w-8 h-8 rounded-md items-center justify-center text-[#E6AA3A] hover:bg-white/10 transition-colors cursor-pointer"
+                  className="flex w-8 h-8 rounded-md items-center justify-center text-[#164A36] hover:bg-white transition-colors cursor-pointer"
                 >
                   {paused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
                 </button>
@@ -231,7 +215,7 @@ export function HeaderProductSlideshow() {
                   type="button"
                   onClick={nextSlide}
                   aria-label="Next product slide"
-                  className="w-8 h-8 rounded-md flex items-center justify-center text-[#F6F9FB]/85 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-md flex items-center justify-center text-[#4F5E56] hover:text-[#1C2420] hover:bg-white transition-colors cursor-pointer"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -239,8 +223,8 @@ export function HeaderProductSlideshow() {
             </div>
           </div>
 
-          {/* Quick-Select Product Tabs + Explore All Link */}
-          <div className="mt-4 pt-3.5 border-t border-white/15 flex items-center justify-between gap-3">
+          {/* Quick-Select Product Tabs + View Full Catalog */}
+          <div className="mt-6 pt-4 border-t border-[#E2E7E3] flex items-center justify-between gap-3">
             <div className="hidden md:flex items-center gap-1.5 flex-wrap">
               {HEADER_SLIDES.map((slide, idx) => {
                 const active = idx === activeIndex;
@@ -251,8 +235,8 @@ export function HeaderProductSlideshow() {
                     onClick={() => setActiveIndex(idx)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                       active
-                        ? 'bg-[#C97A16] text-[#0F1F28] font-bold shadow-sm'
-                        : 'text-[#F6F9FB]/80 hover:text-white hover:bg-white/10'
+                        ? 'bg-[#164A36] text-[#FFFFFF] font-semibold'
+                        : 'text-[#4F5E56] bg-[#F7F8F5] hover:text-[#1C2420] hover:bg-[#E7F0EB]'
                     }`}
                   >
                     {lang === 'hi' ? slide.tabHi : slide.tabEn}
@@ -271,19 +255,19 @@ export function HeaderProductSlideshow() {
                     onClick={() => setActiveIndex(idx)}
                     aria-label={lang === 'hi' ? slide.titleHi : slide.titleEn}
                     className={`h-2 rounded-full transition-all cursor-pointer shrink-0 ${
-                      active ? 'w-6 bg-[#E6AA3A]' : 'w-2 bg-white/30'
+                      active ? 'w-6 bg-[#174136]' : 'w-2 bg-[#E1E8E3]'
                     }`}
                   />
                 );
               })}
-              <span className="text-[11px] font-medium text-[#E6AA3A] ml-2 truncate">
+              <span className="text-[11px] font-medium text-[#174136] ml-2 truncate">
                 {lang === 'hi' ? current.tabHi : current.tabEn} ({activeIndex + 1}/{HEADER_SLIDES.length})
               </span>
             </div>
 
             <Link
               to="/shop"
-              className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-[#E6AA3A] hover:text-white transition-colors whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-[#174136] hover:underline whitespace-nowrap shrink-0"
             >
               <span>{lang === 'hi' ? 'सभी उत्पाद देखें' : 'View Full Catalog'}</span>
               <ArrowRight className="w-3.5 h-3.5" />

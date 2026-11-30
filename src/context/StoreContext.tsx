@@ -59,6 +59,29 @@ interface StoreContextValue {
   clearCart: () => void;
   wishlistIds: string[];
   toggleWishlist: (productId: string) => Promise<void>;
+  getProductReviews: (productId: string, baseReviews?: Review[]) => Review[];
+  canManageReview: (review: Review) => boolean;
+  submitProductReview: (
+    productId: string,
+    payload: {
+      customerName: string;
+      rating: number;
+      title?: string;
+      comment: string;
+      lang?: 'en' | 'hi';
+    }
+  ) => Promise<{ review: Review; savedTo: 'cloud' | 'local' }>;
+  updateProductReview: (
+    reviewId: string,
+    productId: string,
+    payload: { rating: number; title: string; comment: string },
+    baseReviews?: Review[]
+  ) => Promise<Review>;
+  deleteProductReview: (
+    reviewId: string,
+    productId: string,
+    baseReviews?: Review[]
+  ) => Promise<void>;
   refreshStorefront: () => Promise<void>;
   notify: (message: string, type?: 'success' | 'error' | 'info') => void;
   sessionId: string;
@@ -133,8 +156,45 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SETTINGS);
   const [categories, setCategories] = useState<Category[]>([]);
   const [banners, setBanners] = useState<Banner[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [reviews, setReviews] = useState<Review[]>([]);
+  const [rawProducts, setRawProducts] = useState<Product[]>([]);
+  const [storefrontReviews, setStorefrontReviews] = useState<Review[]>([]);
+  const [sessionCloudReviews, setSessionCloudReviews] = useState<Review[]>([]);
+  const [localReviews, setLocalReviews] = useState<Review[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('ka_app_reviews') || '[]') as Review[];
+    } catch {
+      return [];
+    }
+  });
+  const [ownLocalReviewIds, setOwnLocalReviewIds] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('ka_own_review_ids') || '[]') as string[];
+    } catch {
+      return [];
+    }
+  });
+  const [editedReviews, setEditedReviews] = useState<
+    Record<string, { rating: number; title: string; comment: string }>
+  >(() => {
+    try {
+      return JSON.parse(localStorage.getItem('ka_edited_reviews') || '{}') as Record<
+        string,
+        { rating: number; title: string; comment: string }
+      >;
+    } catch {
+      return {};
+    }
+  });
+  const [deletedReviewIds, setDeletedReviewIds] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('ka_deleted_review_ids') || '[]') as string[];
+    } catch {
+      return [];
+    }
+  });
+  const [productRatingOverrides, setProductRatingOverrides] = useState<
+    Record<string, { ratingAvg: number; reviewCount: number }>
+  >({});
   const [blogs, setBlogs] = useState<BlogPost[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -176,8 +236,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setSettings(data.settings);
       setCategories(data.categories);
       setBanners(data.banners);
-      setProducts(data.products);
-      setReviews(data.reviews);
+      setRawProducts(data.products);
+      setStorefrontReviews(data.reviews);
       setBlogs(data.blogs);
     } catch (err) {
       console.error('Failed to load storefront:', err);
@@ -189,6 +249,22 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     refreshStorefront();
   }, [refreshStorefront]);
+
+  useEffect(() => {
+    localStorage.setItem('ka_app_reviews', JSON.stringify(localReviews));
+  }, [localReviews]);
+
+  useEffect(() => {
+    localStorage.setItem('ka_own_review_ids', JSON.stringify(ownLocalReviewIds));
+  }, [ownLocalReviewIds]);
+
+  useEffect(() => {
+    localStorage.setItem('ka_edited_reviews', JSON.stringify(editedReviews));
+  }, [editedReviews]);
+
+  useEffect(() => {
+    localStorage.setItem('ka_deleted_review_ids', JSON.stringify(deletedReviewIds));
+  }, [deletedReviewIds]);
 
   // Firebase Auth listener + Express session fallback
   useEffect(() => {
@@ -421,6 +497,269 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setPromoMode('cleared');
   }, []);
 
+  const reviews = useMemo(() => {
+    const deletedSet = new Set(deletedReviewIds);
+    const byId = new Map<string, Review>();
+    for (const rev of [...storefrontReviews, ...sessionCloudReviews, ...localReviews]) {
+      if (deletedSet.has(rev.id)) continue;
+      const edit = editedReviews[rev.id];
+      byId.set(rev.id, edit ? { ...rev, ...edit } : rev);
+    }
+    return Array.from(byId.values()).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }, [storefrontReviews, sessionCloudReviews, localReviews, editedReviews, deletedReviewIds]);
+
+  const products = useMemo(() => {
+    const deletedSet = new Set(deletedReviewIds);
+    return rawProducts.map((product) => {
+      const base = productRatingOverrides[product.id] ?? {
+        ratingAvg: product.ratingAvg,
+        reviewCount: product.reviewCount,
+      };
+      const localForProd = localReviews.filter(
+        (r) => r.productId === product.id && !deletedSet.has(r.id)
+      );
+      if (localForProd.length === 0) {
+        return {
+          ...product,
+          ratingAvg: base.ratingAvg,
+          reviewCount: base.reviewCount,
+        };
+      }
+      const baseSum = base.reviewCount > 0 ? base.ratingAvg * base.reviewCount : 0;
+      const localSum = localForProd.reduce((sum, r) => sum + (editedReviews[r.id]?.rating ?? r.rating), 0);
+      const totalCount = base.reviewCount + localForProd.length;
+      const ratingAvg = totalCount > 0 ? Number(((baseSum + localSum) / totalCount).toFixed(1)) : base.ratingAvg;
+      return {
+        ...product,
+        ratingAvg,
+        reviewCount: totalCount,
+      };
+    });
+  }, [rawProducts, productRatingOverrides, localReviews, editedReviews, deletedReviewIds]);
+
+  const getProductReviews = useCallback(
+    (productId: string, baseReviews: Review[] = []) => {
+      const deletedSet = new Set(deletedReviewIds);
+      const byId = new Map<string, Review>();
+      const candidates = [
+        ...baseReviews,
+        ...sessionCloudReviews.filter((r) => r.productId === productId),
+        ...localReviews.filter((r) => r.productId === productId),
+      ];
+      for (const rev of candidates) {
+        if (deletedSet.has(rev.id)) continue;
+        const edit = editedReviews[rev.id];
+        byId.set(rev.id, edit ? { ...rev, ...edit } : rev);
+      }
+      return Array.from(byId.values()).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    },
+    [sessionCloudReviews, localReviews, editedReviews, deletedReviewIds]
+  );
+
+  const canManageReview = useCallback(
+    (review: Review) =>
+      Boolean((user && review.userId && review.userId === user.id) || ownLocalReviewIds.includes(review.id)),
+    [user, ownLocalReviewIds]
+  );
+
+  const submitProductReview = useCallback(
+    async (
+      productId: string,
+      payload: {
+        customerName: string;
+        rating: number;
+        title?: string;
+        comment: string;
+        lang?: 'en' | 'hi';
+      }
+    ): Promise<{ review: Review; savedTo: 'cloud' | 'local' }> => {
+      const cleanName = payload.customerName.trim().slice(0, 120);
+      const cleanRating = Math.min(5, Math.max(1, Math.round(Number(payload.rating) || 5)));
+      const fallbackTitle =
+        payload.lang === 'hi'
+          ? `${cleanRating}-स्टार अनुभव`
+          : `${cleanRating}-Star Experience`;
+      const cleanTitle = ((payload.title || '').trim() || fallbackTitle).slice(0, 160);
+      const cleanComment = payload.comment.trim().slice(0, 2000);
+      const matchedProduct = rawProducts.find((p) => p.id === productId);
+
+      if (auth.currentUser || user) {
+        try {
+          const res = await api.submitReview(productId, {
+            customerName: cleanName,
+            rating: cleanRating,
+            title: cleanTitle,
+            comment: cleanComment,
+          });
+          const enrichedReview: Review = {
+            ...res.review,
+            productName: res.review.productName || matchedProduct?.name,
+          };
+          setSessionCloudReviews((prev) => [
+            enrichedReview,
+            ...prev.filter((r) => r.id !== enrichedReview.id),
+          ]);
+          if (res.ratingAvg !== undefined && res.reviewCount !== undefined) {
+            setProductRatingOverrides((prev) => ({
+              ...prev,
+              [productId]: { ratingAvg: res.ratingAvg!, reviewCount: res.reviewCount! },
+            }));
+          } else {
+            const cur = rawProducts.find((p) => p.id === productId);
+            const prevCount = productRatingOverrides[productId]?.reviewCount ?? cur?.reviewCount ?? 0;
+            const prevAvg = productRatingOverrides[productId]?.ratingAvg ?? cur?.ratingAvg ?? 5;
+            const nextCount = prevCount + 1;
+            const nextAvg = Number(((prevAvg * prevCount + cleanRating) / nextCount).toFixed(1));
+            setProductRatingOverrides((prev) => ({
+              ...prev,
+              [productId]: { ratingAvg: nextAvg, reviewCount: nextCount },
+            }));
+          }
+          return { review: enrichedReview, savedTo: 'cloud' };
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err);
+          const canFallbackLocal =
+            !auth.currentUser &&
+            (msg.includes('sign in') ||
+              msg.includes('API unavailable') ||
+              msg.includes('401') ||
+              msg.includes('Failed to fetch'));
+          if (!canFallbackLocal) {
+            throw err;
+          }
+        }
+      }
+
+      const localReview: Review = {
+        id: `local_rev_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        productId,
+        productName: matchedProduct?.name,
+        userId: null,
+        customerName: cleanName,
+        rating: cleanRating,
+        title: cleanTitle,
+        comment: cleanComment,
+        isApproved: true,
+        createdAt: new Date().toISOString(),
+      };
+      setLocalReviews((prev) => [localReview, ...prev]);
+      setOwnLocalReviewIds((prev) => [...new Set([...prev, localReview.id])]);
+      return { review: localReview, savedTo: 'local' };
+    },
+    [rawProducts, user, productRatingOverrides]
+  );
+
+  const updateProductReview = useCallback(
+    async (
+      reviewId: string,
+      productId: string,
+      payload: { rating: number; title: string; comment: string },
+      baseReviews: Review[] = []
+    ): Promise<Review> => {
+      const cleanRating = Math.min(5, Math.max(1, Math.round(Number(payload.rating) || 5)));
+      const cleanTitle = payload.title.trim().slice(0, 160);
+      const cleanComment = payload.comment.trim().slice(0, 2000);
+
+      if (!reviewId.startsWith('local_rev_')) {
+        await api.updateReview(reviewId, {
+          rating: cleanRating,
+          title: cleanTitle,
+          comment: cleanComment,
+        });
+      }
+
+      setLocalReviews((prev) =>
+        prev.map((r) =>
+          r.id === reviewId
+            ? { ...r, rating: cleanRating, title: cleanTitle, comment: cleanComment }
+            : r
+        )
+      );
+      setSessionCloudReviews((prev) =>
+        prev.map((r) =>
+          r.id === reviewId
+            ? { ...r, rating: cleanRating, title: cleanTitle, comment: cleanComment }
+            : r
+        )
+      );
+      setEditedReviews((prev) => ({
+        ...prev,
+        [reviewId]: { rating: cleanRating, title: cleanTitle, comment: cleanComment },
+      }));
+
+      if (!reviewId.startsWith('local_rev_') && baseReviews.length > 0) {
+        const deletedSet = new Set(deletedReviewIds);
+        const cloudList = baseReviews
+          .filter((r) => !r.id.startsWith('local_rev_') && !deletedSet.has(r.id))
+          .map((r) =>
+            r.id === reviewId
+              ? { ...r, rating: cleanRating, title: cleanTitle, comment: cleanComment }
+              : r
+          );
+        const nextAvg =
+          cloudList.length > 0
+            ? Number((cloudList.reduce((s, r) => s + r.rating, 0) / cloudList.length).toFixed(1))
+            : 5.0;
+        setProductRatingOverrides((prev) => ({
+          ...prev,
+          [productId]: { ratingAvg: nextAvg, reviewCount: cloudList.length },
+        }));
+      }
+
+      const source =
+        baseReviews.find((r) => r.id === reviewId) ||
+        sessionCloudReviews.find((r) => r.id === reviewId) ||
+        localReviews.find((r) => r.id === reviewId) || {
+          id: reviewId,
+          productId,
+          userId: user?.id ?? null,
+          customerName: user?.name || 'Guest',
+          rating: cleanRating,
+          title: cleanTitle,
+          comment: cleanComment,
+          isApproved: true,
+          createdAt: new Date().toISOString(),
+        };
+
+      return {
+        ...source,
+        rating: cleanRating,
+        title: cleanTitle,
+        comment: cleanComment,
+      };
+    },
+    [deletedReviewIds, sessionCloudReviews, localReviews, user]
+  );
+
+  const deleteProductReview = useCallback(
+    async (reviewId: string, productId: string, baseReviews: Review[] = []): Promise<void> => {
+      if (!reviewId.startsWith('local_rev_')) {
+        await api.deleteReview(reviewId);
+        setDeletedReviewIds((prev) => [...new Set([...prev, reviewId])]);
+        setSessionCloudReviews((prev) => prev.filter((r) => r.id !== reviewId));
+        if (baseReviews.length > 0) {
+          const deletedSet = new Set([...deletedReviewIds, reviewId]);
+          const cloudList = baseReviews.filter(
+            (r) => !r.id.startsWith('local_rev_') && !deletedSet.has(r.id)
+          );
+          const nextAvg =
+            cloudList.length > 0
+              ? Number((cloudList.reduce((s, r) => s + r.rating, 0) / cloudList.length).toFixed(1))
+              : 5.0;
+          setProductRatingOverrides((prev) => ({
+            ...prev,
+            [productId]: { ratingAvg: nextAvg, reviewCount: cloudList.length },
+          }));
+        }
+        return;
+      }
+
+      setLocalReviews((prev) => prev.filter((r) => r.id !== reviewId));
+      setOwnLocalReviewIds((prev) => prev.filter((id) => id !== reviewId));
+    },
+    [deletedReviewIds]
+  );
+
   const contextValue = useMemo<StoreContextValue>(
     () => ({
       user,
@@ -446,6 +785,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       clearCart,
       wishlistIds,
       toggleWishlist,
+      getProductReviews,
+      canManageReview,
+      submitProductReview,
+      updateProductReview,
+      deleteProductReview,
       refreshStorefront,
       notify,
       sessionId,
@@ -482,6 +826,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       clearCart,
       wishlistIds,
       toggleWishlist,
+      getProductReviews,
+      canManageReview,
+      submitProductReview,
+      updateProductReview,
+      deleteProductReview,
       refreshStorefront,
       notify,
       sessionId,
@@ -508,10 +857,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             key={t.id}
             className={`pointer-events-auto px-4 py-3 rounded-lg shadow-lg border text-sm font-medium flex items-center justify-between transition-all ${
               t.type === 'error'
-                ? 'bg-[#102B38] text-white border-red-800'
+                ? 'bg-[#14221D] text-white border-red-700'
                 : t.type === 'info'
-                ? 'bg-[#0F1F28] text-[#F6F9FB] border-[#1D4456]'
-                : 'bg-[#0D3B49] text-[#F6F9FB] border-[#155464]'
+                ? 'bg-[#14221D] text-[#F7F9F7] border-[#215749]'
+                : 'bg-[#174136] text-[#F7F9F7] border-[#215749]'
             }`}
           >
             <span>{t.message}</span>

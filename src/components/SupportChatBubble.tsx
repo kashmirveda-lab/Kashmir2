@@ -142,10 +142,10 @@ export function SupportChatBubble() {
           id="support-chat-panel"
           role="dialog"
           aria-label={lang === 'hi' ? 'सपोर्ट पूछताछ चैट' : 'Customer Support Inquiry'}
-          className="w-[min(calc(100vw-2rem),380px)] rounded-2xl bg-white border border-[#D2DEE6] shadow-2xl overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-150"
+          className="w-[min(calc(100vw-2rem),380px)] rounded-2xl bg-white border border-[#E1E8E3] shadow-2xl overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-150"
         >
           {/* Header */}
-          <div className="bg-[#07242C] text-[#F6F9FB] px-5 py-4 flex items-start justify-between gap-3 border-b border-[#155464]">
+          <div className="bg-[#14352C] text-[#F7F9F7] px-5 py-4 flex items-start justify-between gap-3 border-b border-[#215749]">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#E6AA3A]">
                 {settings.brandName} · Pampore Desk
@@ -153,7 +153,7 @@ export function SupportChatBubble() {
               <h3 className="font-display text-xl font-semibold text-white leading-tight mt-0.5">
                 {lang === 'hi' ? 'ग्राहक सहायता केंद्र' : 'How can we help you?'}
               </h3>
-              <p className="text-[11px] text-[#F6F9FB]/75 mt-0.5">
+              <p className="text-[11px] text-[#F7F9F7]/75 mt-0.5">
                 {lang === 'hi'
                   ? 'ईमेल या WhatsApp पर सीधे संपर्क करें'
                   : 'Message our team directly via Email or WhatsApp'}
@@ -163,14 +163,14 @@ export function SupportChatBubble() {
               type="button"
               onClick={() => setOpen(false)}
               aria-label={lang === 'hi' ? 'चैट बंद करें' : 'Close support chat'}
-              className="p-1.5 rounded-lg text-[#F6F9FB]/75 hover:text-white hover:bg-[#0D3B49] transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-[#F7F9F7]/75 hover:text-white hover:bg-[#174136] transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Channel Tabs */}
-          <div className="grid grid-cols-2 bg-[#F6F9FB] border-b border-[#D2DEE6] p-1 gap-1">
+          <div className="grid grid-cols-2 bg-[#F7F9F7] border-b border-[#E1E8E3] p-1 gap-1">
             <button
               type="button"
               onClick={() => {
@@ -179,8 +179,8 @@ export function SupportChatBubble() {
               }}
               className={`py-2 px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                 channel === 'email'
-                  ? 'bg-white text-[#0D3B49] shadow-sm border border-[#D2DEE6]'
-                  : 'text-[#3E5360] hover:text-[#0F1F28]'
+                  ? 'bg-white text-[#174136] shadow-sm border border-[#E1E8E3]'
+                  : 'text-[#4B5D56] hover:text-[#14221D]'
               }`}
             >
               <Mail className="w-3.5 h-3.5 text-[#C97A16]" />
@@ -194,8 +194,8 @@ export function SupportChatBubble() {
               }}
               className={`py-2 px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                 channel === 'whatsapp'
-                  ? 'bg-[#0D3B49] text-[#F6F9FB] shadow-sm'
-                  : 'text-[#3E5360] hover:text-[#0F1F28]'
+                  ? 'bg-[#174136] text-[#F7F9F7] shadow-sm'
+                  : 'text-[#4B5D56] hover:text-[#14221D]'
               }`}
             >
               <MessageCircle className="w-3.5 h-3.5 text-[#E6AA3A]" />
@@ -208,24 +208,24 @@ export function SupportChatBubble() {
             {channel === 'email' ? (
               sentId ? (
                 <div className="py-4 text-center space-y-3">
-                  <div className="w-11 h-11 rounded-full bg-[#E4F0F4] text-[#0D3B49] flex items-center justify-center mx-auto">
+                  <div className="w-11 h-11 rounded-full bg-[#E4F0F4] text-[#174136] flex items-center justify-center mx-auto">
                     <CheckCircle2 className="w-6 h-6" />
                   </div>
                   <div className="space-y-1">
-                    <p className="font-display text-xl font-semibold text-[#0F1F28]">
+                    <p className="font-display text-xl font-semibold text-[#14221D]">
                       {lang === 'hi' ? 'संदेश प्राप्त हुआ!' : 'Inquiry Received!'}
                     </p>
-                    <p className="text-xs text-[#3E5360] leading-relaxed">
+                    <p className="text-xs text-[#4B5D56] leading-relaxed">
                       {lang === 'hi'
                         ? `हमारी टीम जल्द ही ${settings.supportEmail} से जवाब देगी।`
                         : `Our support desk (${settings.supportEmail}) will reply shortly.`}
                     </p>
-                    <p className="text-[11px] font-mono text-[#647987]">Ref: {sentId}</p>
+                    <p className="text-[11px] font-mono text-[#6E8078]">Ref: {sentId}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setSentId(null)}
-                    className="px-4 py-2 text-xs font-semibold rounded-lg border border-[#0D3B49] text-[#0D3B49] hover:bg-[#F6F9FB] cursor-pointer"
+                    className="px-4 py-2 text-xs font-semibold rounded-lg border border-[#174136] text-[#174136] hover:bg-[#F7F9F7] cursor-pointer"
                   >
                     {lang === 'hi' ? 'नया संदेश भेजें' : 'Send Another Inquiry'}
                   </button>
@@ -240,8 +240,8 @@ export function SupportChatBubble() {
                         onClick={() => setSubject(preset)}
                         className={`px-2.5 py-1 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
                           subject === preset
-                            ? 'bg-[#0D3B49] text-white border-[#0D3B49]'
-                            : 'bg-[#F6F9FB] text-[#3E5360] border-[#D2DEE6] hover:border-[#0D3B49]'
+                            ? 'bg-[#174136] text-white border-[#174136]'
+                            : 'bg-[#F7F9F7] text-[#4B5D56] border-[#E1E8E3] hover:border-[#174136]'
                         }`}
                       >
                         {preset}
@@ -258,7 +258,7 @@ export function SupportChatBubble() {
                       onChange={(e) => setName(e.target.value)}
                       placeholder={lang === 'hi' ? 'आपका नाम *' : 'Your Name *'}
                       aria-label="Your Name"
-                      className="w-full px-3 py-2 text-xs bg-[#F6F9FB] border border-[#D2DEE6] rounded-lg focus:outline-none focus:border-[#0D3B49]"
+                      className="w-full px-3 py-2 text-xs bg-[#F7F9F7] border border-[#E1E8E3] rounded-lg focus:outline-none focus:border-[#174136]"
                     />
                     <input
                       type="email"
@@ -268,7 +268,7 @@ export function SupportChatBubble() {
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder={lang === 'hi' ? 'ईमेल *' : 'Your Email *'}
                       aria-label="Your Email"
-                      className="w-full px-3 py-2 text-xs bg-[#F6F9FB] border border-[#D2DEE6] rounded-lg focus:outline-none focus:border-[#0D3B49]"
+                      className="w-full px-3 py-2 text-xs bg-[#F7F9F7] border border-[#E1E8E3] rounded-lg focus:outline-none focus:border-[#174136]"
                     />
                   </div>
 
@@ -280,7 +280,7 @@ export function SupportChatBubble() {
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder={lang === 'hi' ? 'फ़ोन (वैकल्पिक)' : 'Phone (Optional)'}
                       aria-label="Phone Number"
-                      className="w-full px-3 py-2 text-xs bg-[#F6F9FB] border border-[#D2DEE6] rounded-lg focus:outline-none focus:border-[#0D3B49]"
+                      className="w-full px-3 py-2 text-xs bg-[#F7F9F7] border border-[#E1E8E3] rounded-lg focus:outline-none focus:border-[#174136]"
                     />
                     <input
                       type="text"
@@ -289,7 +289,7 @@ export function SupportChatBubble() {
                       onChange={(e) => setSubject(e.target.value)}
                       placeholder={lang === 'hi' ? 'विषय' : 'Subject / Topic'}
                       aria-label="Subject"
-                      className="w-full px-3 py-2 text-xs bg-[#F6F9FB] border border-[#D2DEE6] rounded-lg focus:outline-none focus:border-[#0D3B49]"
+                      className="w-full px-3 py-2 text-xs bg-[#F7F9F7] border border-[#E1E8E3] rounded-lg focus:outline-none focus:border-[#174136]"
                     />
                   </div>
 
@@ -310,9 +310,9 @@ export function SupportChatBubble() {
                           : 'Write your question, product inquiry, or order note...'
                       }
                       aria-label="Inquiry message"
-                      className="w-full px-3 py-2 text-xs bg-[#F6F9FB] border border-[#D2DEE6] rounded-lg focus:outline-none focus:border-[#0D3B49]"
+                      className="w-full px-3 py-2 text-xs bg-[#F7F9F7] border border-[#E1E8E3] rounded-lg focus:outline-none focus:border-[#174136]"
                     />
-                    <div className="flex items-center justify-between text-[10px] text-[#647987] mt-1">
+                    <div className="flex items-center justify-between text-[10px] text-[#6E8078] mt-1">
                       <span>To: {settings.supportEmail}</span>
                       <span className="tabular-nums">{message.trim().length}/2500</span>
                     </div>
@@ -337,14 +337,14 @@ export function SupportChatBubble() {
                                 );
                               }
                             }}
-                            className="px-2.5 py-1 rounded bg-[#0D3B49] text-white font-semibold cursor-pointer"
+                            className="px-2.5 py-1 rounded bg-[#174136] text-white font-semibold cursor-pointer"
                           >
                             Continue with Google
                           </button>
                         )}
                         <a
                           href={mailtoHref}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[#0D3B49] text-[#0D3B49] font-semibold bg-white hover:bg-[#F6F9FB]"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[#174136] text-[#174136] font-semibold bg-white hover:bg-[#F7F9F7]"
                         >
                           <Mail className="w-3 h-3" /> Open Email App
                         </a>
@@ -356,7 +356,7 @@ export function SupportChatBubble() {
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="flex-1 py-2.5 px-4 rounded-lg bg-[#0D3B49] text-[#F6F9FB] text-xs font-semibold hover:bg-[#155464] disabled:opacity-60 inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      className="flex-1 py-2.5 px-4 rounded-lg bg-[#174136] text-[#F7F9F7] text-xs font-semibold hover:bg-[#215749] disabled:opacity-60 inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <Send className="w-3.5 h-3.5" />
                       {submitting
@@ -370,7 +370,7 @@ export function SupportChatBubble() {
                     <a
                       href={mailtoHref}
                       title={`Compose directly to ${settings.supportEmail}`}
-                      className="p-2.5 rounded-lg border border-[#D2DEE6] text-[#3E5360] hover:text-[#0D3B49] hover:border-[#0D3B49] transition-colors"
+                      className="p-2.5 rounded-lg border border-[#E1E8E3] text-[#4B5D56] hover:text-[#174136] hover:border-[#174136] transition-colors"
                       aria-label={`Open email client for ${settings.supportEmail}`}
                     >
                       <ExternalLink className="w-4 h-4" />
@@ -380,7 +380,7 @@ export function SupportChatBubble() {
               )
             ) : (
               <div className="space-y-3">
-                <p className="text-xs text-[#3E5360] leading-relaxed">
+                <p className="text-xs text-[#4B5D56] leading-relaxed">
                   {lang === 'hi'
                     ? 'अपना संदेश लिखें और सीधे हमारे WhatsApp सपोर्ट डेस्क से चैट शुरू करें।'
                     : 'Type a quick note below and open a direct WhatsApp chat with our Pampore team.'}
@@ -394,8 +394,8 @@ export function SupportChatBubble() {
                       onClick={() => setSubject(preset)}
                       className={`px-2.5 py-1 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
                         subject === preset
-                          ? 'bg-[#0D3B49] text-white border-[#0D3B49]'
-                          : 'bg-[#F6F9FB] text-[#3E5360] border-[#D2DEE6] hover:border-[#0D3B49]'
+                          ? 'bg-[#174136] text-white border-[#174136]'
+                          : 'bg-[#F7F9F7] text-[#4B5D56] border-[#E1E8E3] hover:border-[#174136]'
                       }`}
                     >
                       {preset}
@@ -410,7 +410,7 @@ export function SupportChatBubble() {
                   onChange={(e) => setName(e.target.value)}
                   placeholder={lang === 'hi' ? 'आपका नाम (वैकल्पिक)' : 'Your Name (Optional)'}
                   aria-label="Your Name for WhatsApp"
-                  className="w-full px-3 py-2 text-xs bg-[#F6F9FB] border border-[#D2DEE6] rounded-lg focus:outline-none focus:border-[#0D3B49]"
+                  className="w-full px-3 py-2 text-xs bg-[#F7F9F7] border border-[#E1E8E3] rounded-lg focus:outline-none focus:border-[#174136]"
                 />
 
                 <textarea
@@ -424,14 +424,14 @@ export function SupportChatBubble() {
                       : 'Write your message for WhatsApp...'
                   }
                   aria-label="WhatsApp message"
-                  className="w-full px-3 py-2 text-xs bg-[#F6F9FB] border border-[#D2DEE6] rounded-lg focus:outline-none focus:border-[#0D3B49]"
+                  className="w-full px-3 py-2 text-xs bg-[#F7F9F7] border border-[#E1E8E3] rounded-lg focus:outline-none focus:border-[#174136]"
                 />
 
                 <a
                   href={buildWhatsAppLink(settings.whatsappNumber, whatsappText)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full py-2.5 px-4 rounded-lg bg-[#0D3B49] text-[#F6F9FB] text-xs font-semibold hover:bg-[#155464] inline-flex items-center justify-center gap-2 transition-colors"
+                  className="w-full py-2.5 px-4 rounded-lg bg-[#174136] text-[#F7F9F7] text-xs font-semibold hover:bg-[#215749] inline-flex items-center justify-center gap-2 transition-colors"
                 >
                   <MessageCircle className="w-4 h-4 text-[#E6AA3A]" />
                   {lang === 'hi'
@@ -443,8 +443,8 @@ export function SupportChatBubble() {
           </div>
 
           {/* Footer Contact Bar */}
-          <div className="px-4 py-2.5 bg-[#F6F9FB] border-t border-[#D2DEE6] flex items-center justify-between text-[11px] text-[#3E5360]">
-            <a href={`mailto:${settings.supportEmail}`} className="hover:text-[#0D3B49] truncate">
+          <div className="px-4 py-2.5 bg-[#F7F9F7] border-t border-[#E1E8E3] flex items-center justify-between text-[11px] text-[#4B5D56]">
+            <a href={`mailto:${settings.supportEmail}`} className="hover:text-[#174136] truncate">
               {settings.supportEmail}
             </a>
             <span className="font-mono shrink-0">{settings.phone}</span>
@@ -459,7 +459,7 @@ export function SupportChatBubble() {
         aria-expanded={open}
         aria-controls="support-chat-panel"
         aria-label={open ? 'Close support chat' : 'Open customer support chat'}
-        className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[#0D3B49] text-[#F6F9FB] border border-[#155464] shadow-xl text-xs font-semibold hover:bg-[#155464] transition-all cursor-pointer"
+        className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[#174136] text-[#F7F9F7] border border-[#215749] shadow-xl text-xs font-semibold hover:bg-[#215749] transition-all cursor-pointer"
       >
         {open ? (
           <X className="w-4 h-4 text-[#E6AA3A]" />

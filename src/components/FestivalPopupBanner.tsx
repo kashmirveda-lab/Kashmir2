@@ -98,7 +98,7 @@ export function FestivalPopupBanner() {
         <div
           role="region"
           aria-label={lang === 'hi' ? 'भारतीय त्यौहार विशेष छूट पॉपअप' : 'India Festival Offer Pop-up'}
-          className="bg-[#07242C] text-[#F6F9FB] border-b border-[#155464] no-print"
+          className="bg-[#174136] text-[#FFFFFF] border-b border-[#1D4F42] no-print"
         >
           <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-1.5 sm:py-2 flex items-center justify-between gap-2 sm:gap-4 text-[11px] sm:text-xs">
             {/* Left: Compact Festival Badge & Offer */}

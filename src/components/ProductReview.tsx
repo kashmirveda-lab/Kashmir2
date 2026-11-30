@@ -1,14 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   CheckCircle2,
-  Lock,
   MessageSquarePlus,
   Pencil,
   Star,
   Trash2,
 } from 'lucide-react';
-import { api } from '../lib/api';
 import { useStore } from '../context/StoreContext';
 import { useLanguage } from '../context/LanguageContext';
 import type { Review } from '../types';
@@ -18,7 +15,7 @@ interface ProductReviewProps {
   productName: string;
   ratingAvg: number;
   reviews: Review[];
-  onReviewSubmitted: (
+  onReviewSubmitted?: (
     review: Review,
     updatedStats?: { ratingAvg: number; reviewCount: number }
   ) => void;
@@ -62,7 +59,7 @@ function StarSelector({
 }) {
   const activeDisplay = hoverValue ?? value;
   return (
-    <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 bg-[#F6F9FB] border border-[#D2DEE6] rounded-lg">
+    <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 bg-[#F7F9F7] border border-[#E1E8E3] rounded-lg">
       <div
         className="flex items-center gap-1.5"
         role="radiogroup"
@@ -79,19 +76,28 @@ function StarSelector({
             onMouseEnter={() => onHover(starVal)}
             onMouseLeave={() => onHover(null)}
             onClick={() => onChange(starVal)}
-            className="p-0.5 cursor-pointer transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0D3B49] rounded"
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                onChange(Math.min(5, value + 1));
+              } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                onChange(Math.max(1, value - 1));
+              }
+            }}
+            className="p-0.5 cursor-pointer transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#174136] rounded"
           >
             <Star
               className={`w-5 h-5 transition-colors ${
                 starVal <= activeDisplay
-                  ? 'fill-[#C97A16] text-[#C97A16]'
-                  : 'text-[#D2DEE6]'
+                  ? 'fill-[#EFA124] text-[#EFA124]'
+                  : 'text-[#E2E7E3]'
               }`}
             />
           </button>
         ))}
       </div>
-      <span className="text-xs font-medium text-[#0F1F28] tabular-nums">
+      <span className="text-xs font-medium text-[#14221D] tabular-nums">
         {activeDisplay}/5 · {RATING_LABELS[lang][activeDisplay]}
       </span>
     </div>
@@ -107,7 +113,15 @@ export function ProductReview({
   onReviewUpdated,
   onReviewDeleted,
 }: ProductReviewProps) {
-  const { user, signInWithGoogle, notify } = useStore();
+  const {
+    user,
+    signInWithGoogle,
+    notify,
+    submitProductReview,
+    updateProductReview,
+    deleteProductReview,
+    canManageReview,
+  } = useStore();
   const { lang, ui } = useLanguage();
 
   const [customerName, setCustomerName] = useState(user?.name || '');
@@ -158,6 +172,12 @@ export function ProductReview({
     return Number((sum / reviews.length).toFixed(1));
   }, [reviews, ratingAvg]);
 
+  const recommendPercent = useMemo(() => {
+    if (reviews.length === 0) return null;
+    const positive = reviews.filter((r) => r.rating >= 4).length;
+    return Math.round((positive / reviews.length) * 100);
+  }, [reviews]);
+
   const visibleReviews = useMemo(() => {
     const filtered =
       filterRating === 'all'
@@ -178,50 +198,59 @@ export function ProductReview({
     setFormError('');
     setSubmittedSuccess(false);
 
-    if (!user) {
-      setFormError('Please sign in to your account to publish a review.');
-      return;
-    }
-
     const cleanName = customerName.trim();
     const cleanTitle = title.trim();
     const cleanComment = comment.trim();
+    const minCommentLen = user ? 10 : 5;
 
     if (!cleanName || cleanName.length > 120) {
-      setFormError('Please enter your display name (1–120 characters).');
+      setFormError(
+        lang === 'hi'
+          ? 'कृपया अपना नाम दर्ज करें (1–120 अक्षर)।'
+          : 'Please enter your display name (1–120 characters).'
+      );
       return;
     }
-    if (cleanTitle.length < 3 || cleanTitle.length > 160) {
-      setFormError('Please add a brief review headline (3–160 characters).');
+    if (cleanTitle.length > 0 && (cleanTitle.length < 3 || cleanTitle.length > 160)) {
+      setFormError(
+        lang === 'hi'
+          ? 'समीक्षा शीर्षक 3 से 160 अक्षरों के बीच होना चाहिए।'
+          : 'Headline should be between 3 and 160 characters (or leave blank).'
+      );
       return;
     }
-    if (cleanComment.length < 10 || cleanComment.length > 2000) {
-      setFormError('Please share between 10 and 2000 characters about your experience.');
+    if (cleanComment.length < minCommentLen || cleanComment.length > 2000) {
+      setFormError(
+        lang === 'hi'
+          ? `कृपया कम से कम ${minCommentLen} अक्षरों में अपना अनुभव साझा करें।`
+          : `Please share at least ${minCommentLen} characters about your experience.`
+      );
       return;
     }
 
     setSubmitting(true);
     try {
-      const res = await api.submitReview(productId, {
+      const { review, savedTo } = await submitProductReview(productId, {
         customerName: cleanName,
         rating,
-        title: cleanTitle,
+        title: cleanTitle || undefined,
         comment: cleanComment,
+        lang,
       });
-      onReviewSubmitted(
-        res.review,
-        res.ratingAvg !== undefined && res.reviewCount !== undefined
-          ? { ratingAvg: res.ratingAvg, reviewCount: res.reviewCount }
-          : undefined
-      );
+      const nextCount = reviews.length + 1;
+      const nextSum = reviews.reduce((s, r) => s + r.rating, 0) + review.rating;
+      const nextAvg = Number((nextSum / nextCount).toFixed(1));
+      onReviewSubmitted?.(review, { ratingAvg: nextAvg, reviewCount: nextCount });
       setTitle('');
       setComment('');
       setRating(5);
       setSubmittedSuccess(true);
       notify(
         lang === 'hi'
-          ? 'धन्यवाद! आपकी समीक्षा प्रकाशित हो गई है।'
-          : 'Thank you! Your review has been published.'
+          ? 'धन्यवाद! आपकी समीक्षा सहेजी गई है।'
+          : savedTo === 'cloud'
+          ? 'Thank you! Your review has been published.'
+          : 'Thank you! Your review has been saved.'
       );
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Could not publish review';
@@ -244,28 +273,29 @@ export function ProductReview({
   const handleSaveEdit = async (rev: Review) => {
     const cleanTitle = editTitle.trim();
     const cleanComment = editComment.trim();
+    const minCommentLen = rev.id.startsWith('local_rev_') ? 5 : 10;
     if (cleanTitle.length < 3 || cleanTitle.length > 160) {
       notify('Headline must be between 3 and 160 characters.', 'error');
       return;
     }
-    if (cleanComment.length < 10 || cleanComment.length > 2000) {
-      notify('Review feedback must be between 10 and 2000 characters.', 'error');
+    if (cleanComment.length < minCommentLen || cleanComment.length > 2000) {
+      notify(`Review feedback must be between ${minCommentLen} and 2000 characters.`, 'error');
       return;
     }
 
     setEditBusy(true);
     try {
-      const updated = await api.updateReview(rev.id, {
-        rating: editRating,
-        title: cleanTitle,
-        comment: cleanComment,
-      });
-      onReviewUpdated?.({
-        ...rev,
-        rating: updated.rating,
-        title: updated.title,
-        comment: updated.comment,
-      });
+      const updated = await updateProductReview(
+        rev.id,
+        productId,
+        {
+          rating: editRating,
+          title: cleanTitle,
+          comment: cleanComment,
+        },
+        reviews
+      );
+      onReviewUpdated?.(updated);
       setEditingId(null);
       notify(lang === 'hi' ? 'समीक्षा अपडेट हो गई।' : 'Your review has been updated.');
     } catch (err) {
@@ -278,7 +308,7 @@ export function ProductReview({
   const handleDeleteReview = async (reviewId: string) => {
     setDeleteBusyId(reviewId);
     try {
-      await api.deleteReview(reviewId);
+      await deleteProductReview(reviewId, productId, reviews);
       onReviewDeleted?.(reviewId);
       setConfirmDeleteId(null);
       notify(lang === 'hi' ? 'समीक्षा हटाई गई।' : 'Your review has been removed.', 'info');
@@ -293,16 +323,16 @@ export function ProductReview({
     <section
       id="customer-reviews"
       aria-labelledby="reviews-heading"
-      className="mt-20 pt-12 border-t border-[#D2DEE6]"
+      className="mt-20 pt-12 border-t border-[#E1E8E3]"
     >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C97A16]">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#D9531E]">
             {ui.reviews.kicker}
           </p>
           <h2
             id="reviews-heading"
-            className="font-display text-3xl sm:text-4xl font-semibold text-[#0F1F28] mt-1"
+            className="font-display text-3xl sm:text-4xl font-semibold text-[#1C2420] mt-1"
           >
             {ui.reviews.heading} ({reviews.length})
           </h2>
@@ -310,14 +340,14 @@ export function ProductReview({
 
         {reviews.length > 0 && (
           <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-white rounded-lg border border-[#D2DEE6]">
+            <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-white rounded-lg border border-[#E2E7E3]">
               <button
                 type="button"
                 onClick={() => setFilterRating('all')}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
                   filterRating === 'all'
-                    ? 'bg-[#0D3B49] text-[#F6F9FB]'
-                    : 'text-[#3E5360] hover:text-[#0F1F28]'
+                    ? 'bg-[#164A36] text-[#FFFFFF]'
+                    : 'text-[#4F5E56] hover:text-[#1C2420]'
                 }`}
               >
                 {ui.reviews.all} ({reviews.length})
@@ -332,8 +362,8 @@ export function ProductReview({
                     onClick={() => setFilterRating(filterRating === stars ? 'all' : stars)}
                     className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors tabular-nums cursor-pointer ${
                       filterRating === stars
-                        ? 'bg-[#0D3B49] text-[#F6F9FB]'
-                        : 'text-[#3E5360] hover:text-[#0F1F28]'
+                        ? 'bg-[#164A36] text-[#FFFFFF]'
+                        : 'text-[#4F5E56] hover:text-[#1C2420]'
                     }`}
                   >
                     {stars} ★ ({count})
@@ -346,7 +376,7 @@ export function ProductReview({
               aria-label="Sort customer reviews"
               value={sortMode}
               onChange={(e) => setSortMode(e.target.value as SortMode)}
-              className="px-3 py-2 text-xs font-semibold bg-white border border-[#D2DEE6] rounded-lg text-[#0F1F28] focus:outline-none focus:border-[#0D3B49] cursor-pointer"
+              className="px-3 py-2 text-xs font-semibold bg-white border border-[#E2E7E3] rounded-lg text-[#1C2420] focus:outline-none focus:border-[#164A36] cursor-pointer"
             >
               <option value="newest">{lang === 'hi' ? 'नवीनतम' : 'Most Recent'}</option>
               <option value="highest">{lang === 'hi' ? 'उच्चतम रेटिंग' : 'Highest Rated'}</option>
@@ -360,36 +390,48 @@ export function ProductReview({
         {/* Left: Rating Summary & Customer Testimonials */}
         <div className="lg:col-span-7 space-y-6">
           {/* Overall Rating Summary Card */}
-          <div className="bg-white border border-[#D2DEE6] rounded-xl p-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
-            <div className="sm:col-span-5 text-center sm:text-left sm:border-r sm:border-[#EBF1F5] sm:pr-6">
-              <div className="font-display text-5xl font-semibold text-[#0F1F28] tabular-nums leading-none">
+          <div className="bg-white border border-[#E2E7E3] rounded-xl p-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
+            <div className="sm:col-span-5 text-center sm:text-left sm:border-r sm:border-[#E2E7E3] sm:pr-6">
+              <div className="font-display text-5xl font-semibold text-[#1C2420] tabular-nums leading-none">
                 {computedAverage.toFixed(1)}
               </div>
-              <div className="flex items-center justify-center sm:justify-start gap-1 text-[#C97A16] mt-2.5">
+              <div className="flex items-center justify-center sm:justify-start gap-1 text-[#EFA124] mt-2.5">
                 {Array.from({ length: 5 }).map((_, idx) => (
                   <Star
                     key={idx}
                     className={`w-4 h-4 ${
                       idx < Math.round(computedAverage)
-                        ? 'fill-[#C97A16] text-[#C97A16]'
-                        : 'text-[#D2DEE6]'
+                        ? 'fill-[#EFA124] text-[#EFA124]'
+                        : 'text-[#E2E7E3]'
                     }`}
                   />
                 ))}
               </div>
-              <p className="text-xs text-[#647987] mt-2 tabular-nums">
+              <p className="text-xs text-[#6E8078] mt-2 tabular-nums">
                 {ui.reviews.basedOn} {reviews.length}{' '}
                 {reviews.length === 1
                   ? ui.reviews.verifiedReviewSingle
                   : ui.reviews.verifiedReviewPlural}
               </p>
-              <a
-                href="#write-review-form"
-                className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0D3B49] text-[#F6F9FB] text-xs font-semibold hover:bg-[#155464] transition-colors"
+              {recommendPercent !== null && (
+                <p className="text-[11px] font-semibold text-[#164A36] mt-1 tabular-nums">
+                  {recommendPercent}%{' '}
+                  {lang === 'hi' ? 'ग्राहक इसकी अनुशंसा करते हैं' : 'of patrons recommend this'}
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  const el = document.getElementById('write-review-form');
+                  el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  const firstInput = el?.querySelector<HTMLInputElement>('input');
+                  firstInput?.focus({ preventScroll: true });
+                }}
+                className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#164A36] text-[#FFFFFF] text-xs font-semibold hover:bg-[#113829] transition-colors cursor-pointer"
               >
-                <MessageSquarePlus className="w-3.5 h-3.5 text-[#E6AA3A]" />
+                <MessageSquarePlus className="w-3.5 h-3.5 text-[#EFA124]" />
                 {ui.reviews.writeReview}
-              </a>
+              </button>
             </div>
 
             <div className="sm:col-span-7 space-y-1.5">
@@ -402,19 +444,19 @@ export function ProductReview({
                   }
                   disabled={row.count === 0}
                   className={`w-full flex items-center gap-3 text-xs tabular-nums py-0.5 rounded transition-colors ${
-                    row.count > 0 ? 'cursor-pointer hover:bg-[#F6F9FB]' : 'opacity-60'
-                  } ${filterRating === row.stars ? 'bg-[#F6F9FB] font-semibold' : ''}`}
+                    row.count > 0 ? 'cursor-pointer hover:bg-[#F7F8F5]' : 'opacity-60'
+                  } ${filterRating === row.stars ? 'bg-[#F7F8F5] font-semibold' : ''}`}
                 >
-                  <span className="w-8 font-medium text-[#3E5360] shrink-0 text-left">
+                  <span className="w-8 font-medium text-[#4F5E56] shrink-0 text-left">
                     {row.stars} ★
                   </span>
-                  <div className="flex-1 h-2 bg-[#EBF1F5] rounded-full overflow-hidden">
+                  <div className="flex-1 h-2 bg-[#E2E7E3] rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-[#C97A16] rounded-full transition-all duration-300"
+                      className="h-full bg-[#EFA124] rounded-full transition-all duration-300"
                       style={{ width: `${row.percent}%` }}
                     />
                   </div>
-                  <span className="w-9 text-right text-[#647987]">{row.count}</span>
+                  <span className="w-9 text-right text-[#6E8078]">{row.count}</span>
                 </button>
               ))}
             </div>
@@ -422,20 +464,20 @@ export function ProductReview({
 
           {/* Testimonials Feed */}
           {visibleReviews.length === 0 ? (
-            <div className="bg-white border border-[#D2DEE6] rounded-xl p-8 text-center">
-              <p className="font-display text-2xl font-semibold text-[#0F1F28]">
+            <div className="bg-white border border-[#E1E8E3] rounded-xl p-8 text-center">
+              <p className="font-display text-2xl font-semibold text-[#14221D]">
                 {reviews.length === 0
                   ? `${ui.reviews.beFirst} ${productName}`
                   : ui.reviews.noMatchFilter}
               </p>
-              <p className="text-sm text-[#3E5360] mt-1">
+              <p className="text-sm text-[#4B5D56] mt-1">
                 {reviews.length === 0 ? ui.reviews.signInHint : ui.reviews.selectAllHint}
               </p>
               {reviews.length > 0 && filterRating !== 'all' && (
                 <button
                   type="button"
                   onClick={() => setFilterRating('all')}
-                  className="mt-4 px-4 py-2 text-xs font-semibold border border-[#0D3B49] text-[#0D3B49] rounded-lg hover:bg-[#F6F9FB] cursor-pointer"
+                  className="mt-4 px-4 py-2 text-xs font-semibold border border-[#174136] text-[#174136] rounded-lg hover:bg-[#F7F9F7] cursor-pointer"
                 >
                   {ui.reviews.all} ({reviews.length})
                 </button>
@@ -444,24 +486,24 @@ export function ProductReview({
           ) : (
             <div className="space-y-4">
               {visibleReviews.map((rev) => {
-                const isOwnReview = Boolean(user && rev.userId && rev.userId === user.id);
+                const isOwnReview = canManageReview(rev);
                 const isEditing = editingId === rev.id;
 
                 return (
                   <article
                     key={rev.id}
-                    className="bg-white p-6 rounded-xl border border-[#D2DEE6] space-y-3"
+                    className="bg-white p-6 rounded-xl border border-[#E1E8E3] space-y-3"
                   >
                     {isEditing ? (
                       <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-semibold text-[#0D3B49]">
+                          <span className="text-xs font-semibold text-[#174136]">
                             {lang === 'hi' ? 'अपनी समीक्षा संपादित करें' : 'Edit Your Review'}
                           </span>
                           <button
                             type="button"
                             onClick={() => setEditingId(null)}
-                            className="text-xs text-[#647987] hover:text-[#0F1F28] cursor-pointer"
+                            className="text-xs text-[#6E8078] hover:text-[#14221D] cursor-pointer"
                           >
                             {lang === 'hi' ? 'रद्द करें' : 'Cancel'}
                           </button>
@@ -479,7 +521,7 @@ export function ProductReview({
                           maxLength={160}
                           onChange={(e) => setEditTitle(e.target.value)}
                           placeholder="Headline"
-                          className="w-full px-3.5 py-2 text-sm bg-[#F6F9FB] border border-[#D2DEE6] rounded-lg focus:outline-none focus:border-[#0D3B49]"
+                          className="w-full px-3.5 py-2 text-sm bg-[#F7F9F7] border border-[#E1E8E3] rounded-lg focus:outline-none focus:border-[#174136]"
                         />
                         <textarea
                           rows={3}
@@ -487,13 +529,13 @@ export function ProductReview({
                           maxLength={2000}
                           onChange={(e) => setEditComment(e.target.value)}
                           placeholder="Your experience..."
-                          className="w-full px-3.5 py-2 text-sm bg-[#F6F9FB] border border-[#D2DEE6] rounded-lg focus:outline-none focus:border-[#0D3B49]"
+                          className="w-full px-3.5 py-2 text-sm bg-[#F7F9F7] border border-[#E1E8E3] rounded-lg focus:outline-none focus:border-[#174136]"
                         />
                         <div className="flex justify-end gap-2">
                           <button
                             type="button"
                             onClick={() => setEditingId(null)}
-                            className="px-3.5 py-2 text-xs font-semibold border border-[#D2DEE6] text-[#3E5360] rounded-lg hover:bg-[#F6F9FB] cursor-pointer"
+                            className="px-3.5 py-2 text-xs font-semibold border border-[#E1E8E3] text-[#4B5D56] rounded-lg hover:bg-[#F7F9F7] cursor-pointer"
                           >
                             {lang === 'hi' ? 'रद्द करें' : 'Cancel'}
                           </button>
@@ -501,7 +543,7 @@ export function ProductReview({
                             type="button"
                             disabled={editBusy}
                             onClick={() => handleSaveEdit(rev)}
-                            className="px-4 py-2 text-xs font-semibold bg-[#0D3B49] text-white rounded-lg hover:bg-[#155464] disabled:opacity-60 cursor-pointer"
+                            className="px-4 py-2 text-xs font-semibold bg-[#174136] text-white rounded-lg hover:bg-[#215749] disabled:opacity-60 cursor-pointer"
                           >
                             {editBusy
                               ? lang === 'hi'
@@ -526,14 +568,14 @@ export function ProductReview({
                                 className={`w-3.5 h-3.5 ${
                                   idx < rev.rating
                                     ? 'fill-[#C97A16] text-[#C97A16]'
-                                    : 'text-[#D2DEE6]'
+                                    : 'text-[#E1E8E3]'
                                 }`}
                               />
                             ))}
                           </div>
                           <time
                             dateTime={rev.createdAt}
-                            className="text-xs text-[#647987] tabular-nums"
+                            className="text-xs text-[#6E8078] tabular-nums"
                           >
                             {new Date(rev.createdAt).toLocaleDateString('en-IN', {
                               day: 'numeric',
@@ -544,21 +586,21 @@ export function ProductReview({
                         </div>
 
                         <div>
-                          <h3 className="font-display text-xl font-semibold text-[#0F1F28] leading-snug">
+                          <h3 className="font-display text-xl font-semibold text-[#14221D] leading-snug">
                             {rev.title}
                           </h3>
-                          <p className="text-sm text-[#3E5360] mt-1.5 leading-relaxed whitespace-pre-line">
+                          <p className="text-sm text-[#4B5D56] mt-1.5 leading-relaxed whitespace-pre-line">
                             {rev.comment}
                           </p>
                         </div>
 
-                        <div className="pt-3 border-t border-[#EBF1F5] flex flex-wrap items-center justify-between gap-2 text-xs text-[#647987]">
+                        <div className="pt-3 border-t border-[#EBF1F5] flex flex-wrap items-center justify-between gap-2 text-xs text-[#6E8078]">
                           <div className="flex items-center gap-2">
-                            <span className="font-semibold text-[#0F1F28]">{rev.customerName}</span>
+                            <span className="font-semibold text-[#14221D]">{rev.customerName}</span>
                             {rev.userId && (
                               <>
                                 <span aria-hidden="true">·</span>
-                                <span className="inline-flex items-center gap-1 text-[#0D3B49] font-medium">
+                                <span className="inline-flex items-center gap-1 text-[#174136] font-medium">
                                   <CheckCircle2 className="w-3.5 h-3.5" />
                                   {ui.reviews.verifiedPatron}
                                 </span>
@@ -566,7 +608,8 @@ export function ProductReview({
                             )}
                           </div>
 
-                          {isOwnReview && rev.id.startsWith('rev_') && (
+                          {isOwnReview &&
+                            (rev.id.startsWith('rev_') || rev.id.startsWith('local_rev_')) && (
                             <div className="flex items-center gap-2">
                               {confirmDeleteId === rev.id ? (
                                 <>
@@ -585,7 +628,7 @@ export function ProductReview({
                                   <button
                                     type="button"
                                     onClick={() => setConfirmDeleteId(null)}
-                                    className="px-2 py-1 rounded border border-[#D2DEE6] text-[#3E5360] cursor-pointer"
+                                    className="px-2 py-1 rounded border border-[#E1E8E3] text-[#4B5D56] cursor-pointer"
                                   >
                                     {lang === 'hi' ? 'रद्द' : 'Cancel'}
                                   </button>
@@ -595,7 +638,7 @@ export function ProductReview({
                                   <button
                                     type="button"
                                     onClick={() => startEdit(rev)}
-                                    className="inline-flex items-center gap-1 text-[#0D3B49] hover:underline font-medium cursor-pointer"
+                                    className="inline-flex items-center gap-1 text-[#174136] hover:underline font-medium cursor-pointer"
                                   >
                                     <Pencil className="w-3 h-3" />
                                     {lang === 'hi' ? 'संपादित' : 'Edit'}
@@ -622,10 +665,10 @@ export function ProductReview({
           )}
         </div>
 
-        {/* Right: Authenticated Review Submission Form */}
+        {/* Right: Review Submission Form */}
         <div
           id="write-review-form"
-          className="lg:col-span-5 lg:sticky lg:top-24 bg-white p-6 sm:p-7 rounded-xl border border-[#D2DEE6] scroll-mt-24"
+          className="lg:col-span-5 lg:sticky lg:top-24 bg-white p-6 sm:p-7 rounded-xl border border-[#E1E8E3] scroll-mt-24"
         >
           <div className="flex items-center gap-2 mb-1">
             <MessageSquarePlus className="w-4 h-4 text-[#C97A16]" />
@@ -633,158 +676,23 @@ export function ProductReview({
               {ui.reviews.shareExperience}
             </p>
           </div>
-          <h3 className="font-display text-2xl font-semibold text-[#0F1F28] mb-2">
+          <h3 className="font-display text-2xl font-semibold text-[#14221D] mb-2">
             {ui.reviews.writeReview}
           </h3>
 
-          {user ? (
-            <form onSubmit={handleSubmit} className="space-y-4 mt-4" noValidate>
-              <p className="text-xs text-[#3E5360]">
+          <form onSubmit={handleSubmit} className="space-y-4 mt-4" noValidate>
+            {user ? (
+              <p className="text-xs text-[#4B5D56]">
                 {lang === 'hi' ? 'लॉगिन खाता:' : 'Signed in as'}{' '}
-                <span className="font-semibold text-[#0F1F28]">{user.email}</span>
+                <span className="font-semibold text-[#14221D]">{user.email}</span>
               </p>
-
-              <div>
-                <label
-                  htmlFor="review-author-name"
-                  className="block text-xs font-semibold text-[#3E5360] mb-1.5"
-                >
-                  {ui.reviews.displayName}
-                </label>
-                <input
-                  id="review-author-name"
-                  type="text"
-                  required
-                  maxLength={120}
-                  value={customerName}
-                  onChange={(e) => {
-                    setCustomerName(e.target.value);
-                    if (formError) setFormError('');
-                  }}
-                  placeholder="e.g. Meera Kapoor"
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F9FB] border border-[#D2DEE6] rounded-lg focus:outline-none focus:border-[#0D3B49]"
-                />
-              </div>
-
-              <div>
-                <span
-                  id="review-rating-label"
-                  className="block text-xs font-semibold text-[#3E5360] mb-1.5"
-                >
-                  {ui.reviews.yourRating}
-                </span>
-                <StarSelector
-                  value={rating}
-                  hoverValue={hoverRating}
-                  onHover={setHoverRating}
-                  onChange={setRating}
-                  lang={lang}
-                  labelId="review-rating-label"
-                />
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label
-                    htmlFor="review-title"
-                    className="block text-xs font-semibold text-[#3E5360]"
-                  >
-                    {ui.reviews.headline}
-                  </label>
-                  <span className="text-[11px] text-[#647987] tabular-nums">
-                    {title.trim().length}/160
-                  </span>
-                </div>
-                <input
-                  id="review-title"
-                  type="text"
-                  required
-                  minLength={3}
-                  maxLength={160}
-                  value={title}
-                  onChange={(e) => {
-                    setTitle(e.target.value);
-                    if (formError) setFormError('');
-                  }}
-                  placeholder={
-                    lang === 'hi' ? 'अपना अनुभव संक्षेप में लिखें' : 'Summarize your experience'
-                  }
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F9FB] border border-[#D2DEE6] rounded-lg focus:outline-none focus:border-[#0D3B49]"
-                />
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label
-                    htmlFor="review-comment"
-                    className="block text-xs font-semibold text-[#3E5360]"
-                  >
-                    {ui.reviews.experience}
-                  </label>
-                  <span className="text-[11px] text-[#647987] tabular-nums">
-                    {comment.trim().length}/2000
-                  </span>
-                </div>
-                <textarea
-                  id="review-comment"
-                  rows={4}
-                  required
-                  minLength={10}
-                  maxLength={2000}
-                  value={comment}
-                  onChange={(e) => {
-                    setComment(e.target.value);
-                    if (formError) setFormError('');
-                  }}
-                  placeholder={
-                    lang === 'hi'
-                      ? `आपके दैनिक उपयोग में ${productName} कैसा रहा?`
-                      : `How did ${productName} work in your daily routine?`
-                  }
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F9FB] border border-[#D2DEE6] rounded-lg focus:outline-none focus:border-[#0D3B49]"
-                />
-              </div>
-
-              {formError && (
-                <p role="alert" className="text-xs text-red-700 font-medium">
-                  {formError}
-                </p>
-              )}
-
-              {submittedSuccess && (
-                <p className="text-xs text-[#0D3B49] bg-[#E4F0F4] border border-[#B4D4DD] px-3 py-2 rounded-lg font-medium flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4B5D56] bg-[#F7F9F7] border border-[#E1E8E3] rounded-lg px-3 py-2">
+                <span>
                   {lang === 'hi'
-                    ? 'धन्यवाद — आपकी समीक्षा अब लाइव है!'
-                    : 'Thank you — your review is now live!'}
-                </p>
-              )}
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full py-3 bg-[#0D3B49] text-[#F6F9FB] text-sm font-semibold rounded-lg hover:bg-[#155464] disabled:opacity-60 transition-colors cursor-pointer"
-              >
-                {submitting ? ui.reviews.publishingBtn : ui.reviews.publishBtn}
-              </button>
-            </form>
-          ) : (
-            <div className="mt-4 pt-4 border-t border-[#EBF1F5] space-y-4">
-              <div className="p-4 rounded-lg bg-[#F6F9FB] border border-[#D2DEE6] flex items-start gap-3">
-                <Lock className="w-4 h-4 text-[#C97A16] shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <p className="text-sm font-semibold text-[#0F1F28]">
-                    {ui.reviews.signInToReview}
-                  </p>
-                  <p className="text-xs text-[#3E5360] leading-relaxed">
-                    {lang === 'hi'
-                      ? `${productName} पर समीक्षाओं की प्रामाणिकता बनाए रखने के लिए कृपया अपने कश्मीर आयुर्वेद खाते में लॉगिन करें।`
-                      : `To keep testimonials authentic across ${productName}, please sign in to your Kashmir Ayurveda account before sharing your experience.`}
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-2.5">
+                    ? 'त्वरित समीक्षा (ऐप में सहेजी जाएगी)'
+                    : 'Share directly · Saved in your app session'}
+                </span>
                 <button
                   type="button"
                   onClick={async () => {
@@ -795,19 +703,138 @@ export function ProductReview({
                       notify(err instanceof Error ? err.message : 'Google sign-in failed', 'error');
                     }
                   }}
-                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-lg bg-white border border-[#D2DEE6] text-[#0F1F28] text-sm font-semibold hover:border-[#0D3B49] hover:bg-[#F6F9FB] transition-colors cursor-pointer"
+                  className="font-semibold text-[#174136] hover:underline cursor-pointer"
                 >
-                  Continue with Google
+                  {lang === 'hi' ? 'Google से जुड़ें' : 'Verify with Google'}
                 </button>
-                <Link
-                  to="/account"
-                  className="w-full inline-flex items-center justify-center py-3 px-5 rounded-lg bg-[#0D3B49] text-[#F6F9FB] text-sm font-semibold hover:bg-[#155464] transition-colors"
-                >
-                  {ui.reviews.signInBtn}
-                </Link>
               </div>
+            )}
+
+            <div>
+              <label
+                htmlFor="review-author-name"
+                className="block text-xs font-semibold text-[#4B5D56] mb-1.5"
+              >
+                {ui.reviews.displayName} *
+              </label>
+              <input
+                id="review-author-name"
+                type="text"
+                required
+                maxLength={120}
+                value={customerName}
+                onChange={(e) => {
+                  setCustomerName(e.target.value);
+                  if (formError) setFormError('');
+                }}
+                placeholder="e.g. Meera Kapoor"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#F7F9F7] border border-[#E1E8E3] rounded-lg focus:outline-none focus:border-[#174136]"
+              />
             </div>
-          )}
+
+            <div>
+              <span
+                id="review-rating-label"
+                className="block text-xs font-semibold text-[#4B5D56] mb-1.5"
+              >
+                {ui.reviews.yourRating} *
+              </span>
+              <StarSelector
+                value={rating}
+                hoverValue={hoverRating}
+                onHover={setHoverRating}
+                onChange={setRating}
+                lang={lang}
+                labelId="review-rating-label"
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label
+                  htmlFor="review-title"
+                  className="block text-xs font-semibold text-[#4B5D56]"
+                >
+                  {ui.reviews.headline}{' '}
+                  <span className="font-normal text-[#6E8078]">
+                    ({lang === 'hi' ? 'वैकल्पिक' : 'optional'})
+                  </span>
+                </label>
+                <span className="text-[11px] text-[#6E8078] tabular-nums">
+                  {title.trim().length}/160
+                </span>
+              </div>
+              <input
+                id="review-title"
+                type="text"
+                maxLength={160}
+                value={title}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  if (formError) setFormError('');
+                }}
+                placeholder={
+                  lang === 'hi' ? 'अपना अनुभव संक्षेप में लिखें' : 'Summarize your experience'
+                }
+                className="w-full px-3.5 py-2.5 text-sm bg-[#F7F9F7] border border-[#E1E8E3] rounded-lg focus:outline-none focus:border-[#174136]"
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label
+                  htmlFor="review-comment"
+                  className="block text-xs font-semibold text-[#4B5D56]"
+                >
+                  {ui.reviews.experience} *
+                </label>
+                <span className="text-[11px] text-[#6E8078] tabular-nums">
+                  {comment.trim().length}/2000
+                </span>
+              </div>
+              <textarea
+                id="review-comment"
+                rows={4}
+                required
+                minLength={user ? 10 : 5}
+                maxLength={2000}
+                value={comment}
+                onChange={(e) => {
+                  setComment(e.target.value);
+                  if (formError) setFormError('');
+                }}
+                placeholder={
+                  lang === 'hi'
+                    ? `आपके दैनिक उपयोग में ${productName} कैसा रहा?`
+                    : `How did ${productName} work in your daily routine?`
+                }
+                className="w-full px-3.5 py-2.5 text-sm bg-[#F7F9F7] border border-[#E1E8E3] rounded-lg focus:outline-none focus:border-[#174136]"
+              />
+            </div>
+
+            {formError && (
+              <p role="alert" className="text-xs text-red-700 font-medium">
+                {formError}
+              </p>
+            )}
+
+            {submittedSuccess && (
+              <p className="text-xs text-[#174136] bg-[#F4F7F5] border border-[#E1E8E3] px-3 py-2 rounded-lg font-medium flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-[#174136]" />
+                {lang === 'hi'
+                  ? 'धन्यवाद — आपकी समीक्षा अब लाइव है!'
+                  : 'Thank you — your review is now live!'}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full py-3 bg-[#D9531E] text-[#FFFFFF] text-sm font-semibold rounded-lg hover:bg-[#C04415] disabled:opacity-60 transition-colors cursor-pointer"
+            >
+              {submitting ? ui.reviews.publishingBtn : ui.reviews.publishBtn}
+            </button>
+          </form>
         </div>
       </div>
     </section>
