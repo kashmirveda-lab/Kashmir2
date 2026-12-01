@@ -1,12 +1,14 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   BarChart3,
   Bell,
+  CheckCircle2,
   CreditCard,
   Download,
   ExternalLink,
+  FileText,
   Film,
   FolderTree,
   Lock,
@@ -15,11 +17,14 @@ import {
   MessageSquare,
   Package,
   Plus,
+  RefreshCw,
   Settings,
   ShoppingCart,
   Trash2,
 } from 'lucide-react';
-import { api, formatINR } from '../../lib/api';
+import { api, formatINR, mergeAdminOrders } from '../../lib/api';
+import { subscribeAdminOrdersFromFirestore } from '../../lib/firestoreStore';
+import { useOrderStatusNotification } from '../../hooks/useOrderStatusNotification';
 import { useStore } from '../../context/StoreContext';
 import { InvoiceModal } from '../../components/InvoiceAndLabel';
 import { AdminProductEditor } from './AdminProductEditor';
@@ -63,7 +68,17 @@ type AdminTab =
   | 'settings';
 
 export function AdminDashboardPage() {
-  const { user, setUser, signInWithGoogle, signOut, refreshStorefront, notify } = useStore();
+  const {
+    user,
+    setUser,
+    signInWithGoogle,
+    signOut,
+    refreshStorefront,
+    notify,
+    products: storefrontProducts,
+    categories: storefrontCategories,
+    settings: storefrontSettings,
+  } = useStore();
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
@@ -71,6 +86,14 @@ export function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [loadingData, setLoadingData] = useState(false);
   const [backendOffline, setBackendOffline] = useState(false);
+  const [autoSyncEnabled, setAutoSyncEnabled] = useState(true);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [syncingOrders, setSyncingOrders] = useState(false);
+
+  const expressOrdersRef = useRef<Order[]>([]);
+  const firestoreOrdersRef = useRef<Order[]>([]);
+  const seenOrderKeysRef = useRef<Set<string>>(new Set());
+  const initialSyncDoneRef = useRef(false);
 
   const [dashboard, setDashboard] = useState<AdminDashboardData | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
@@ -111,24 +134,82 @@ export function AdminDashboardPage() {
     mode: 'invoice' | 'label';
   } | null>(null);
 
+  const buildFallbackDashboard = useCallback(
+    (mergedOrders: Order[], catalogProducts: Product[]): AdminDashboardData => {
+      const nonCancelled = mergedOrders.filter((o) => o.orderStatus !== 'cancelled');
+      const salesMap = new Map<string, { revenue: number; orders: number }>();
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(Date.now() - i * 86400 * 1000).toISOString().slice(0, 10);
+        salesMap.set(d, { revenue: 0, orders: 0 });
+      }
+      for (const ord of nonCancelled) {
+        const day = (ord.createdAt || '').slice(0, 10);
+        const cur = salesMap.get(day);
+        if (cur) {
+          cur.revenue += Number(ord.totalAmount || 0);
+          cur.orders += 1;
+        }
+      }
+      const lowStockProducts = catalogProducts.filter(
+        (p) => p.stockQuantity <= p.lowStockThreshold
+      );
+      const pendingOrders = mergedOrders.filter((o) =>
+        ['placed', 'confirmed', 'processing'].includes(o.orderStatus)
+      ).length;
+      const totalSales = nonCancelled.reduce((sum, o) => sum + Number(o.totalAmount || 0), 0);
+      const uniqueEmails = new Set(
+        mergedOrders.map((o) => (o.customerEmail || '').toLowerCase()).filter(Boolean)
+      );
+
+      return {
+        kpis: {
+          totalSales,
+          totalOrders: nonCancelled.length,
+          totalCustomers: uniqueEmails.size,
+          totalProducts: catalogProducts.length,
+          pendingOrders,
+          lowStockCount: lowStockProducts.length,
+        },
+        salesByDay: Array.from(salesMap.entries()).map(([date, val]) => ({
+          date,
+          revenue: val.revenue,
+          orders: val.orders,
+        })),
+        salesByCategory: [],
+        lowStockProducts,
+        recentOrders: mergedOrders.slice(0, 8),
+      };
+    },
+    []
+  );
+
+  const announceNewIncomingOrders = useCallback(
+    (merged: Order[]) => {
+      if (!initialSyncDoneRef.current) {
+        merged.forEach((o) => seenOrderKeysRef.current.add(o.orderNumber || o.id));
+        initialSyncDoneRef.current = true;
+        return;
+      }
+      for (const ord of merged) {
+        const key = ord.orderNumber || ord.id;
+        if (!seenOrderKeysRef.current.has(key)) {
+          seenOrderKeysRef.current.add(key);
+          if (ord.orderStatus === 'placed') {
+            notify(
+              `New website order ${ord.orderNumber} from ${ord.customerName} (${formatINR(ord.totalAmount)}) — ready to accept.`,
+              'info'
+            );
+          }
+        }
+      }
+    },
+    [notify]
+  );
+
   const loadAllAdminData = useCallback(async () => {
     setLoadingData(true);
     try {
-      const [
-        dashRes,
-        prodRes,
-        catRes,
-        ordRes,
-        cpnRes,
-        banRes,
-        revRes,
-        custRes,
-        enqRes,
-        pinRes,
-        blgRes,
-        vidRes,
-        setRes,
-      ] = await Promise.all([
+      const results = await Promise.allSettled([
         api.adminDashboard(),
         api.adminGetProducts(),
         api.adminGetCategories(),
@@ -144,41 +225,202 @@ export function AdminDashboardPage() {
         api.adminGetSettings(),
       ]);
 
-      setDashboard(dashRes);
-      setProducts(prodRes.products);
-      setCategories(catRes.categories);
-      setOrders(ordRes.orders);
-      setCoupons(cpnRes.coupons);
-      setBanners(banRes.banners);
-      setReviews(revRes.reviews);
-      setCustomers(custRes.customers);
-      setWholesale(enqRes.wholesale);
-      setContact(enqRes.contact);
-      setNewsletter(enqRes.newsletter);
-      setAbandonedCarts(enqRes.abandonedCarts);
-      setPincodes(pinRes.pincodes);
-      setBlogs(blgRes.posts);
-      setVideos(vidRes.videos);
-      setAdminSettings(setRes.settings);
-      setBackendOffline(false);
+      const [
+        dashRes,
+        prodRes,
+        catRes,
+        ordRes,
+        cpnRes,
+        banRes,
+        revRes,
+        custRes,
+        enqRes,
+        pinRes,
+        blgRes,
+        vidRes,
+        setRes,
+      ] = results;
+
+      const resolvedProducts =
+        prodRes.status === 'fulfilled' ? prodRes.value.products : storefrontProducts;
+      const resolvedCategories =
+        catRes.status === 'fulfilled' ? catRes.value.categories : storefrontCategories;
+
+      setProducts(resolvedProducts);
+      setCategories(resolvedCategories);
+
+      let mergedOrders: Order[] = firestoreOrdersRef.current;
+      if (ordRes.status === 'fulfilled') {
+        expressOrdersRef.current = ordRes.value.orders;
+        mergedOrders = mergeAdminOrders(ordRes.value.orders, firestoreOrdersRef.current);
+      }
+      setOrders(mergedOrders);
+      announceNewIncomingOrders(mergedOrders);
+      setLastSyncedAt(new Date().toISOString());
+
+      if (dashRes.status === 'fulfilled') {
+        setDashboard({
+          ...dashRes.value,
+          recentOrders:
+            mergedOrders.length > 0 ? mergedOrders.slice(0, 8) : dashRes.value.recentOrders,
+        });
+        setBackendOffline(false);
+      } else {
+        const msg =
+          dashRes.reason instanceof Error ? dashRes.reason.message : 'Failed to load admin console';
+        if (msg.includes('API unavailable') || msg.includes('404')) {
+          setBackendOffline(true);
+        } else if (!msg.includes('401')) {
+          notify(msg, 'error');
+        }
+        setDashboard(buildFallbackDashboard(mergedOrders, resolvedProducts));
+      }
+
+      if (cpnRes.status === 'fulfilled') setCoupons(cpnRes.value.coupons);
+      if (banRes.status === 'fulfilled') setBanners(banRes.value.banners);
+      if (revRes.status === 'fulfilled') setReviews(revRes.value.reviews);
+      if (custRes.status === 'fulfilled') setCustomers(custRes.value.customers);
+      if (enqRes.status === 'fulfilled') {
+        setWholesale(enqRes.value.wholesale);
+        setContact(enqRes.value.contact);
+        setNewsletter(enqRes.value.newsletter);
+        setAbandonedCarts(enqRes.value.abandonedCarts);
+      }
+      if (pinRes.status === 'fulfilled') setPincodes(pinRes.value.pincodes);
+      if (blgRes.status === 'fulfilled') setBlogs(blgRes.value.posts);
+      if (vidRes.status === 'fulfilled') setVideos(vidRes.value.videos);
+      if (setRes.status === 'fulfilled') {
+        setAdminSettings(setRes.value.settings);
+      } else {
+        setAdminSettings((prev) => prev || storefrontSettings);
+      }
+
       await refreshStorefront();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to load admin console';
-      if (msg.includes('API unavailable') || msg.includes('404')) {
-        setBackendOffline(true);
-      } else {
-        notify(msg, 'error');
-      }
+      notify(msg, 'error');
     } finally {
       setLoadingData(false);
     }
-  }, [notify, refreshStorefront]);
+  }, [
+    announceNewIncomingOrders,
+    buildFallbackDashboard,
+    notify,
+    refreshStorefront,
+    storefrontCategories,
+    storefrontProducts,
+    storefrontSettings,
+  ]);
+
+  const syncOrdersOnly = useCallback(
+    async (showSpinner = false) => {
+      if (showSpinner) setSyncingOrders(true);
+      try {
+        const [ordRes, dashRes] = await Promise.allSettled([
+          api.adminGetOrders(),
+          api.adminDashboard(),
+        ]);
+
+        let merged = mergeAdminOrders(expressOrdersRef.current, firestoreOrdersRef.current);
+        if (ordRes.status === 'fulfilled') {
+          expressOrdersRef.current = ordRes.value.orders;
+          merged = mergeAdminOrders(ordRes.value.orders, firestoreOrdersRef.current);
+        }
+        setOrders(merged);
+        announceNewIncomingOrders(merged);
+        setLastSyncedAt(new Date().toISOString());
+
+        if (dashRes.status === 'fulfilled') {
+          setDashboard({
+            ...dashRes.value,
+            recentOrders:
+              merged.length > 0 ? merged.slice(0, 8) : dashRes.value.recentOrders,
+          });
+        } else {
+          setDashboard((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  kpis: {
+                    ...prev.kpis,
+                    totalOrders: Math.max(
+                      prev.kpis.totalOrders,
+                      merged.filter((o) => o.orderStatus !== 'cancelled').length
+                    ),
+                    pendingOrders: merged.filter((o) =>
+                      ['placed', 'confirmed', 'processing'].includes(o.orderStatus)
+                    ).length,
+                  },
+                  recentOrders: merged.slice(0, 8),
+                }
+              : buildFallbackDashboard(merged, products.length > 0 ? products : storefrontProducts)
+          );
+        }
+      } finally {
+        if (showSpinner) setSyncingOrders(false);
+      }
+    },
+    [announceNewIncomingOrders, buildFallbackDashboard, products, storefrontProducts]
+  );
 
   useEffect(() => {
-    if (user?.role === 'admin') {
-      loadAllAdminData();
-    }
-  }, [user, loadAllAdminData]);
+    if (user?.role !== 'admin') return;
+    loadAllAdminData();
+
+    const unsubscribeFs = subscribeAdminOrdersFromFirestore(
+      (fsOrders) => {
+        firestoreOrdersRef.current = fsOrders;
+        const merged = mergeAdminOrders(expressOrdersRef.current, fsOrders);
+        setOrders(merged);
+        announceNewIncomingOrders(merged);
+        setLastSyncedAt(new Date().toISOString());
+        setDashboard((prev) =>
+          prev
+            ? {
+                ...prev,
+                kpis: {
+                  ...prev.kpis,
+                  pendingOrders: merged.filter((o) =>
+                    ['placed', 'confirmed', 'processing'].includes(o.orderStatus)
+                  ).length,
+                },
+                recentOrders: merged.slice(0, 8),
+              }
+            : prev
+        );
+      },
+      () => {
+        // Ignore transient Firestore listener warning if Express-only session is active
+      }
+    );
+
+    return () => {
+      unsubscribeFs();
+    };
+  }, [user, loadAllAdminData, announceNewIncomingOrders]);
+
+  useEffect(() => {
+    if (user?.role !== 'admin' || !autoSyncEnabled) return;
+    const timer = window.setInterval(() => {
+      void syncOrdersOnly(false);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [user, autoSyncEnabled, syncOrdersOnly]);
+
+  const {
+    updatingOrderId,
+    triggerStatusUpdate,
+  } = useOrderStatusNotification({
+    onReload: async () => {
+      await syncOrdersOnly(false);
+    },
+    notify,
+  });
+
+  const incomingOrders = useMemo(
+    () => orders.filter((o) => o.orderStatus === 'placed'),
+    [orders]
+  );
 
   const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -317,14 +559,21 @@ export function AdminDashboardPage() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id as AdminTab)}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-left text-xs font-semibold transition-colors cursor-pointer ${
+                className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg text-left text-xs font-semibold transition-colors cursor-pointer ${
                   activeTab === item.id
                     ? 'bg-[#0D3B49] text-[#E6AA3A]'
                     : 'text-[#F6F9FB]/75 hover:bg-[#0D3B49]/60 hover:text-white'
                 }`}
               >
-                <item.icon className="w-4 h-4 shrink-0" />
-                <span>{item.label}</span>
+                <span className="flex items-center gap-3 min-w-0">
+                  <item.icon className="w-4 h-4 shrink-0" />
+                  <span className="truncate">{item.label}</span>
+                </span>
+                {item.id === 'orders' && incomingOrders.length > 0 && (
+                  <span className="px-1.5 py-0.5 rounded bg-[#E6AA3A] text-[#07242C] text-[10px] font-bold tabular-nums shrink-0">
+                    {incomingOrders.length}
+                  </span>
+                )}
               </button>
             ))}
           </nav>
@@ -383,16 +632,43 @@ export function AdminDashboardPage() {
                       Store Overview
                     </h1>
                     <p className="text-xs text-[#3E5360]">
-                      Live inventory, order pipeline, and revenue telemetry
+                      Live inventory, automatic website order feed, and revenue telemetry
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setEditingProduct(null)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#0D3B49] text-white text-xs font-semibold rounded-lg cursor-pointer"
-                  >
-                    <Plus className="w-4 h-4" /> Add New Product
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setAutoSyncEnabled((v) => !v)}
+                      className={`inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg border cursor-pointer transition-colors ${
+                        autoSyncEnabled
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                          : 'bg-white border-[#D2DEE6] text-[#3E5360]'
+                      }`}
+                    >
+                      <span
+                        className={`w-2 h-2 rounded-full ${
+                          autoSyncEnabled ? 'bg-emerald-600 animate-pulse' : 'bg-[#647987]'
+                        }`}
+                      />
+                      {autoSyncEnabled ? 'Auto-Sync Live' : 'Auto-Sync Paused'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={syncingOrders}
+                      onClick={() => void syncOrdersOnly(true)}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-[#D2DEE6] text-[#0F1F28] text-xs font-semibold rounded-lg hover:bg-[#F6F9FB] cursor-pointer disabled:opacity-60"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${syncingOrders ? 'animate-spin' : ''}`} />
+                      {syncingOrders ? 'Syncing...' : 'Sync Orders'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingProduct(null)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#0D3B49] text-white text-xs font-semibold rounded-lg cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" /> Add New Product
+                    </button>
+                  </div>
                 </div>
 
                 {/* KPI Strip */}
@@ -414,6 +690,109 @@ export function AdminDashboardPage() {
                     </div>
                   ))}
                 </div>
+
+                {/* Incoming Website Orders — Automatic Acceptance Queue */}
+                <section className="bg-white p-6 rounded-xl border border-[#243D32]/25 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse shrink-0" />
+                      <div>
+                        <h2 className="font-display text-2xl font-semibold text-[#0F1F28]">
+                          Incoming Website Orders — Awaiting Acceptance ({incomingOrders.length})
+                        </h2>
+                        <p className="text-xs text-[#647987]">
+                          {lastSyncedAt
+                            ? `Auto-refreshing live website orders · Last synced ${new Date(
+                                lastSyncedAt
+                              ).toLocaleTimeString('en-IN')}`
+                            : 'Orders placed on the storefront appear here automatically.'}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('orders')}
+                      className="text-xs font-semibold text-[#0D3B49] hover:underline cursor-pointer"
+                    >
+                      Open Order Management →
+                    </button>
+                  </div>
+
+                  {incomingOrders.length === 0 ? (
+                    <div className="bg-[#F6F9FB] border border-[#D2DEE6] rounded-lg px-4 py-3 text-xs text-[#3E5360]">
+                      All incoming website orders have been reviewed. New orders placed on the website will appear here automatically with one-click Accept Order.
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {incomingOrders.map((ord) => {
+                        const isUpdating = updatingOrderId === ord.id;
+                        return (
+                          <div
+                            key={`dash-accept-${ord.id}`}
+                            className="bg-[#FAF9F6] border border-[#D2DEE6] rounded-xl p-4 flex flex-wrap items-center justify-between gap-4"
+                          >
+                            <div className="space-y-1 min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2.5">
+                                <span className="font-mono font-bold text-sm text-[#0F1F28]">
+                                  {ord.orderNumber}
+                                </span>
+                                <span className="text-[11px] font-semibold uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-900">
+                                  New Website Order
+                                </span>
+                                <span className="text-xs text-[#647987]">
+                                  {ord.paymentMethod.toUpperCase()} · {ord.paymentStatus}
+                                </span>
+                                <span className="text-xs text-[#647987]">
+                                  {new Date(ord.createdAt).toLocaleString('en-IN')}
+                                </span>
+                              </div>
+                              <p className="text-xs text-[#3E5360]">
+                                <span className="font-semibold text-[#0F1F28]">{ord.customerName}</span> ({ord.customerPhone}) ·{' '}
+                                {ord.shippingAddress.city}, {ord.shippingAddress.state} –{' '}
+                                {ord.shippingAddress.pincode}
+                              </p>
+                              <p className="text-[11px] text-[#647987] truncate">
+                                {ord.items
+                                  .map((i) => `${i.name} (${i.variantLabel}) × ${i.quantity}`)
+                                  .join(' · ')}
+                              </p>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                              <span className="font-bold text-base text-[#0F1F28] tabular-nums mr-1">
+                                {formatINR(ord.totalAmount)}
+                              </span>
+                              <button
+                                type="button"
+                                disabled={isUpdating}
+                                onClick={() => void triggerStatusUpdate(ord, 'confirmed')}
+                                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#243D32] hover:bg-[#1A2E25] text-white text-xs font-semibold rounded-lg cursor-pointer disabled:opacity-50"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                {isUpdating ? 'Accepting...' : 'Accept Order'}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isUpdating}
+                                onClick={() => void triggerStatusUpdate(ord, 'cancelled')}
+                                className="px-3 py-2 border border-red-200 bg-white text-red-700 hover:bg-red-50 text-xs font-semibold rounded-lg cursor-pointer disabled:opacity-50"
+                              >
+                                Reject
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setInvoiceModal({ order: ord, mode: 'invoice' })}
+                                className="inline-flex items-center gap-1 px-3 py-2 border border-[#D2DEE6] bg-white text-xs font-semibold rounded-lg hover:bg-[#F6F9FB] cursor-pointer"
+                              >
+                                <FileText className="w-3.5 h-3.5" /> Invoice
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </section>
 
                 {/* Sales Charts */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -509,19 +888,29 @@ export function AdminDashboardPage() {
                       </button>
                     </div>
                     <div className="divide-y divide-[#EBF1F5] text-xs">
-                      {dashboard.recentOrders.slice(0, 5).map((o) => (
+                      {(orders.length > 0 ? orders : dashboard.recentOrders).slice(0, 6).map((o) => (
                         <div key={o.id} className="py-2.5 flex items-center justify-between gap-2">
-                          <div>
+                          <div className="min-w-0 truncate">
                             <span className="font-mono font-bold text-[#0F1F28]">
                               {o.orderNumber}
                             </span>{' '}
                             · {o.customerName}
                           </div>
-                          <div className="flex items-center gap-3">
+                          <div className="flex items-center gap-2.5 shrink-0">
                             <span className="capitalize text-[#3E5360]">
                               {o.orderStatus.replace('_', ' ')}
                             </span>
                             <span className="font-bold tabular-nums">{formatINR(o.totalAmount)}</span>
+                            {o.orderStatus === 'placed' && (
+                              <button
+                                type="button"
+                                disabled={updatingOrderId === o.id}
+                                onClick={() => void triggerStatusUpdate(o, 'confirmed')}
+                                className="px-2.5 py-1 bg-[#243D32] hover:bg-[#1A2E25] text-white text-[11px] font-semibold rounded cursor-pointer disabled:opacity-50"
+                              >
+                                {updatingOrderId === o.id ? '...' : 'Accept'}
+                              </button>
+                            )}
                           </div>
                         </div>
                       ))}
@@ -635,9 +1024,12 @@ export function AdminDashboardPage() {
             {activeTab === 'orders' && (
               <AdminOrdersSection
                 orders={orders}
-                onReload={loadAllAdminData}
+                onReload={() => syncOrdersOnly(true)}
                 onOpenInvoice={(order, mode) => setInvoiceModal({ order, mode })}
                 notify={notify}
+                autoSyncEnabled={autoSyncEnabled}
+                onToggleAutoSync={() => setAutoSyncEnabled((v) => !v)}
+                lastSyncedAt={lastSyncedAt}
               />
             )}
 

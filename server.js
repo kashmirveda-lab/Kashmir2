@@ -851,8 +851,26 @@ function createOrderRecord(params) {
     settings,
   } = computeOrderTotals(params.items, params.couponCode, params.shippingAddress.pincode);
 
-  const orderId = uid('ord_');
-  const orderNumber = `KA-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 89999)}`;
+  const customId =
+    typeof params.orderId === 'string' && /^[a-zA-Z0-9_-]{4,128}$/.test(params.orderId.trim())
+      ? params.orderId.trim()
+      : '';
+  const customNum =
+    typeof params.orderNumber === 'string' && /^[A-Z0-9-]{4,40}$/.test(params.orderNumber.trim().toUpperCase())
+      ? params.orderNumber.trim().toUpperCase()
+      : '';
+
+  if (customId || customNum) {
+    const existing = db
+      .prepare('SELECT * FROM orders WHERE id = ? OR order_number = ?')
+      .get(customId || '__none__', customNum || '__none__');
+    if (existing) {
+      return mapOrder(existing);
+    }
+  }
+
+  const orderId = customId || uid('ord_');
+  const orderNumber = customNum || `KA-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 89999)}`;
   const now = new Date().toISOString();
   const invoiceNumber = `INV-${orderNumber}`;
   const invoiceGeneratedAt = now;
@@ -888,7 +906,7 @@ function createOrderRecord(params) {
       params.paymentStatus,
       params.razorpayOrderId || null,
       params.razorpayPaymentId || null,
-      params.paymentStatus === 'paid' ? 'confirmed' : 'placed',
+      'placed',
       settings.defaultShippingPartner,
       now,
       now
@@ -1056,7 +1074,8 @@ app.post('/api/payments/razorpay/verify', (req, res) => {
 });
 
 app.post('/api/orders', (req, res) => {
-  const { shippingAddress, items, couponCode, paymentMethod, sessionId } = req.body || {};
+  const { shippingAddress, items, couponCode, paymentMethod, sessionId, orderId, orderNumber } =
+    req.body || {};
 
   if (
     !shippingAddress?.fullName ||
@@ -1097,6 +1116,8 @@ app.post('/api/orders', (req, res) => {
     }
 
     const order = createOrderRecord({
+      orderId,
+      orderNumber,
       userId: req.session?.userId || null,
       shippingAddress,
       items: items || [],
@@ -1985,6 +2006,53 @@ app.put('/api/admin/orders/:id', requireAdmin, async (req, res) => {
   const updatedOrder = mapOrder(updated);
 
   // Trigger Email & WhatsApp customer notification hook when transitioning from pending states to shipped/delivered
+  const notifications = await triggerOrderStatusNotificationHook({
+    order: updatedOrder,
+    previousStatus,
+    newStatus: updatedOrder.orderStatus,
+  });
+
+  res.json({ order: updatedOrder, notifications });
+});
+
+app.post('/api/admin/orders/:id/accept', requireAdmin, async (req, res) => {
+  const { trackingNumber, shippingPartner } = req.body || {};
+  const existing = db
+    .prepare('SELECT * FROM orders WHERE id = ? OR order_number = ?')
+    .get(req.params.id, req.params.id);
+  if (!existing) {
+    res.status(404).json({ error: 'Order not found.' });
+    return;
+  }
+
+  const previousStatus = String(existing.order_status);
+  const nextStatus = previousStatus === 'placed' ? 'confirmed' : previousStatus;
+  const settings = getSiteSettings();
+  const nextPartner =
+    shippingPartner !== undefined && String(shippingPartner).trim()
+      ? String(shippingPartner).trim()
+      : existing.shipping_partner
+      ? String(existing.shipping_partner)
+      : settings.defaultShippingPartner;
+  const nextTracking =
+    trackingNumber !== undefined
+      ? trackingNumber || null
+      : existing.tracking_number
+      ? String(existing.tracking_number)
+      : null;
+
+  db.prepare(`
+    UPDATE orders SET
+      order_status = ?,
+      tracking_number = ?,
+      shipping_partner = ?,
+      updated_at = ?
+    WHERE id = ?
+  `).run(nextStatus, nextTracking, nextPartner, new Date().toISOString(), String(existing.id));
+
+  const updated = db.prepare('SELECT * FROM orders WHERE id = ?').get(String(existing.id));
+  const updatedOrder = mapOrder(updated);
+
   const notifications = await triggerOrderStatusNotificationHook({
     order: updatedOrder,
     previousStatus,

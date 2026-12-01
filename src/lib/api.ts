@@ -25,16 +25,19 @@ import {
   deleteAddressInFirestore,
   deleteReviewInFirestore,
   fetchAddressesFromFirestore,
+  fetchAdminOrdersFromFirestore,
   fetchFirestoreCatalogOverrides,
   fetchFirestoreReviewsForProduct,
   fetchMyOrdersFromFirestore,
   fetchOrderTrackingFromFirestore,
   fetchWishlistIdsFromFirestore,
+  isBootstrappedAdmin,
   submitContactInFirestore,
   submitReviewInFirestore,
   submitWholesaleInFirestore,
   subscribeNewsletterInFirestore,
   toggleWishlistInFirestore,
+  updateOrderInFirestore,
   updateReviewInFirestore,
 } from './firestoreStore';
 import { resolveAutoFestivalCoupon } from './kashmirSeasonsAndFestivals';
@@ -50,6 +53,28 @@ export function formatINR(amount: number): string {
 export function buildWhatsAppLink(phone: string, text: string): string {
   const digits = phone.replace(/\D/g, '') || '919419011223';
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+}
+
+export function mergeAdminOrders(expressOrders: Order[], firestoreOrders: Order[]): Order[] {
+  const byNumber = new Map<string, Order>();
+  for (const ord of [...expressOrders, ...firestoreOrders]) {
+    const key = (ord.orderNumber || ord.id).toUpperCase();
+    const existing = byNumber.get(key);
+    if (!existing) {
+      byNumber.set(key, ord);
+      continue;
+    }
+    const existingTime = new Date(existing.updatedAt || existing.createdAt).getTime();
+    const nextTime = new Date(ord.updatedAt || ord.createdAt).getTime();
+    if (nextTime >= existingTime) {
+      byNumber.set(key, {
+        ...existing,
+        ...ord,
+        items: ord.items.length > 0 ? ord.items : existing.items,
+      });
+    }
+  }
+  return Array.from(byNumber.values()).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
@@ -670,10 +695,15 @@ export const api = {
         shippingPartner: settings.defaultShippingPartner,
       });
 
-      // Mirror best-effort to Express if backend is live
+      // Mirror best-effort to Express with identical orderId/orderNumber so there are no duplicates
       request('/api/orders', {
         method: 'POST',
-        body: JSON.stringify({ ...payload, paymentMethod: 'cod' }),
+        body: JSON.stringify({
+          ...payload,
+          paymentMethod: 'cod',
+          orderId: order.id,
+          orderNumber: order.orderNumber,
+        }),
       }).catch(() => {});
 
       return { order };
@@ -816,20 +846,141 @@ export const api = {
   adminDeleteCategory: (id: string) =>
     request<{ ok: boolean }>(`/api/admin/categories/${id}`, { method: 'DELETE' }),
 
-  adminGetOrders: () => request<{ orders: Order[] }>('/api/admin/orders'),
-  adminUpdateOrder: (
+  adminGetOrders: async () => {
+    const isFsAdmin = isBootstrappedAdmin(auth.currentUser);
+    let expressOrders: Order[] = [];
+    let firestoreOrders: Order[] = [];
+    let expressErr: unknown = null;
+
+    const [expressRes, fsRes] = await Promise.allSettled([
+      request<{ orders: Order[] }>('/api/admin/orders'),
+      isFsAdmin ? fetchAdminOrdersFromFirestore() : Promise.resolve([] as Order[]),
+    ]);
+
+    if (expressRes.status === 'fulfilled') {
+      expressOrders = expressRes.value.orders || [];
+    } else {
+      expressErr = expressRes.reason;
+    }
+
+    if (fsRes.status === 'fulfilled') {
+      firestoreOrders = fsRes.value || [];
+    }
+
+    if (expressRes.status === 'rejected' && !isFsAdmin) {
+      throw expressErr instanceof Error ? expressErr : new Error('Failed to load orders');
+    }
+
+    return { orders: mergeAdminOrders(expressOrders, firestoreOrders) };
+  },
+  adminAcceptOrder: async (
+    order: Order,
+    options?: {
+      shippingPartner?: string;
+      trackingNumber?: string;
+    }
+  ) => {
+    const isFsAdmin = isBootstrappedAdmin(auth.currentUser);
+    let expressResult: { order: Order; notifications: NotificationLog[] } | null = null;
+    let expressError: unknown = null;
+
+    try {
+      expressResult = await request<{ order: Order; notifications: NotificationLog[] }>(
+        `/api/admin/orders/${encodeURIComponent(order.id)}/accept`,
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            shippingPartner: options?.shippingPartner ?? order.shippingPartner ?? undefined,
+            trackingNumber: options?.trackingNumber ?? order.trackingNumber ?? undefined,
+          }),
+        }
+      );
+    } catch (err) {
+      expressError = err;
+    }
+
+    let updatedFs = false;
+    if (isFsAdmin) {
+      updatedFs = await updateOrderInFirestore(order.id, order.orderNumber, {
+        orderStatus: 'confirmed',
+        shippingPartner: options?.shippingPartner ?? order.shippingPartner ?? null,
+        trackingNumber: options?.trackingNumber ?? order.trackingNumber ?? null,
+      }).catch(() => false);
+    }
+
+    if (!expressResult && !updatedFs) {
+      throw expressError instanceof Error ? expressError : new Error('Could not accept order');
+    }
+
+    const acceptedOrder: Order = expressResult?.order || {
+      ...order,
+      orderStatus: 'confirmed',
+      shippingPartner: options?.shippingPartner ?? order.shippingPartner ?? null,
+      trackingNumber: options?.trackingNumber ?? order.trackingNumber ?? null,
+      updatedAt: new Date().toISOString(),
+    };
+
+    return {
+      order: acceptedOrder,
+      notifications: expressResult?.notifications || [],
+    };
+  },
+  adminUpdateOrder: async (
     id: string,
     payload: {
+      orderNumber?: string;
       orderStatus?: string;
       paymentStatus?: string;
       trackingNumber?: string;
       shippingPartner?: string;
     }
-  ) =>
-    request<{ order: Order; notifications: NotificationLog[] }>(`/api/admin/orders/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(payload),
-    }),
+  ) => {
+    const isFsAdmin = isBootstrappedAdmin(auth.currentUser);
+    let expressResult: { order: Order; notifications: NotificationLog[] } | null = null;
+    let expressError: unknown = null;
+
+    try {
+      expressResult = await request<{ order: Order; notifications: NotificationLog[] }>(
+        `/api/admin/orders/${encodeURIComponent(id)}`,
+        {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        }
+      );
+    } catch (err) {
+      expressError = err;
+    }
+
+    const orderNum = expressResult?.order?.orderNumber || payload.orderNumber || '';
+    let updatedFs = false;
+    if (isFsAdmin && orderNum) {
+      updatedFs = await updateOrderInFirestore(id, orderNum, {
+        orderStatus: payload.orderStatus as Order['orderStatus'] | undefined,
+        paymentStatus: payload.paymentStatus as Order['paymentStatus'] | undefined,
+        trackingNumber: payload.trackingNumber,
+        shippingPartner: payload.shippingPartner,
+      }).catch(() => false);
+    }
+
+    if (!expressResult && !updatedFs) {
+      throw expressError instanceof Error ? expressError : new Error('Failed to update order');
+    }
+
+    return (
+      expressResult || {
+        order: {
+          id,
+          orderNumber: orderNum,
+          orderStatus: (payload.orderStatus || 'confirmed') as Order['orderStatus'],
+          paymentStatus: (payload.paymentStatus || 'pending') as Order['paymentStatus'],
+          trackingNumber: payload.trackingNumber ?? null,
+          shippingPartner: payload.shippingPartner ?? null,
+          updatedAt: new Date().toISOString(),
+        } as Order,
+        notifications: [],
+      }
+    );
+  },
   adminGetNotifications: (orderId?: string) =>
     request<{
       notifications: NotificationLog[];

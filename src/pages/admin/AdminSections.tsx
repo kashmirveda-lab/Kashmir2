@@ -2,12 +2,14 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   Bell,
   Check,
+  CheckCircle2,
   ExternalLink,
   FileText,
   Mail,
   MessageCircle,
   Plus,
   Printer,
+  RefreshCw,
   Send,
   Trash2,
   Upload,
@@ -46,13 +48,20 @@ export function AdminOrdersSection({
   onReload,
   onOpenInvoice,
   notify,
+  autoSyncEnabled,
+  onToggleAutoSync,
+  lastSyncedAt,
 }: {
   orders: Order[];
   onReload: () => Promise<void>;
   onOpenInvoice: (order: Order, mode: 'invoice' | 'label') => void;
   notify: (msg: string, type?: 'success' | 'error' | 'info') => void;
+  autoSyncEnabled?: boolean;
+  onToggleAutoSync?: () => void;
+  lastSyncedAt?: string | null;
 }) {
   const [filter, setFilter] = useState('all');
+  const [syncingNow, setSyncingNow] = useState(false);
   const [trackingEdit, setTrackingEdit] = useState<Record<string, { awb: string; partner: string }>>({});
   const [notificationLogs, setNotificationLogs] = useState<NotificationLog[]>([]);
 
@@ -111,6 +120,8 @@ export function AdminOrdersSection({
     return acc;
   }, {});
 
+  const incomingOrders = orders.filter((o) => o.orderStatus === 'placed');
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -119,25 +130,151 @@ export function AdminOrdersSection({
             Order Management ({orders.length})
           </h2>
           <p className="text-xs text-[#647987] mt-1">
-            Order status updates trigger Email &amp; WhatsApp alerts according to your Notification Settings.
+            Website orders arrive automatically. Accept incoming orders to confirm &amp; notify customers.
           </p>
         </div>
-        <select
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          className="px-3.5 py-2 text-xs font-semibold bg-white border border-[#D2DEE6] rounded-lg"
-        >
-          <option value="all">All Statuses</option>
-          <option value="pending">Pending Fulfillment (All)</option>
-          <option value="placed">Placed</option>
-          <option value="confirmed">Confirmed</option>
-          <option value="processing">Processing</option>
-          <option value="shipped">Shipped</option>
-          <option value="delivered">Delivered</option>
-          <option value="return_requested">Return Requested</option>
-          <option value="cancelled">Cancelled</option>
-          <option value="refunded">Refunded</option>
-        </select>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {onToggleAutoSync && (
+            <button
+              type="button"
+              onClick={onToggleAutoSync}
+              className={`inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg border cursor-pointer transition-colors ${
+                autoSyncEnabled
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                  : 'bg-white border-[#D2DEE6] text-[#3E5360]'
+              }`}
+            >
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  autoSyncEnabled ? 'bg-emerald-600 animate-pulse' : 'bg-[#647987]'
+                }`}
+              />
+              {autoSyncEnabled ? 'Auto-Sync Live' : 'Auto-Sync Paused'}
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={syncingNow}
+            onClick={async () => {
+              setSyncingNow(true);
+              try {
+                await onReload();
+              } finally {
+                setSyncingNow(false);
+              }
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-white border border-[#D2DEE6] rounded-lg hover:bg-[#F6F9FB] cursor-pointer disabled:opacity-60"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${syncingNow ? 'animate-spin' : ''}`} />
+            {syncingNow ? 'Syncing...' : 'Refresh Orders'}
+          </button>
+          <select
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            className="px-3.5 py-2 text-xs font-semibold bg-white border border-[#D2DEE6] rounded-lg"
+          >
+            <option value="all">All Statuses ({orders.length})</option>
+            <option value="placed">New Website Orders — Awaiting Acceptance ({incomingOrders.length})</option>
+            <option value="pending">Pending Fulfillment (All)</option>
+            <option value="confirmed">Confirmed / Accepted</option>
+            <option value="processing">Processing</option>
+            <option value="shipped">Shipped</option>
+            <option value="delivered">Delivered</option>
+            <option value="return_requested">Return Requested</option>
+            <option value="cancelled">Cancelled</option>
+            <option value="refunded">Refunded</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Automatic Incoming Orders Acceptance Queue */}
+      <div className="bg-white border border-[#243D32]/25 rounded-xl p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse shrink-0" />
+            <div>
+              <h3 className="font-display text-2xl font-semibold text-[#0F1F28]">
+                Incoming Website Orders ({incomingOrders.length})
+              </h3>
+              <p className="text-xs text-[#647987]">
+                {lastSyncedAt
+                  ? `Live feed synced at ${new Date(lastSyncedAt).toLocaleTimeString('en-IN')}`
+                  : 'New website checkout orders appear here automatically for quick acceptance.'}
+              </p>
+            </div>
+          </div>
+          {incomingOrders.length > 0 && filter !== 'placed' && (
+            <button
+              type="button"
+              onClick={() => setFilter('placed')}
+              className="text-xs font-semibold text-[#243D32] hover:underline cursor-pointer"
+            >
+              Filter to New Orders Only
+            </button>
+          )}
+        </div>
+
+        {incomingOrders.length === 0 ? (
+          <p className="text-xs text-[#3E5360] bg-[#F6F9FB] border border-[#D2DEE6] rounded-lg px-4 py-3">
+            No pending website orders waiting for acceptance right now. Any new order placed on the storefront will appear here automatically.
+          </p>
+        ) : (
+          <div className="space-y-2.5">
+            {incomingOrders.map((ord) => {
+              const isUpdating = updatingOrderId === ord.id;
+              return (
+                <div
+                  key={`incoming-${ord.id}`}
+                  className="bg-[#FAF9F6] border border-[#D2DEE6] rounded-lg p-4 flex flex-wrap items-center justify-between gap-4"
+                >
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="font-mono font-bold text-sm text-[#0F1F28]">
+                        {ord.orderNumber}
+                      </span>
+                      <span className="text-[11px] font-semibold uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-900">
+                        New Website Order
+                      </span>
+                      <span className="text-xs text-[#647987]">
+                        {ord.paymentMethod.toUpperCase()} · {ord.paymentStatus}
+                      </span>
+                      <span className="text-xs font-bold text-[#0F1F28] tabular-nums">
+                        {formatINR(ord.totalAmount)}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#3E5360]">
+                      {ord.customerName} ({ord.customerPhone}) · {ord.shippingAddress.city},{' '}
+                      {ord.shippingAddress.state} – {ord.shippingAddress.pincode}
+                    </p>
+                    <p className="text-[11px] text-[#647987] truncate max-w-2xl">
+                      {ord.items.map((i) => `${i.name} (${i.variantLabel}) × ${i.quantity}`).join(' · ')}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      disabled={isUpdating}
+                      onClick={() => updateStatus(ord, 'confirmed')}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#243D32] hover:bg-[#1A2E25] text-white text-xs font-semibold rounded-lg cursor-pointer disabled:opacity-50"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      {isUpdating ? 'Accepting...' : 'Accept Order'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isUpdating}
+                      onClick={() => updateStatus(ord, 'cancelled')}
+                      className="px-3 py-2 border border-red-200 bg-white text-red-700 hover:bg-red-50 text-xs font-semibold rounded-lg cursor-pointer disabled:opacity-50"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {lastDispatched && (
@@ -316,9 +453,10 @@ export function AdminOrdersSection({
                       type="button"
                       disabled={isUpdating}
                       onClick={() => updateStatus(ord, 'confirmed')}
-                      className="px-3 py-1.5 bg-[#0D3B49] text-white text-xs font-semibold rounded-lg cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#243D32] hover:bg-[#1A2E25] text-white text-xs font-semibold rounded-lg cursor-pointer disabled:opacity-50"
                     >
-                      Confirm
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      {isUpdating ? 'Accepting...' : 'Accept Order'}
                     </button>
                   )}
                   {(ord.orderStatus === 'placed' || ord.orderStatus === 'confirmed') && (

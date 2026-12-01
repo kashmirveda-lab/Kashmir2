@@ -9,6 +9,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  onSnapshot,
   orderBy,
   query,
   serverTimestamp,
@@ -532,6 +533,123 @@ export async function fetchMyOrdersFromFirestore(uid: string): Promise<Order[]> 
     } catch (error) {
       handleFirestoreError(error ?? err, OperationType.LIST, path);
     }
+  }
+}
+
+export async function fetchAdminOrdersFromFirestore(): Promise<Order[]> {
+  if (!isBootstrappedAdmin(auth.currentUser)) return [];
+  const path = 'orders';
+  try {
+    const q = query(collection(db, path), orderBy('createdAt', 'desc'));
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => mapFirestoreOrder(d.id, d.data()));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export function subscribeAdminOrdersFromFirestore(
+  onOrders: (orders: Order[]) => void,
+  onError?: (err: Error) => void
+): () => void {
+  if (!isBootstrappedAdmin(auth.currentUser)) {
+    return () => {};
+  }
+  const path = 'orders';
+  const q = query(collection(db, path), orderBy('createdAt', 'desc'));
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const list = snapshot.docs.map((d) => mapFirestoreOrder(d.id, d.data()));
+      onOrders(list);
+    },
+    (error) => {
+      try {
+        handleFirestoreError(error, OperationType.LIST, path);
+      } catch (wrapped) {
+        if (onError) {
+          onError(wrapped instanceof Error ? wrapped : new Error(String(wrapped)));
+        }
+      }
+    }
+  );
+}
+
+export async function updateOrderInFirestore(
+  orderId: string,
+  orderNumber: string,
+  updates: {
+    orderStatus?: Order['orderStatus'];
+    paymentStatus?: Order['paymentStatus'];
+    trackingNumber?: string | null;
+    shippingPartner?: string | null;
+  }
+): Promise<boolean> {
+  if (!isBootstrappedAdmin(auth.currentUser)) return false;
+  const cleanId = sanitizeId(orderId);
+  const cleanNum = orderNumber.trim().toUpperCase().slice(0, 40);
+  const orderRef = doc(db, 'orders', cleanId);
+
+  let orderSnap;
+  try {
+    orderSnap = await getDoc(orderRef);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, `orders/${cleanId}`);
+  }
+
+  if (!orderSnap.exists()) {
+    return false;
+  }
+
+  const orderUpdate: Record<string, unknown> = {
+    updatedAt: serverTimestamp(),
+  };
+  if (updates.orderStatus) orderUpdate.orderStatus = updates.orderStatus;
+  if (updates.paymentStatus) orderUpdate.paymentStatus = updates.paymentStatus;
+  if (updates.trackingNumber !== undefined) {
+    orderUpdate.trackingNumber = updates.trackingNumber
+      ? clip(updates.trackingNumber, 80)
+      : null;
+  }
+  if (updates.shippingPartner !== undefined) {
+    orderUpdate.shippingPartner = updates.shippingPartner
+      ? clip(updates.shippingPartner, 80)
+      : null;
+  }
+
+  const batch = writeBatch(db);
+  batch.update(orderRef, orderUpdate);
+
+  if (cleanNum && /^[A-Z0-9-]+$/.test(cleanNum)) {
+    const trackRef = doc(db, 'orderTracking', cleanNum);
+    let trackSnap = null;
+    try {
+      trackSnap = await getDoc(trackRef);
+    } catch {
+      trackSnap = null;
+    }
+    if (trackSnap?.exists()) {
+      const trackUpdate: Record<string, unknown> = {
+        updatedAt: serverTimestamp(),
+      };
+      if (updates.orderStatus) trackUpdate.orderStatus = updates.orderStatus;
+      if (updates.trackingNumber !== undefined) {
+        trackUpdate.trackingNumber = updates.trackingNumber
+          ? clip(updates.trackingNumber, 80)
+          : null;
+      }
+      if (updates.shippingPartner !== undefined && updates.shippingPartner) {
+        trackUpdate.shippingPartner = clip(updates.shippingPartner, 80);
+      }
+      batch.update(trackRef, trackUpdate);
+    }
+  }
+
+  try {
+    await batch.commit();
+    return true;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `orders/${cleanId}`);
   }
 }
 

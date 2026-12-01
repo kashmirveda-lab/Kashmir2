@@ -49,12 +49,19 @@ export function useOrderStatusNotification({
     ) => {
       setUpdatingOrderId(order.id);
       try {
-        const res = await api.adminUpdateOrder(order.id, {
-          orderStatus: nextStatus,
-          paymentStatus: options?.paymentStatus || order.paymentStatus,
-          trackingNumber: options?.trackingNumber ?? order.trackingNumber ?? undefined,
-          shippingPartner: options?.shippingPartner ?? order.shippingPartner ?? undefined,
-        });
+        const res =
+          nextStatus === 'confirmed' && order.orderStatus === 'placed'
+            ? await api.adminAcceptOrder(order, {
+                trackingNumber: options?.trackingNumber ?? order.trackingNumber ?? undefined,
+                shippingPartner: options?.shippingPartner ?? order.shippingPartner ?? undefined,
+              })
+            : await api.adminUpdateOrder(order.id, {
+                orderNumber: order.orderNumber,
+                orderStatus: nextStatus,
+                paymentStatus: options?.paymentStatus || order.paymentStatus,
+                trackingNumber: options?.trackingNumber ?? order.trackingNumber ?? undefined,
+                shippingPartner: options?.shippingPartner ?? order.shippingPartner ?? undefined,
+              });
 
         if (res.notifications && res.notifications.length > 0) {
           setLastDispatched({
@@ -64,6 +71,8 @@ export function useOrderStatusNotification({
             logs: res.notifications,
           });
           notify(formatChannelFeedback(order.orderNumber, nextStatus, res.notifications));
+        } else if (nextStatus === 'confirmed' && order.orderStatus === 'placed') {
+          notify(`Order ${order.orderNumber} accepted & confirmed`);
         } else {
           notify(`Order ${order.orderNumber} updated to ${nextStatus}`);
         }
