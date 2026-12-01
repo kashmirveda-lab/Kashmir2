@@ -237,9 +237,9 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
 
   if (variant === 'mobile') {
     return (
-      <div className="space-y-3 pb-3 border-b border-[#EBF1F5]">
+      <div className="space-y-3 pb-3 border-b border-[#E6E2DA]">
         <form onSubmit={handleSubmit} className="relative flex items-center gap-2">
-          <SearchIcon className="w-4 h-4 text-[#6E8078] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <SearchIcon className="w-4 h-4 text-[#8A877F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={query}
@@ -249,11 +249,11 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
             }}
             placeholder={ui.nav.searchPlaceholder}
             aria-label={copy.openLabel}
-            className="w-full pl-9 pr-3 py-2 text-sm bg-[#F7F9F7] border border-[#E1E8E3] rounded-lg text-[#14221D] placeholder:text-[#6E8078] focus:outline-none focus:border-[#174136]"
+            className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-[#E6E2DA] rounded-lg text-[#1C1E1B] placeholder:text-[#8A877F] focus:outline-none focus:border-[#243D32]"
           />
           <button
             type="submit"
-            className="px-3.5 py-2 bg-[#174136] text-[#F7F9F7] text-xs font-semibold rounded-lg shrink-0 cursor-pointer"
+            className="px-3.5 py-2 bg-[#243D32] text-[#FAF9F6] text-xs font-medium rounded-lg shrink-0 cursor-pointer"
           >
             {ui.nav.searchBtn}
           </button>
@@ -263,7 +263,7 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
           <div className="space-y-2 max-h-64 overflow-y-auto">
             {matchingCategories.length > 0 && (
               <div className="space-y-1">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6E8078] px-1">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-[#8A877F] px-1">
                   {copy.matchingCategories}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -272,9 +272,9 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
                       key={raw.id}
                       to={`/category/${raw.slug}`}
                       onClick={() => onNavigate?.()}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[#F7F9F7] border border-[#E1E8E3] rounded-md text-xs font-medium text-[#174136]"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-[#E6E2DA] rounded-md text-xs font-medium text-[#243D32]"
                     >
-                      <FolderOpen className="w-3 h-3 text-[#C97A16]" />
+                      <FolderOpen className="w-3 h-3 text-[#8F6B43]" />
                       <span>{localized.name}</span>
                     </Link>
                   ))}
@@ -284,7 +284,7 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
 
             {matchingProducts.length > 0 ? (
               <div className="space-y-1">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6E8078] px-1">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-[#8A877F] px-1">
                   {copy.matchingProducts}
                 </p>
                 {matchingProducts.map(({ raw, localized }) => (
@@ -292,19 +292,19 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
                     key={raw.id}
                     to={`/product/${raw.slug}`}
                     onClick={() => onNavigate?.()}
-                    className="flex items-center justify-between gap-3 p-2 rounded-lg hover:bg-[#F7F9F7] border border-transparent hover:border-[#E1E8E3]"
+                    className="flex items-center justify-between gap-3 p-2 rounded-lg hover:bg-white border border-transparent hover:border-[#E6E2DA]"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <img
                         src={raw.images[0]}
                         alt={localized.name}
-                        className="w-9 h-9 rounded-md object-cover bg-[#EBF1F5] shrink-0"
+                        className="w-9 h-9 rounded-md object-cover bg-[#F2EFE9] shrink-0"
                       />
-                      <span className="text-xs font-semibold text-[#14221D] truncate">
+                      <span className="text-xs font-medium text-[#1C1E1B] truncate">
                         {localized.name}
                       </span>
                     </div>
-                    <span className="text-xs font-semibold text-[#174136] tabular-nums shrink-0">
+                    <span className="text-xs font-semibold text-[#243D32] tabular-nums shrink-0">
                       {formatINR(raw.sellingPrice)}
                     </span>
                   </Link>
@@ -312,7 +312,7 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
               </div>
             ) : (
               matchingCategories.length === 0 && (
-                <p className="text-xs text-[#6E8078] px-1 py-2">{copy.noResults}</p>
+                <p className="text-xs text-[#8A877F] px-1 py-2">{copy.noResults}</p>
               )
             )}
           </div>
@@ -327,17 +327,17 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
     <div ref={containerRef} className={`relative ${variant === 'header-mobile' ? 'w-full' : 'flex items-center'}`}>
       <form
         onSubmit={handleSubmit}
-        className={`flex items-center gap-2 bg-white border rounded-xl transition-all ${
+        className={`flex items-center gap-2 bg-[#FFFFFF] border rounded-lg transition-all ${
           open
-            ? 'border-[#164A36] ring-2 ring-[#164A36]/15'
-            : 'border-[#E2E7E3] hover:border-[#164A36]/60'
+            ? 'border-[#243D32] ring-2 ring-[#243D32]/10'
+            : 'border-[#E6E2DA] hover:border-[#C5BFB4]'
         } ${
           variant === 'header-mobile'
             ? 'w-full px-3 py-1.5'
-            : 'w-48 lg:w-56 xl:w-64 px-3 py-1.5 shadow-xs'
+            : 'w-48 lg:w-56 xl:w-64 px-3 py-1.5'
         }`}
       >
-        <SearchIcon className="w-4 h-4 text-[#164A36] shrink-0" />
+        <SearchIcon className="w-4 h-4 text-[#5E5D57] shrink-0" />
         <input
           ref={inputRef}
           type="search"
@@ -352,7 +352,7 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
           placeholder={ui.nav.searchPlaceholder}
           aria-label={copy.openLabel}
           title={copy.shortcutHint}
-          className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-[#1C2420] placeholder:text-[#6E8078] focus:outline-none py-0.5"
+          className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-[#1C1E1B] placeholder:text-[#8A877F] focus:outline-none py-0.5"
         />
         {query ? (
           <button
@@ -363,13 +363,13 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
               inputRef.current?.focus();
             }}
             aria-label={copy.clearLabel}
-            className="p-0.5 text-[#6E8078] hover:text-[#1C2420] cursor-pointer shrink-0"
+            className="p-0.5 text-[#8A877F] hover:text-[#1C1E1B] cursor-pointer shrink-0"
           >
             <X className="w-3.5 h-3.5" />
           </button>
         ) : (
           variant === 'header' && (
-            <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-[#6E8078] bg-[#F7F8F5] border border-[#E2E7E3] rounded">
+            <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-[#8A877F] bg-[#FAF9F6] border border-[#E6E2DA] rounded">
               /
             </kbd>
           )
@@ -377,7 +377,7 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
         <button
           type="submit"
           aria-label={ui.nav.searchBtn}
-          className="px-2.5 py-1 bg-[#164A36] text-[#FFFFFF] text-[11px] font-semibold rounded-lg hover:bg-[#113829] transition-colors shrink-0 cursor-pointer"
+          className="px-2.5 py-1 bg-[#243D32] text-[#FAF9F6] text-[11px] font-medium rounded-md hover:bg-[#182922] transition-colors shrink-0 cursor-pointer"
         >
           {ui.nav.searchBtn}
         </button>
@@ -388,8 +388,8 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
           id={variant === 'header-mobile' ? 'mobile-header-search-panel' : 'header-search-panel'}
           role="dialog"
           aria-label={copy.openLabel}
-          className={`fixed inset-x-0 z-50 border-t border-b border-[#E2E7E3] bg-[#F7F8F5] shadow-xl ${
-            variant === 'header-mobile' ? 'top-[122px] sm:top-[82px]' : 'top-[70px] sm:top-[82px]'
+          className={`fixed inset-x-0 z-50 border-t border-b border-[#E6E2DA] bg-[#FAF9F6] shadow-xl ${
+            variant === 'header-mobile' ? 'top-[122px] sm:top-[82px]' : 'top-[72px] sm:top-[82px]'
           }`}
         >
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-4">
@@ -402,10 +402,10 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
                     setSelectedCategorySlug('all');
                     setActiveIndex(-1);
                   }}
-                  className={`px-3 py-1.5 rounded-md text-xs font-semibold border whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-md text-xs font-medium border whitespace-nowrap transition-colors cursor-pointer ${
                     selectedCategorySlug === 'all'
-                      ? 'bg-[#164A36] text-[#FFFFFF] border-[#164A36]'
-                      : 'bg-white text-[#4F5E56] border-[#E2E7E3] hover:border-[#164A36] hover:text-[#1C2420]'
+                      ? 'bg-[#243D32] text-[#FAF9F6] border-[#243D32]'
+                      : 'bg-white text-[#5E5D57] border-[#E6E2DA] hover:border-[#243D32] hover:text-[#1C1E1B]'
                   }`}
                 >
                   {copy.allCategories}
@@ -420,8 +420,8 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
                     }}
                     className={`px-3 py-1.5 rounded-md text-xs font-medium border whitespace-nowrap transition-colors cursor-pointer ${
                       selectedCategorySlug === raw.slug
-                        ? 'bg-[#164A36] text-[#FFFFFF] border-[#164A36]'
-                        : 'bg-white text-[#4F5E56] border-[#E2E7E3] hover:border-[#164A36] hover:text-[#1C2420]'
+                        ? 'bg-[#243D32] text-[#FAF9F6] border-[#243D32]'
+                        : 'bg-white text-[#5E5D57] border-[#E6E2DA] hover:border-[#243D32] hover:text-[#1C1E1B]'
                     }`}
                   >
                     {localized.name}
@@ -432,7 +432,7 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label={copy.closeLabel}
-                className="p-1.5 rounded-lg bg-white border border-[#E1E8E3] text-[#4B5D56] hover:text-[#14221D] shrink-0 cursor-pointer"
+                className="p-1.5 rounded-lg bg-white border border-[#E6E2DA] text-[#5E5D57] hover:text-[#1C1E1B] shrink-0 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -442,12 +442,12 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6 pt-1 max-h-[58vh] overflow-y-auto">
               {/* Left Column: Matching / Popular Categories */}
               <div className="md:col-span-4 space-y-2">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#C97A16]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8F6B43]">
                   {normalizedQuery ? copy.matchingCategories : copy.popularCategories}
                 </p>
 
                 {matchingCategories.length === 0 ? (
-                  <p className="text-xs text-[#6E8078] py-2">{copy.noResults}</p>
+                  <p className="text-xs text-[#8A877F] py-2">{copy.noResults}</p>
                 ) : (
                   <div className="space-y-1.5">
                     {matchingCategories.map(({ raw, localized }) => {
@@ -460,22 +460,22 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
                           onClick={() => setOpen(false)}
                           className={`flex items-center justify-between gap-3 p-2.5 rounded-lg border transition-colors ${
                             isHighlighted
-                              ? 'bg-[#EBF1F5] border-[#174136]'
-                              : 'bg-white border-[#E1E8E3] hover:border-[#174136]'
+                              ? 'bg-[#F2EFE9] border-[#243D32]'
+                              : 'bg-white border-[#E6E2DA] hover:border-[#243D32]'
                           }`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <FolderOpen className="w-4 h-4 text-[#C97A16] shrink-0" />
+                            <FolderOpen className="w-4 h-4 text-[#8F6B43] shrink-0" />
                             <div className="min-w-0">
-                              <p className="text-xs font-semibold text-[#14221D] truncate">
+                              <p className="text-xs font-medium text-[#1C1E1B] truncate">
                                 {localized.name}
                               </p>
-                              <p className="text-[11px] text-[#6E8078] tabular-nums">
+                              <p className="text-[11px] text-[#8A877F] tabular-nums">
                                 {productCountForCategory(raw.id)} {copy.itemsSuffix}
                               </p>
                             </div>
                           </div>
-                          <ArrowRight className="w-3.5 h-3.5 text-[#6E8078] shrink-0" />
+                          <ArrowRight className="w-3.5 h-3.5 text-[#8A877F] shrink-0" />
                         </Link>
                       );
                     })}
@@ -486,7 +486,7 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
               {/* Right Column: Matching Products */}
               <div className="md:col-span-8 space-y-2">
                 <div className="flex items-center justify-between">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1E5263]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#243D32]">
                     {normalizedQuery ? copy.matchingProducts : copy.featuredProducts}
                   </p>
                   <button
@@ -503,7 +503,7 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
                         navigateAndClose(clean ? `/shop?search=${encodeURIComponent(clean)}` : '/shop');
                       }
                     }}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#174136] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#243D32] hover:underline cursor-pointer"
                   >
                     <span>{copy.viewAllPrefix}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -511,9 +511,9 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
                 </div>
 
                 {matchingProducts.length === 0 ? (
-                  <div className="bg-white border border-[#E1E8E3] rounded-xl p-6 text-center space-y-1">
-                    <p className="text-sm font-semibold text-[#14221D]">{copy.noResults}</p>
-                    <p className="text-xs text-[#6E8078]">{copy.tryOther}</p>
+                  <div className="bg-white border border-[#E6E2DA] rounded-xl p-6 text-center space-y-1">
+                    <p className="text-sm font-medium text-[#1C1E1B]">{copy.noResults}</p>
+                    <p className="text-xs text-[#8A877F]">{copy.tryOther}</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -527,20 +527,20 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
                           onClick={() => setOpen(false)}
                           className={`flex items-center gap-3 p-2.5 rounded-lg border transition-colors ${
                             isHighlighted
-                              ? 'bg-[#EBF1F5] border-[#174136]'
-                              : 'bg-white border-[#E1E8E3] hover:border-[#174136]'
+                              ? 'bg-[#F2EFE9] border-[#243D32]'
+                              : 'bg-white border-[#E6E2DA] hover:border-[#243D32]'
                           }`}
                         >
                           <img
                             src={raw.images[0]}
                             alt={localized.name}
-                            className="w-12 h-12 rounded-md object-cover bg-[#EBF1F5] shrink-0"
+                            className="w-12 h-12 rounded-md object-cover bg-[#F2EFE9] shrink-0"
                           />
                           <div className="min-w-0 flex-1">
-                            <p className="text-xs font-semibold text-[#14221D] truncate">
+                            <p className="text-xs font-medium text-[#1C1E1B] truncate">
                               {localized.name}
                             </p>
-                            <div className="flex items-center gap-1.5 text-[11px] text-[#6E8078] truncate mt-0.5">
+                            <div className="flex items-center gap-1.5 text-[11px] text-[#8A877F] truncate mt-0.5">
                               <span className="truncate">{categoryLocalized}</span>
                               {localized.weight && (
                                 <>
@@ -549,11 +549,11 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
                                 </>
                               )}
                               {(raw.videos?.length ?? 0) > 0 && (
-                                <Film className="w-3 h-3 text-[#C97A16] shrink-0" />
+                                <Film className="w-3 h-3 text-[#8F6B43] shrink-0" />
                               )}
                             </div>
                           </div>
-                          <span className="text-xs font-semibold text-[#174136] tabular-nums shrink-0">
+                          <span className="text-xs font-semibold text-[#243D32] tabular-nums shrink-0">
                             {formatINR(raw.sellingPrice)}
                           </span>
                         </Link>

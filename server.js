@@ -264,6 +264,34 @@ app.get('/api/account/orders', requireAuth, (req, res) => {
   res.json({ orders: rows.map(mapOrder) });
 });
 
+app.get('/api/account/orders/:orderNumber/live-tracking', requireAuth, async (req, res) => {
+  const user = db
+    .prepare('SELECT id, email, role FROM users WHERE id = ?')
+    .get(req.session.userId);
+  const row = db
+    .prepare('SELECT * FROM orders WHERE UPPER(order_number) = UPPER(?)')
+    .get(req.params.orderNumber.trim());
+  if (!row) {
+    res.status(404).json({ error: 'Order not found.' });
+    return;
+  }
+
+  const isOwner =
+    (row.user_id && row.user_id === req.session.userId) ||
+    (user?.email && String(row.customer_email || '').toLowerCase() === String(user.email).toLowerCase()) ||
+    user?.role === 'admin' ||
+    req.session.role === 'admin';
+
+  if (!isOwner) {
+    res.status(403).json({ error: 'Not authorized to track this order.' });
+    return;
+  }
+
+  const order = mapOrder(row);
+  const tracking = await fetchLiveCarrierTracking(order);
+  res.json({ order, tracking });
+});
+
 app.get('/api/account/wishlist', requireAuth, (req, res) => {
   const rows = db
     .prepare(`
@@ -1177,11 +1205,298 @@ function buildOrderTracking(order) {
     estimatedDelivery: order.orderStatus === 'delivered' ? 'Delivered' : `By ${etaDate}`,
     progressPercent: Math.round(((idx + 1) / milestones.length) * 100),
     lastSyncedAt: new Date().toISOString(),
+    providerCode: partner.toLowerCase().includes('shiprocket')
+      ? 'shiprocket'
+      : partner.toLowerCase().includes('dtdc')
+      ? 'dtdc'
+      : partner.toLowerCase().includes('vrl')
+      ? 'vrl'
+      : partner.toLowerCase().includes('delhivery')
+      ? 'delhivery'
+      : 'standard',
+    carrierStatus: order.orderStatus.replace(/_/g, ' ').toUpperCase(),
+    liveProviderSynced: false,
+    providerMessage: 'Showing Pampore dispatch timeline. Live carrier scans sync automatically once AWB & courier API keys are active.',
     checkpoints,
   };
 }
 
-app.get('/api/orders/track/:orderNumber', (req, res) => {
+async function fetchLiveCarrierTracking(order) {
+  const baseTracking = buildOrderTracking(order);
+  const partnerLower = String(order.shippingPartner || '').toLowerCase();
+  const awb = String(order.trackingNumber || '').trim();
+  const creds = getEffectiveShippingCredentials();
+  const shipCfg = getSiteSettings()?.shippingIntegrations || {};
+
+  if (!awb) {
+    return {
+      ...baseTracking,
+      providerMessage: 'Awaiting AWB / LR docket assignment from courier dispatch.',
+    };
+  }
+
+  // 1. Shiprocket Live Tracking API
+  if (
+    partnerLower.includes('shiprocket') ||
+    (shipCfg.shiprocket?.enabled && !partnerLower.includes('dtdc') && !partnerLower.includes('vrl'))
+  ) {
+    let token = creds.shiprocketToken;
+    if (!token && creds.shiprocketEmail && creds.shiprocketPassword) {
+      try {
+        const authRes = await fetch('https://apiv2.shiprocket.in/v1/external/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: creds.shiprocketEmail,
+            password: creds.shiprocketPassword,
+          }),
+          signal: AbortSignal.timeout(4500),
+        });
+        const authData = await authRes.json().catch(() => ({}));
+        if (authRes.ok && authData.token) {
+          token = String(authData.token);
+        }
+      } catch {
+        // fallback below
+      }
+    }
+
+    if (token) {
+      try {
+        const srRes = await fetch(
+          `https://apiv2.shiprocket.in/v1/external/courier/track/awb/${encodeURIComponent(awb)}`,
+          {
+            method: 'GET',
+            headers: { Authorization: `Bearer ${token}` },
+            signal: AbortSignal.timeout(5000),
+          }
+        );
+        const srData = await srRes.json().catch(() => ({}));
+        const trackRoot = srData?.tracking_data;
+        const summary = Array.isArray(trackRoot?.shipment_track) ? trackRoot.shipment_track[0] : null;
+        const activities = Array.isArray(trackRoot?.shipment_track_activities)
+          ? trackRoot.shipment_track_activities
+          : [];
+
+        if (srRes.ok && (summary || activities.length > 0)) {
+          const checkpoints = activities.slice(0, 8).map((act, idx) => ({
+            id: `sr-${idx}`,
+            stage: String(act['sr-status-label'] || act.activity || 'transit').toLowerCase(),
+            title: String(act.activity || act['sr-status-label'] || 'Carrier Checkpoint'),
+            location: String(act.location || 'Transit Hub'),
+            detail: String(act['sr-status'] ? `Shiprocket Code ${act['sr-status']}` : 'Live Shiprocket Scan'),
+            timestamp: String(act.date || new Date().toISOString()),
+            completed: true,
+            current: idx === 0,
+          }));
+          const statusStr = String(summary?.current_status || baseTracking.carrierStatus || 'IN TRANSIT');
+          const delivered = statusStr.toLowerCase().includes('delivered');
+          return {
+            ...baseTracking,
+            providerCode: 'shiprocket',
+            courierPartner: String(summary?.courier_name || order.shippingPartner || 'Shiprocket'),
+            trackingNumber: awb,
+            carrierStatus: statusStr,
+            currentLocation: String(summary?.destination || activities[0]?.location || baseTracking.currentLocation),
+            estimatedDelivery: delivered
+              ? 'Delivered'
+              : String(summary?.edd || baseTracking.estimatedDelivery),
+            progressPercent: delivered ? 100 : Math.max(baseTracking.progressPercent, 75),
+            lastSyncedAt: new Date().toISOString(),
+            liveProviderSynced: true,
+            providerMessage: 'Live status fetched from Shiprocket Tracking API.',
+            trackingUrl: typeof trackRoot?.track_url === 'string' ? trackRoot.track_url : undefined,
+            checkpoints: checkpoints.length > 0 ? checkpoints : baseTracking.checkpoints,
+          };
+        }
+      } catch {
+        // gracefully fall back to dispatch timeline with clear carrier status note
+      }
+    }
+
+    return {
+      ...baseTracking,
+      providerCode: 'shiprocket',
+      liveProviderSynced: false,
+      providerMessage: token
+        ? `Shiprocket AWB ${awb} awaiting first carrier scan update.`
+        : 'Shiprocket selected — verify Shiprocket API credentials in Admin Console for live AWB scans.',
+    };
+  }
+
+  // 2. DTDC Live Tracking API
+  if (partnerLower.includes('dtdc') || (shipCfg.dtdc?.enabled && !partnerLower.includes('vrl'))) {
+    if (creds.dtdcApiKey) {
+      try {
+        const dtdcRes = await fetch(
+          'https://blktracksvc.dtdc.com/dtdc-api/rest/JSONCnTrk/getTrackDetails',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Access-Token': creds.dtdcApiKey,
+            },
+            body: JSON.stringify({
+              trkType: 'cnno',
+              strcnno: awb,
+              addtnlDtl: 'Y',
+            }),
+            signal: AbortSignal.timeout(5000),
+          }
+        );
+        const dtdcData = await dtdcRes.json().catch(() => ({}));
+        const header = dtdcData?.trackHeader || {};
+        const scans = Array.isArray(dtdcData?.trackDetails) ? dtdcData.trackDetails : [];
+        if (dtdcRes.ok && (header.strStatus || scans.length > 0)) {
+          const checkpoints = scans.slice(0, 8).map((sc, idx) => ({
+            id: `dtdc-${idx}`,
+            stage: String(sc.strAction || 'scan').toLowerCase(),
+            title: String(sc.strAction || 'DTDC Scan Event'),
+            location: String(sc.strDestination || sc.strOrigin || 'DTDC Hub'),
+            detail: String(sc.sTrRemarks || 'Live DTDC Express Scan'),
+            timestamp: String(`${sc.strActionDate || ''} ${sc.strActionTime || ''}`.trim() || new Date().toISOString()),
+            completed: true,
+            current: idx === 0,
+          }));
+          const statusStr = String(header.strStatus || 'IN TRANSIT');
+          const delivered = statusStr.toLowerCase().includes('delivered');
+          return {
+            ...baseTracking,
+            providerCode: 'dtdc',
+            courierPartner: 'DTDC Courier',
+            trackingNumber: awb,
+            carrierStatus: statusStr,
+            currentLocation: String(scans[0]?.strDestination || header.strDestination || baseTracking.currentLocation),
+            estimatedDelivery: delivered
+              ? 'Delivered'
+              : String(header.strExpectedDeliveryDate || baseTracking.estimatedDelivery),
+            progressPercent: delivered ? 100 : Math.max(baseTracking.progressPercent, 75),
+            lastSyncedAt: new Date().toISOString(),
+            liveProviderSynced: true,
+            providerMessage: 'Live status fetched from DTDC Tracking API.',
+            checkpoints: checkpoints.length > 0 ? checkpoints : baseTracking.checkpoints,
+          };
+        }
+      } catch {
+        // fallback below
+      }
+    }
+
+    return {
+      ...baseTracking,
+      providerCode: 'dtdc',
+      liveProviderSynced: false,
+      providerMessage: creds.dtdcApiKey
+        ? `DTDC consignment ${awb} awaiting carrier hub scan update.`
+        : 'DTDC Courier selected — add DTDC Tracking API Key in Admin Console for live scans.',
+    };
+  }
+
+  // 3. VRL Logistics Live Tracking API
+  if (partnerLower.includes('vrl') || shipCfg.vrl?.enabled) {
+    if (creds.vrlApiKey) {
+      try {
+        const vrlRes = await fetch('https://api.vrllogistics.com/api/TrackLR', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': creds.vrlApiKey,
+          },
+          body: JSON.stringify({
+            lrno: awb,
+            custcode: shipCfg.vrl?.customerCode || '',
+          }),
+          signal: AbortSignal.timeout(5000),
+        });
+        const vrlData = await vrlRes.json().catch(() => ({}));
+        const lrInfo = Array.isArray(vrlData?.data) ? vrlData.data[0] : vrlData?.data || vrlData;
+        if (vrlRes.ok && lrInfo && (lrInfo.CurrentStatus || lrInfo.LRStatus)) {
+          const statusStr = String(lrInfo.CurrentStatus || lrInfo.LRStatus || 'IN TRANSIT');
+          const delivered = statusStr.toLowerCase().includes('delivered');
+          const currentLoc = String(lrInfo.CurrentBranch || lrInfo.ToBranch || baseTracking.currentLocation);
+          return {
+            ...baseTracking,
+            providerCode: 'vrl',
+            courierPartner: 'VRL Logistics',
+            trackingNumber: awb,
+            carrierStatus: statusStr,
+            currentLocation: currentLoc,
+            estimatedDelivery: delivered ? 'Delivered' : String(lrInfo.EDD || baseTracking.estimatedDelivery),
+            progressPercent: delivered ? 100 : Math.max(baseTracking.progressPercent, 75),
+            lastSyncedAt: new Date().toISOString(),
+            liveProviderSynced: true,
+            providerMessage: 'Live status fetched from VRL Logistics LR Tracking API.',
+          };
+        }
+      } catch {
+        // fallback below
+      }
+    }
+
+    return {
+      ...baseTracking,
+      providerCode: 'vrl',
+      liveProviderSynced: false,
+      providerMessage: creds.vrlApiKey
+        ? `VRL Logistics LR ${awb} awaiting transit hub update.`
+        : 'VRL Logistics selected — add VRL API Key in Admin Console for live LR status.',
+    };
+  }
+
+  // 4. Delhivery Live Tracking API
+  if (partnerLower.includes('delhivery') && creds.delhiveryApiToken) {
+    try {
+      const dlvRes = await fetch(
+        `https://track.delhivery.com/api/v1/packages/json/?waybill=${encodeURIComponent(awb)}`,
+        {
+          method: 'GET',
+          headers: { Authorization: `Token ${creds.delhiveryApiToken}` },
+          signal: AbortSignal.timeout(5000),
+        }
+      );
+      const dlvData = await dlvRes.json().catch(() => ({}));
+      const pkg = dlvData?.ShipmentData?.[0]?.Shipment;
+      if (dlvRes.ok && pkg) {
+        const scans = Array.isArray(pkg.Scans) ? pkg.Scans : [];
+        const checkpoints = scans.slice(0, 8).map((s, idx) => {
+          const d = s.ScanDetail || {};
+          return {
+            id: `dlv-${idx}`,
+            stage: String(d.Scan || 'scan').toLowerCase(),
+            title: String(d.Scan || 'Delhivery Scan'),
+            location: String(d.ScannedLocation || 'Transit Center'),
+            detail: String(d.Instructions || 'Live Delhivery Hub Scan'),
+            timestamp: String(d.ScanDateTime || new Date().toISOString()),
+            completed: true,
+            current: idx === 0,
+          };
+        });
+        const statusStr = String(pkg.Status?.Status || 'IN TRANSIT');
+        const delivered = statusStr.toLowerCase().includes('delivered');
+        return {
+          ...baseTracking,
+          providerCode: 'delhivery',
+          courierPartner: 'Delhivery Surface & Air',
+          trackingNumber: awb,
+          carrierStatus: statusStr,
+          currentLocation: String(pkg.Status?.StatusLocation || baseTracking.currentLocation),
+          estimatedDelivery: delivered ? 'Delivered' : String(pkg.ExpectedDeliveryDate || baseTracking.estimatedDelivery),
+          progressPercent: delivered ? 100 : Math.max(baseTracking.progressPercent, 75),
+          lastSyncedAt: new Date().toISOString(),
+          liveProviderSynced: true,
+          providerMessage: 'Live status fetched from Delhivery Tracking API.',
+          checkpoints: checkpoints.length > 0 ? checkpoints : baseTracking.checkpoints,
+        };
+      }
+    } catch {
+      // fallback below
+    }
+  }
+
+  return baseTracking;
+}
+
+app.get('/api/orders/track/:orderNumber', async (req, res) => {
   const row = db
     .prepare('SELECT * FROM orders WHERE UPPER(order_number) = UPPER(?)')
     .get(req.params.orderNumber.trim());
@@ -1190,7 +1505,8 @@ app.get('/api/orders/track/:orderNumber', (req, res) => {
     return;
   }
   const order = mapOrder(row);
-  res.json({ order, tracking: buildOrderTracking(order) });
+  const tracking = await fetchLiveCarrierTracking(order);
+  res.json({ order, tracking });
 });
 
 app.post('/api/orders/:orderNumber/return', (req, res) => {
@@ -2268,6 +2584,16 @@ app.post('/api/admin/integrations/test-shiprocket', requireAdmin, async (req, re
       error: err instanceof Error ? err.message : 'Unable to reach Shiprocket API.',
     });
   }
+});
+
+app.get('/api/admin/php-website.zip', requireAdmin, (_req, res) => {
+  const privateDir = path.resolve(process.cwd(), 'server', 'private');
+  const zipPath = path.resolve(privateDir, 'kashmir-ayurveda-php-website.zip');
+  if (!zipPath.startsWith(privateDir + path.sep) || !fs.existsSync(zipPath)) {
+    res.status(404).json({ error: 'PHP website archive not found on server.' });
+    return;
+  }
+  res.download(zipPath, 'kashmir-ayurveda-php-website.zip');
 });
 
 // ==================== VITE / STATIC SERVING ====================

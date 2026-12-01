@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, MapPin, Sprout } from 'lucide-react';
 import { useLanguage, type Language } from '../context/LanguageContext';
-import { ChinarGlyph } from './KashmirMotifs';
 
 interface ArtisanProfile {
   id: string;
@@ -139,22 +138,21 @@ export function Artisans({ showStoryLink = true }: { showStoryLink?: boolean }) 
   const artisans = ARTISANS_BY_LANG[lang];
 
   return (
-    <section aria-labelledby="artisans-heading" className="space-y-10">
+    <section aria-labelledby="artisans-heading" className="space-y-12">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#A8253A] flex items-center gap-1.5">
-            <ChinarGlyph className="w-3.5 h-3.5 text-[#A8253A]" />
-            <span>{lang === 'hi' ? 'फसल के पीछे के हाथ' : 'Hands Behind the Harvest'}</span>
+          <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#8F6B43]">
+            {lang === 'hi' ? 'फसल के पीछे के हाथ' : 'Hands Behind the Harvest'}
           </p>
           <h2
             id="artisans-heading"
-            className="font-display text-3xl sm:text-4xl font-semibold text-[#14221D] mt-1"
+            className="font-display text-3xl sm:text-4xl font-medium text-[#1C1E1B] mt-2"
           >
             {lang === 'hi'
               ? 'कश्मीर और लद्दाख के किसान व संग्रहकर्ता'
               : 'Farmers & Wildcrafters of Kashmir & Ladakh'}
           </h2>
-          <p className="text-sm sm:text-base text-[#4B5D56] mt-2 leading-relaxed">
+          <p className="text-sm sm:text-base text-[#5E5D57] mt-3 leading-relaxed">
             {lang === 'hi'
               ? 'हर जार की शुरुआत पुश्तैनी सीढ़ीदार बागानों और हिमालय की बर्फीली घाटियों से होती है—बिना किसी बिचौलिए के सीधे किसान सहयोगियों से प्राप्त।'
               : 'Every jar begins in ancestral terraced orchards and snow-fed Himalayan valleys—sourced directly from partner growers without auction middlemen.'}
@@ -164,7 +162,7 @@ export function Artisans({ showStoryLink = true }: { showStoryLink?: boolean }) 
         {showStoryLink && (
           <Link
             to="/about"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#174136] hover:underline whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#243D32] hover:text-[#1C1E1B] transition-colors whitespace-nowrap shrink-0"
           >
             {lang === 'hi' ? 'हमारी आपूर्ति श्रृंखला कहानी' : 'Our Supply Chain Story'}{' '}
             <ArrowRight className="w-4 h-4" />
@@ -172,14 +170,14 @@ export function Artisans({ showStoryLink = true }: { showStoryLink?: boolean }) 
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {artisans.map((artisan) => (
           <article
             key={artisan.id}
-            className="group bg-[#FFFFFF] border border-[#E1E8E3] rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5 hover:border-[#C97A16]/75 hover:shadow-md"
+            className="group bg-[#FFFFFF] border border-[#E6E2DA] rounded-xl overflow-hidden flex flex-col justify-between transition-colors duration-300 hover:border-[#C5BFB4]"
           >
             <div>
-              <div className="relative aspect-[4/3] bg-[#EBF1F5] overflow-hidden border-b border-[#E1E8E3]">
+              <div className="relative aspect-[4/3] bg-[#F2EFE9] overflow-hidden border-b border-[#E6E2DA]">
                 <ArtisanPhoto
                   src={artisan.imageUrl}
                   alt={`${artisan.name} — ${artisan.role} in ${artisan.region}`}
@@ -187,14 +185,14 @@ export function Artisans({ showStoryLink = true }: { showStoryLink?: boolean }) 
                 />
                 <div
                   aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#174136]/88 via-[#174136]/35 to-transparent pointer-events-none"
+                  className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#161916]/80 via-[#161916]/25 to-transparent pointer-events-none"
                 />
-                <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between gap-2 text-xs text-white">
+                <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between gap-2 text-xs text-[#FAF9F6]">
                   <span className="inline-flex items-center gap-1 font-medium">
-                    <MapPin className="w-3.5 h-3.5 text-[#E6AA3A] shrink-0" />
+                    <MapPin className="w-3.5 h-3.5 text-[#DFC69E] shrink-0" />
                     {artisan.region}
                   </span>
-                  <span className="font-mono text-[11px] text-[#F7F9F7]/85 tabular-nums shrink-0">
+                  <span className="font-mono text-[11px] text-[#FAF9F6]/85 tabular-nums shrink-0">
                     {artisan.elevation}
                   </span>
                 </div>
@@ -202,23 +200,23 @@ export function Artisans({ showStoryLink = true }: { showStoryLink?: boolean }) 
 
               <div className="p-6 space-y-3">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A8253A]">
+                  <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#8F6B43]">
                     {artisan.role}
                   </p>
-                  <h3 className="font-display text-2xl font-semibold text-[#14221D] mt-0.5">
+                  <h3 className="font-display text-xl font-medium text-[#1C1E1B] mt-1">
                     {artisan.name}
                   </h3>
-                  <p className="text-xs font-medium text-[#1E5263] mt-1">{artisan.specialty}</p>
+                  <p className="text-xs font-medium text-[#243D32] mt-1">{artisan.specialty}</p>
                 </div>
 
-                <p className="text-sm text-[#4B5D56] leading-relaxed">{artisan.story}</p>
+                <p className="text-sm text-[#5E5D57] leading-relaxed">{artisan.story}</p>
               </div>
             </div>
 
-            <div className="px-6 py-4 bg-[#EBF1F5] border-t border-[#E1E8E3]">
+            <div className="px-6 py-4 bg-[#FAF9F6] border-t border-[#E6E2DA]">
               <Link
                 to={artisan.categoryLink}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#174136] hover:text-[#A8253A] transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#243D32] hover:text-[#1C1E1B] transition-colors"
               >
                 {artisan.categoryLabel}
                 <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -229,41 +227,41 @@ export function Artisans({ showStoryLink = true }: { showStoryLink?: boolean }) 
       </div>
 
       {/* Direct Supply Chain Pillars */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-        <div className="bg-[#FFFFFF] border border-[#E1E8E3] rounded-xl p-5">
-          <p className="font-mono text-xs font-semibold text-[#A8253A]">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-2">
+        <div className="bg-[#FAF9F6] border border-[#E6E2DA] rounded-xl p-6">
+          <p className="font-mono text-xs font-medium text-[#8F6B43]">
             {lang === 'hi' ? '01 · प्रत्यक्ष खेत-द्वार' : '01 · DIRECT FARM-GATE'}
           </p>
-          <h3 className="text-sm font-semibold text-[#14221D] mt-1">
+          <h3 className="text-sm font-semibold text-[#1C1E1B] mt-2">
             {lang === 'hi' ? 'थोक नीलामी बिचौलियों से मुक्त' : 'Zero Wholesale Auction Middlemen'}
           </h3>
-          <p className="text-xs text-[#4B5D56] mt-1 leading-relaxed">
+          <p className="text-xs text-[#5E5D57] mt-1.5 leading-relaxed">
             {lang === 'hi'
               ? 'किसानों और संग्रहकर्ताओं को सीधे हमारे गुंदबल, पंपोर केंद्र से उचित मौसमी मूल्य मिलता है।'
               : 'Growers and gatherers receive fair seasonal pricing directly from our Gundbal, Pampore hub.'}
           </p>
         </div>
-        <div className="bg-[#FFFFFF] border border-[#E1E8E3] rounded-xl p-5">
-          <p className="font-mono text-xs font-semibold text-[#A8253A]">
+        <div className="bg-[#FAF9F6] border border-[#E6E2DA] rounded-xl p-6">
+          <p className="font-mono text-xs font-medium text-[#8F6B43]">
             {lang === 'hi' ? '02 · एकल-मौसम बैच' : '02 · SINGLE-SEASON LOTS'}
           </p>
-          <h3 className="text-sm font-semibold text-[#14221D] mt-1">
+          <h3 className="text-sm font-semibold text-[#1C1E1B] mt-2">
             {lang === 'hi' ? 'फसल-बैच पारदर्शिता' : 'Harvest-Batch Traceability'}
           </h3>
-          <p className="text-xs text-[#4B5D56] mt-1 leading-relaxed">
+          <p className="text-xs text-[#5E5D57] mt-1.5 leading-relaxed">
             {lang === 'hi'
               ? 'पैकिंग से पहले हर जार को सत्यापित कश्मीर घाटी बागान या लद्दाख संग्रह ऊंचाई से जोड़ा जाता है।'
               : 'Each jar is linked to a verified Kashmir valley orchard or Ladakh collection altitude before bottling.'}
           </p>
         </div>
-        <div className="bg-[#FFFFFF] border border-[#E1E8E3] rounded-xl p-5">
-          <p className="font-mono text-xs font-semibold text-[#A8253A]">
+        <div className="bg-[#FAF9F6] border border-[#E6E2DA] rounded-xl p-6">
+          <p className="font-mono text-xs font-medium text-[#8F6B43]">
             {lang === 'hi' ? '03 · पारंपरिक सुखाई' : '03 · TRADITIONAL CURING'}
           </p>
-          <h3 className="text-sm font-semibold text-[#14221D] mt-1">
+          <h3 className="text-sm font-semibold text-[#1C1E1B] mt-2">
             {lang === 'hi' ? 'धीमी छाया व धूप शिल्प' : 'Slow Shade & Solar Craft'}
           </h3>
-          <p className="text-xs text-[#4B5D56] mt-1 leading-relaxed">
+          <p className="text-xs text-[#5E5D57] mt-1.5 leading-relaxed">
             {lang === 'hi'
               ? 'कोई औद्योगिक भट्ठी या रासायनिक ब्लीचिंग नहीं—कोमल क्रोसिन, पराग और ओमेगा-7 गुण सुरक्षित रहते हैं।'
               : 'No industrial kiln dehydration or chemical bleaching—preserving delicate crocin, pollen, and Omega-7 potency.'}

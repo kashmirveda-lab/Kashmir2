@@ -62,30 +62,30 @@ export function ShopPage() {
   const activeCategoryObj = localizedCategories.find((c) => c.slug === selectedCategory);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="pb-8 mb-8 border-b border-[#E2E7E3]">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#D9531E]">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+      <div className="pb-10 mb-10 border-b border-[#E6E2DA]">
+        <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#8F6B43]">
           {ui.shop.kicker}
         </p>
-        <h1 className="font-display text-4xl sm:text-5xl font-semibold text-[#1C2420] mt-1">
+        <h1 className="font-display text-4xl sm:text-5xl font-medium text-[#1C1E1B] mt-2">
           {activeCategoryObj ? activeCategoryObj.name : ui.shop.titleAll}
         </h1>
-        <p className="text-sm sm:text-base text-[#4F5E56] mt-2 max-w-2xl">
+        <p className="text-sm sm:text-base text-[#5E5D57] mt-2.5 max-w-2xl leading-relaxed">
           {activeCategoryObj ? activeCategoryObj.description : ui.shop.subtitleAll}
         </p>
       </div>
 
       {/* Filters Toolbar */}
-      <div className="bg-[#FFFFFF] border border-[#E2E7E3] rounded-xl p-4 mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-[#FFFFFF] border border-[#E6E2DA] rounded-xl p-4 mb-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3 flex-1">
           <div className="relative flex-1 min-w-[220px] max-w-xs">
-            <Search className="w-4 h-4 text-[#6E8078] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#8A877F] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={ui.shop.filterPlaceholder}
-              className="w-full pl-9 pr-3 py-2 text-sm bg-[#F7F8F5] border border-[#E2E7E3] rounded-lg focus:outline-none focus:border-[#164A36]"
+              className="w-full pl-9 pr-3 py-2 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
             />
           </div>
 
@@ -93,7 +93,7 @@ export function ShopPage() {
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
             aria-label="Category filter"
-            className="px-3 py-2 text-sm bg-[#F7F8F5] border border-[#E2E7E3] rounded-lg focus:outline-none focus:border-[#164A36]"
+            className="px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
           >
             <option value="all">{ui.shop.allCategories}</option>
             {localizedCategories.map((c) => (
@@ -107,7 +107,7 @@ export function ShopPage() {
             value={tag}
             onChange={(e) => setTag(e.target.value)}
             aria-label="Collection filter"
-            className="px-3 py-2 text-sm bg-[#F7F8F5] border border-[#E2E7E3] rounded-lg focus:outline-none focus:border-[#164A36]"
+            className="px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
           >
             <option value="">{ui.shop.allCollections}</option>
             <option value="bestseller">{ui.shop.bestSellers}</option>
@@ -118,7 +118,7 @@ export function ShopPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-4">
-          <label className="flex items-center gap-2 text-xs font-medium text-[#4F5E56]">
+          <label className="flex items-center gap-2 text-xs font-medium text-[#5E5D57]">
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>{ui.shop.upTo} ₹{Number(maxPrice).toLocaleString('en-IN')}</span>
             <input
@@ -128,7 +128,7 @@ export function ShopPage() {
               step={250}
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
-              className="w-24 accent-[#164A36]"
+              className="w-24 accent-[#243D32]"
             />
           </label>
 
@@ -136,7 +136,7 @@ export function ShopPage() {
             value={sort}
             onChange={(e) => setSort(e.target.value)}
             aria-label="Sort products"
-            className="px-3 py-2 text-sm bg-[#F7F8F5] border border-[#E2E7E3] rounded-lg focus:outline-none focus:border-[#164A36]"
+            className="px-3 py-2 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
           >
             <option value="featured">{ui.shop.sortFeatured}</option>
             <option value="price_asc">{ui.shop.sortPriceAsc}</option>
@@ -149,15 +149,15 @@ export function ShopPage() {
 
       {/* Product Grid */}
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="h-96 bg-[#E2E7E3] rounded-xl animate-pulse" />
+            <div key={i} className="h-96 bg-[#F2EFE9] rounded-xl animate-pulse" />
           ))}
         </div>
       ) : products.length === 0 ? (
-        <div className="bg-[#FFFFFF] border border-[#E2E7E3] rounded-xl p-12 text-center">
-          <p className="font-display text-2xl text-[#1C2420]">{ui.shop.noResults}</p>
-          <p className="text-sm text-[#4F5E56] mt-1">{ui.shop.noResultsHint}</p>
+        <div className="bg-[#FFFFFF] border border-[#E6E2DA] rounded-xl p-12 text-center">
+          <p className="font-display text-2xl font-medium text-[#1C1E1B]">{ui.shop.noResults}</p>
+          <p className="text-sm text-[#5E5D57] mt-1">{ui.shop.noResultsHint}</p>
           <button
             type="button"
             onClick={() => {
@@ -167,13 +167,13 @@ export function ShopPage() {
               setTag('');
               setSearchParams({});
             }}
-            className="mt-4 px-5 py-2.5 bg-[#D9531E] hover:bg-[#C04415] text-white text-xs font-semibold rounded-lg cursor-pointer transition-colors"
+            className="mt-5 px-5 py-2.5 bg-[#243D32] hover:bg-[#182922] text-[#FAF9F6] text-xs font-medium rounded-lg cursor-pointer transition-colors"
           >
             {ui.shop.resetFilters}
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

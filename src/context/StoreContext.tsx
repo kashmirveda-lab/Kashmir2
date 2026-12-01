@@ -32,6 +32,8 @@ interface ToastMessage {
   id: string;
   type: 'success' | 'error' | 'info';
   message: string;
+  image?: string;
+  isCartEvent?: boolean;
 }
 
 type PromoMode = 'auto' | 'manual' | 'cleared';
@@ -85,7 +87,12 @@ interface StoreContextValue {
     baseReviews?: Review[]
   ) => Promise<void>;
   refreshStorefront: () => Promise<void>;
-  notify: (message: string, type?: 'success' | 'error' | 'info') => void;
+  notify: (
+    message: string,
+    type?: 'success' | 'error' | 'info',
+    image?: string,
+    isCartEvent?: boolean
+  ) => void;
   sessionId: string;
   currentKashmirSeason: KashmirMonthlySeason;
   activeFestivalCampaign: ActiveFestivalCampaign | null;
@@ -225,13 +232,21 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const currentKashmirSeason = useMemo(() => getCurrentKashmirSeason(new Date()), []);
   const activeFestivalCampaign = useMemo(() => getActiveFestivalCampaign(new Date()), []);
 
-  const notify = useCallback((message: string, type: 'success' | 'error' | 'info' = 'success') => {
-    const id = Math.random().toString(36).slice(2, 9);
-    setToasts((prev) => [...prev, { id, type, message }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3600);
-  }, []);
+  const notify = useCallback(
+    (
+      message: string,
+      type: 'success' | 'error' | 'info' = 'success',
+      image?: string,
+      isCartEvent = false
+    ) => {
+      const id = Math.random().toString(36).slice(2, 9);
+      setToasts((prev) => [...prev, { id, type, message, image, isCartEvent }]);
+      setTimeout(() => {
+        setToasts((prev) => prev.filter((t) => t.id !== id));
+      }, 3600);
+    },
+    []
+  );
 
   const refreshStorefront = useCallback(async () => {
     try {
@@ -368,7 +383,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           },
         ];
       });
-      notify(`Added ${product.name} to bag`);
+      notify(`Added ${product.name} to cart`, 'success', product.images[0] || '', true);
       if (openDrawer) setCartOpen(true);
     },
     [notify]
@@ -861,15 +876,34 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`pointer-events-auto px-4 py-3 rounded-lg shadow-lg border text-sm font-medium flex items-center justify-between transition-all ${
+            className={`pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center justify-between gap-3 transition-all ${
               t.type === 'error'
-                ? 'bg-[#14221D] text-white border-red-700'
+                ? 'bg-[#1C1E1B] text-[#FAF9F6] border-red-700'
                 : t.type === 'info'
-                ? 'bg-[#14221D] text-[#F7F9F7] border-[#215749]'
-                : 'bg-[#174136] text-[#F7F9F7] border-[#215749]'
+                ? 'bg-[#1C1E1B] text-[#FAF9F6] border-[#3B403A]'
+                : 'bg-[#243D32] text-[#FAF9F6] border-[#3B5F4E]'
             }`}
           >
-            <span>{t.message}</span>
+            <div className="flex items-center gap-3 min-w-0">
+              {t.image && (
+                <img
+                  src={t.image}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  className="w-10 h-10 rounded-lg object-cover shrink-0 border border-white/25 bg-white"
+                />
+              )}
+              <span className="truncate">{t.message}</span>
+            </div>
+            {t.isCartEvent && (
+              <button
+                type="button"
+                onClick={() => setCartOpen(true)}
+                className="px-2.5 py-1 rounded-md bg-[#FAF9F6] text-[#1C1E1B] text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#E6E2DA]"
+              >
+                View Cart
+              </button>
+            )}
           </div>
         ))}
       </div>

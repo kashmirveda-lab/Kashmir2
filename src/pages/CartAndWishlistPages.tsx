@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Heart, Minus, Plus, ShoppingBag, Sparkles, Tag, Trash2, X } from 'lucide-react';
+import { ArrowRight, Heart, Minus, Plus, ShoppingCart, Sparkles, Tag, Trash2, X } from 'lucide-react';
 import { formatINR } from '../lib/api';
 import { useStore } from '../context/StoreContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -47,31 +47,31 @@ export function CartPage() {
   const festival = activeFestivalCampaign?.festival;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <h1 className="font-display text-4xl font-semibold text-[#0F1F28] mb-8">Shopping Bag</h1>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+      <h1 className="font-display text-4xl font-medium text-[#1C1E1B] mb-8">Shopping Cart</h1>
 
       {cart.length === 0 ? (
-        <div className="bg-[#FFFFFF] border border-[#D2DEE6] rounded-xl p-12 text-center">
-          <ShoppingBag className="w-10 h-10 text-[#647987] mx-auto mb-3" />
-          <h2 className="font-display text-2xl text-[#0F1F28]">Your bag is currently empty</h2>
-          <p className="text-sm text-[#3E5360] mt-1">
+        <div className="bg-[#FFFFFF] border border-[#E6E2DA] rounded-xl p-12 text-center">
+          <ShoppingCart className="w-10 h-10 text-[#8A877F] mx-auto mb-3 stroke-[1.5]" />
+          <h2 className="font-display text-2xl font-medium text-[#1C1E1B]">Your cart is currently empty</h2>
+          <p className="text-sm text-[#5E5D57] mt-1.5">
             Discover GI-tagged Pampore saffron, pure Himalayan Shilajit, and raw Kashmiri honeys.
           </p>
           <Link
             to="/shop"
-            className="inline-block mt-6 px-6 py-3 bg-[#0D3B49] text-white text-sm font-semibold rounded-lg"
+            className="inline-block mt-6 px-6 py-3 bg-[#243D32] hover:bg-[#182922] text-[#FAF9F6] text-sm font-medium rounded-lg transition-colors"
           >
             Continue Shopping
           </Link>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          <div className="lg:col-span-8 bg-[#FFFFFF] border border-[#D2DEE6] rounded-xl divide-y divide-[#D2DEE6]">
+          <div className="lg:col-span-8 bg-[#FFFFFF] border border-[#E6E2DA] rounded-xl divide-y divide-[#E6E2DA]">
             {cart.map((item) => (
-              <div key={item.sku} className="p-5 flex flex-col sm:flex-row sm:items-center gap-5">
+              <div key={item.sku} className="p-6 flex flex-col sm:flex-row sm:items-center gap-5">
                 <Link
                   to={`/product/${item.slug}`}
-                  className="w-24 h-20 rounded-lg bg-[#EBF1F5] overflow-hidden shrink-0 border border-[#D2DEE6]"
+                  className="w-24 h-20 rounded-lg bg-[#F2EFE9] overflow-hidden shrink-0 border border-[#E6E2DA]"
                 >
                   <img
                     src={item.image}
@@ -83,19 +83,19 @@ export function CartPage() {
                 <div className="flex-1 min-w-0">
                   <Link
                     to={`/product/${item.slug}`}
-                    className="font-display text-xl font-semibold text-[#0F1F28] hover:text-[#0D3B49]"
+                    className="font-display text-lg font-medium text-[#1C1E1B] hover:text-[#243D32]"
                   >
                     {item.name}
                   </Link>
-                  <p className="text-xs text-[#647987] mt-0.5">
+                  <p className="text-xs text-[#8A877F] mt-0.5">
                     {item.variantLabel} · <span className="font-mono">{item.sku}</span>
                   </p>
-                  <p className="text-sm font-semibold text-[#0F1F28] mt-1 tabular-nums">
+                  <p className="text-sm font-semibold text-[#1C1E1B] mt-1 tabular-nums">
                     {formatINR(item.price)}
                   </p>
                 </div>
                 <div className="flex items-center justify-between sm:justify-end gap-5">
-                  <div className="inline-flex items-center border border-[#D2DEE6] rounded-lg bg-[#F6F9FB]">
+                  <div className="inline-flex items-center border border-[#E6E2DA] rounded-lg bg-[#FAF9F6]">
                     <button
                       type="button"
                       onClick={() => updateCartQty(item.sku, item.quantity - 1)}
@@ -121,7 +121,7 @@ export function CartPage() {
                     type="button"
                     onClick={() => removeFromCart(item.sku)}
                     aria-label="Remove item"
-                    className="text-[#647987] hover:text-red-700 p-1 cursor-pointer"
+                    className="text-[#8A877F] hover:text-red-700 p-1 cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -130,28 +130,28 @@ export function CartPage() {
             ))}
           </div>
 
-          <div className="lg:col-span-4 bg-[#FFFFFF] border border-[#D2DEE6] rounded-xl p-6 space-y-5">
-            <h2 className="font-display text-2xl font-semibold text-[#0F1F28]">Order Summary</h2>
+          <div className="lg:col-span-4 bg-[#FFFFFF] border border-[#E6E2DA] rounded-xl p-7 space-y-5">
+            <h2 className="font-display text-2xl font-medium text-[#1C1E1B]">Order Summary</h2>
 
             {/* Auto-applied festival promo indicator */}
             {festival && (
-              <div className="p-3 rounded-lg bg-[#EBF1F5] border border-[#E6AA3A]/50 text-xs space-y-1.5">
+              <div className="p-3.5 rounded-lg bg-[#FAF9F6] border border-[#E6E2DA] text-xs space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-[#0F1F28] inline-flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#C97A16]" />
+                  <span className="font-medium text-[#1C1E1B] inline-flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#8F6B43]" />
                     {lang === 'hi' ? festival.nameHi : festival.nameEn}
                   </span>
-                  <span className="font-mono font-bold text-[#0D3B49]">{festival.code}</span>
+                  <span className="font-mono font-semibold text-[#243D32]">{festival.code}</span>
                 </div>
                 {activePromoCode === festival.code ? (
                   discount > 0 ? (
-                    <p className="text-[#0D3B49] font-medium">
+                    <p className="text-[#243D32] font-medium">
                       {lang === 'hi'
                         ? `स्वतः ${festival.discountPercent}% त्यौहार छूट लागू (-${formatINR(discount)})`
                         : `${festival.discountPercent}% auto festival discount applied (-${formatINR(discount)})`}
                     </p>
                   ) : promoRemainingForMin > 0 ? (
-                    <p className="text-[#3E5360]">
+                    <p className="text-[#5E5D57]">
                       {lang === 'hi'
                         ? `कोड स्वतः लागू होगा: ₹${promoRemainingForMin} और जोड़ें`
                         : `Add ${formatINR(promoRemainingForMin)} more to unlock automatic ${festival.discountPercent}% off`}
@@ -161,7 +161,7 @@ export function CartPage() {
                   <button
                     type="button"
                     onClick={restoreAutoFestivalPromo}
-                    className="text-[#0D3B49] font-semibold underline cursor-pointer"
+                    className="text-[#243D32] font-medium underline cursor-pointer"
                   >
                     {lang === 'hi'
                       ? `स्वतः त्यौहार कोड ${festival.code} पुनः लागू करें`
@@ -173,58 +173,58 @@ export function CartPage() {
 
             <form onSubmit={handleApplyCoupon} className="flex gap-2">
               <div className="relative flex-1">
-                <Tag className="w-3.5 h-3.5 text-[#647987] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Tag className="w-3.5 h-3.5 text-[#8A877F] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value)}
                   placeholder={festival ? `Code (e.g. ${festival.code}, PAMPORE10)` : 'Coupon (e.g. PAMPORE10)'}
-                  className="w-full pl-8 pr-3 py-2 text-xs font-mono uppercase bg-[#F6F9FB] border border-[#D2DEE6] rounded-lg focus:outline-none focus:border-[#0D3B49]"
+                  className="w-full pl-8 pr-3 py-2 text-xs font-mono uppercase bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
                 />
               </div>
               <button
                 type="submit"
-                className="px-4 py-2 text-xs font-semibold border border-[#0D3B49] text-[#0D3B49] rounded-lg hover:bg-[#EBF1F5] cursor-pointer"
+                className="px-4 py-2 text-xs font-medium border border-[#E6E2DA] text-[#1C1E1B] rounded-lg hover:bg-[#F2EFE9] cursor-pointer"
               >
                 Apply
               </button>
             </form>
 
             {activePromoCode && (
-              <div className="flex items-center justify-between text-xs text-[#3E5360]">
+              <div className="flex items-center justify-between text-xs text-[#5E5D57]">
                 <span>
-                  Active Code: <strong className="font-mono text-[#0D3B49]">{activePromoCode}</strong>
+                  Active Code: <strong className="font-mono text-[#243D32]">{activePromoCode}</strong>
                   {promoIsAutoFestival ? ' (Festival Auto)' : appliedPromoCoupon ? ` (${appliedPromoCoupon.discountValue}% off)` : ''}
                 </span>
                 <button
                   type="button"
                   onClick={clearPromoCode}
                   aria-label="Remove promo code"
-                  className="inline-flex items-center gap-1 text-[#647987] hover:text-red-700 cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[#8A877F] hover:text-red-700 cursor-pointer"
                 >
                   <X className="w-3 h-3" /> Remove
                 </button>
               </div>
             )}
 
-            <div className="space-y-2.5 text-sm border-t border-[#D2DEE6] pt-4">
+            <div className="space-y-2.5 text-sm border-t border-[#E6E2DA] pt-4">
               <div className="flex justify-between">
-                <span className="text-[#3E5360]">Subtotal</span>
+                <span className="text-[#5E5D57]">Subtotal</span>
                 <span className="tabular-nums font-medium">{formatINR(cartSubtotal)}</span>
               </div>
               {discount > 0 && (
-                <div className="flex justify-between text-[#0D3B49] font-medium">
+                <div className="flex justify-between text-[#243D32] font-medium">
                   <span>Discount ({activePromoCode})</span>
                   <span className="tabular-nums">-{formatINR(discount)}</span>
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-[#3E5360]">Estimated Shipping</span>
+                <span className="text-[#5E5D57]">Estimated Shipping</span>
                 <span className="tabular-nums font-medium">
                   {shipping === 0 ? 'FREE' : formatINR(shipping)}
                 </span>
               </div>
-              <div className="flex justify-between pt-3 border-t border-[#D2DEE6] text-base font-bold">
+              <div className="flex justify-between pt-3 border-t border-[#E6E2DA] text-base font-semibold">
                 <span>Total (Incl. GST)</span>
                 <span className="tabular-nums">{formatINR(total)}</span>
               </div>
@@ -235,7 +235,7 @@ export function CartPage() {
               onClick={() =>
                 navigate('/checkout', { state: { couponCode: activePromoCode || '' } })
               }
-              className="w-full py-3.5 bg-[#0D3B49] text-[#F6F9FB] text-sm font-semibold rounded-lg hover:bg-[#155464] inline-flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3.5 bg-[#243D32] text-[#FAF9F6] text-sm font-medium rounded-lg hover:bg-[#182922] inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
             >
               Proceed to Checkout <ArrowRight className="w-4 h-4" />
             </button>
@@ -251,30 +251,30 @@ export function WishlistPage() {
   const saved = products.filter((p) => wishlistIds.includes(p.id));
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="border-b border-[#D2DEE6] pb-6 mb-8">
-        <h1 className="font-display text-4xl font-semibold text-[#0F1F28]">Your Wishlist</h1>
-        <p className="text-sm text-[#3E5360] mt-1">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+      <div className="border-b border-[#E6E2DA] pb-6 mb-10">
+        <h1 className="font-display text-4xl font-medium text-[#1C1E1B]">Your Wishlist</h1>
+        <p className="text-sm text-[#5E5D57] mt-1.5">
           Saved Ayurvedic formulations for your daily Himalayan ritual.
         </p>
       </div>
 
       {saved.length === 0 ? (
-        <div className="bg-[#FFFFFF] border border-[#D2DEE6] rounded-xl p-12 text-center">
-          <Heart className="w-10 h-10 text-[#647987] mx-auto mb-3" />
-          <h2 className="font-display text-2xl text-[#0F1F28]">No saved products yet</h2>
-          <p className="text-sm text-[#3E5360] mt-1">
+        <div className="bg-[#FFFFFF] border border-[#E6E2DA] rounded-xl p-12 text-center">
+          <Heart className="w-10 h-10 text-[#8A877F] mx-auto mb-3 stroke-[1.5]" />
+          <h2 className="font-display text-2xl font-medium text-[#1C1E1B]">No saved products yet</h2>
+          <p className="text-sm text-[#5E5D57] mt-1">
             Tap the heart icon on any product to save it here.
           </p>
           <Link
             to="/shop"
-            className="inline-block mt-6 px-6 py-3 bg-[#0D3B49] text-white text-sm font-semibold rounded-lg"
+            className="inline-block mt-6 px-6 py-3 bg-[#243D32] hover:bg-[#182922] text-[#FAF9F6] text-sm font-medium rounded-lg transition-colors"
           >
             Browse Formulations
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {saved.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}

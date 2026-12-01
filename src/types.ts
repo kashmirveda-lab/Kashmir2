@@ -180,6 +180,11 @@ export interface OrderTrackingInfo {
   estimatedDelivery: string;
   progressPercent: number;
   lastSyncedAt: string;
+  providerCode?: string;
+  carrierStatus?: string;
+  liveProviderSynced?: boolean;
+  providerMessage?: string;
+  trackingUrl?: string;
   checkpoints: TrackingCheckpoint[];
 }
 

@@ -705,6 +705,17 @@ export const api = {
     }
   },
 
+  getLiveAccountOrderTracking: async (orderNumber: string) => {
+    try {
+      return await request<{ order: Order; tracking?: OrderTrackingInfo }>(
+        `/api/account/orders/${encodeURIComponent(orderNumber)}/live-tracking`
+      );
+    } catch (err) {
+      if (!isBackendUnavailableError(err)) throw err;
+      return await api.trackOrder(orderNumber);
+    }
+  },
+
   requestReturn: (orderNumber: string, payload: { reason: string; email?: string }) =>
     request<{ order: Order }>(`/api/orders/${encodeURIComponent(orderNumber)}/return`, {
       method: 'POST',

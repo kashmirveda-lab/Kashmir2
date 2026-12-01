@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Check, Film, Heart, Image as ImageIcon, MapPin, Minus, Play, Plus, ShieldCheck, ShoppingBag, Star, Truck } from 'lucide-react';
+import { Check, Film, Heart, Image as ImageIcon, MapPin, Minus, Play, Plus, ShieldCheck, ShoppingCart, Star, Truck } from 'lucide-react';
 import { api, formatINR } from '../lib/api';
 import { useStore } from '../context/StoreContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -9,7 +9,6 @@ import { ProductReview } from '../components/ProductReview';
 import { BotanicalPairings } from '../components/BotanicalPairings';
 import { ProductMetaManager, ProductNotFoundMeta } from '../components/SeoMetaManager';
 import { VideoMediaPlayer } from '../components/VideoMediaPlayer';
-import { SozniPaisleyDivider } from '../components/KashmirMotifs';
 import type { Product, Review } from '../types';
 
 export function ProductDetailPage() {
@@ -104,10 +103,10 @@ export function ProductDetailPage() {
     return (
       <div className="max-w-7xl mx-auto px-4 py-16">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          <div className="aspect-[4/3] bg-[#EBF1F5] rounded-xl animate-pulse" />
+          <div className="aspect-[4/3] bg-[#F2EFE9] rounded-xl animate-pulse" />
           <div className="space-y-4">
-            <div className="h-8 bg-[#EBF1F5] rounded w-3/4 animate-pulse" />
-            <div className="h-24 bg-[#EBF1F5] rounded animate-pulse" />
+            <div className="h-8 bg-[#F2EFE9] rounded w-3/4 animate-pulse" />
+            <div className="h-24 bg-[#F2EFE9] rounded animate-pulse" />
           </div>
         </div>
       </div>
@@ -118,13 +117,13 @@ export function ProductDetailPage() {
     return (
       <div className="max-w-3xl mx-auto px-4 py-24 text-center">
         <ProductNotFoundMeta slug={slug} />
-        <h1 className="font-display text-4xl text-[#14221D]">{ui.product.notFoundTitle}</h1>
-        <p className="text-sm text-[#4B5D56] mt-2">
+        <h1 className="font-display text-4xl text-[#1C1E1B]">{ui.product.notFoundTitle}</h1>
+        <p className="text-sm text-[#5E5D57] mt-2">
           {ui.product.notFoundBody}
         </p>
         <Link
           to="/shop"
-          className="inline-block mt-6 px-6 py-3 bg-[#174136] text-white text-sm font-semibold rounded-lg"
+          className="inline-block mt-6 px-6 py-3 bg-[#243D32] text-[#FAF9F6] text-sm font-medium rounded-lg hover:bg-[#182922]"
         >
           {ui.product.returnShop}
         </Link>
@@ -315,33 +314,33 @@ export function ProductDetailPage() {
               </div>
             </div>
 
-            <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#1C2420] mt-2 leading-tight">
+            <h1 className="font-display text-3xl sm:text-4xl font-medium text-[#1C1E1B] mt-2 leading-tight">
               {localized.name}
             </h1>
-            <p className="mt-2 text-sm text-[#4F5E56] leading-relaxed">
+            <p className="mt-2 text-sm text-[#5E5D57] leading-relaxed">
               {localized.shortDescription}
             </p>
           </div>
 
-          <div className="flex items-baseline gap-3 pt-2 border-t border-[#F7F8F5] tabular-nums">
-            <span className="text-2xl font-bold text-[#1C2420]">{formatINR(displayPrice)}</span>
+          <div className="flex items-baseline gap-3 pt-2 border-t border-[#E6E2DA] tabular-nums">
+            <span className="text-2xl font-semibold text-[#1C1E1B]">{formatINR(displayPrice)}</span>
             {displayMrp > displayPrice && (
               <>
-                <span className="text-sm text-[#6E8078] line-through">
+                <span className="text-sm text-[#8A877F] line-through">
                   {formatINR(displayMrp)}
                 </span>
-                <span className="text-xs font-bold text-[#D9531E]">
+                <span className="text-xs font-medium text-[#8F6B43]">
                   {ui.product.savePct} {Math.round(((displayMrp - displayPrice) / displayMrp) * 100)}%
                 </span>
               </>
             )}
-            <span className="text-xs text-[#6E8078] ml-auto">{ui.product.inclusiveTaxes}</span>
+            <span className="text-xs text-[#8A877F] ml-auto">{ui.product.inclusiveTaxes}</span>
           </div>
 
           {/* Variants Selector */}
           {product.variants.length > 0 && (
             <div className="space-y-2.5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#4F5E56]">
+              <p className="text-xs font-medium uppercase tracking-wider text-[#5E5D57]">
                 {ui.product.selectPack}
               </p>
               <div className="flex flex-wrap gap-2.5">
@@ -350,10 +349,10 @@ export function ProductDetailPage() {
                     key={v.sku}
                     type="button"
                     onClick={() => setSelectedVariant(v.label)}
-                    className={`px-4 py-2.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                    className={`px-4 py-2.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                       selectedVariant === v.label
-                        ? 'bg-[#164A36] text-[#FFFFFF] border-[#164A36]'
-                        : 'bg-[#F7F8F5] text-[#1C2420] border-[#E2E7E3] hover:border-[#164A36]'
+                        ? 'bg-[#243D32] text-[#FAF9F6] border-[#243D32]'
+                        : 'bg-[#FFFFFF] text-[#1C1E1B] border-[#E6E2DA] hover:border-[#243D32]'
                     }`}
                   >
                     {v.label} · {formatINR(v.sellingPrice)}
@@ -365,7 +364,7 @@ export function ProductDetailPage() {
 
           {/* Stock & Quantity + Primary Actions */}
           <div className="space-y-3">
-            <p className="text-xs font-medium text-[#164A36]">
+            <p className="text-xs font-medium text-[#243D32]">
               {displayStock > 0
                 ? displayStock <= 10
                   ? `${ui.product.onlyPrefix} ${displayStock} ${ui.product.lowStockLeft}`
@@ -374,11 +373,11 @@ export function ProductDetailPage() {
             </p>
 
             <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center border border-[#E2E7E3] rounded-lg bg-[#F7F8F5]">
+              <div className="inline-flex items-center border border-[#E6E2DA] rounded-lg bg-[#FFFFFF]">
                 <button
                   type="button"
                   onClick={() => setQty(Math.max(1, qty - 1))}
-                  className="w-10 h-11 flex items-center justify-center hover:bg-[#E2E7E3]/50 cursor-pointer"
+                  className="w-10 h-11 flex items-center justify-center hover:bg-[#F2EFE9] cursor-pointer"
                 >
                   <Minus className="w-4 h-4" />
                 </button>
@@ -386,7 +385,7 @@ export function ProductDetailPage() {
                 <button
                   type="button"
                   onClick={() => setQty(Math.min(Math.max(1, displayStock), qty + 1))}
-                  className="w-10 h-11 flex items-center justify-center hover:bg-[#E2E7E3]/50 cursor-pointer"
+                  className="w-10 h-11 flex items-center justify-center hover:bg-[#F2EFE9] cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -396,9 +395,9 @@ export function ProductDetailPage() {
                 type="button"
                 disabled={displayStock <= 0}
                 onClick={() => addToCart(localized, selectedVariant, qty, true)}
-                className="flex-1 min-w-[140px] h-11 px-5 rounded-lg bg-[#D9531E] text-[#FFFFFF] text-sm font-semibold hover:bg-[#C04415] disabled:bg-[#E2E7E3] disabled:text-[#6E8078] inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                className="flex-1 min-w-[140px] h-11 px-5 rounded-lg bg-[#243D32] text-[#FAF9F6] text-sm font-medium hover:bg-[#182922] disabled:bg-[#E6E2DA] disabled:text-[#8A877F] inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
-                <ShoppingBag className="w-4 h-4" />
+                <ShoppingCart className="w-4 h-4" />
                 {ui.product.addToBag}
               </button>
 
@@ -409,7 +408,7 @@ export function ProductDetailPage() {
                   addToCart(localized, selectedVariant, qty, false);
                   navigate('/checkout');
                 }}
-                className="flex-1 min-w-[130px] h-11 px-5 rounded-lg bg-[#164A36] text-[#FFFFFF] text-sm font-semibold hover:bg-[#113829] disabled:bg-[#E2E7E3] disabled:text-[#6E8078] cursor-pointer transition-colors"
+                className="flex-1 min-w-[130px] h-11 px-5 rounded-lg border border-[#E6E2DA] bg-[#FFFFFF] text-[#1C1E1B] text-sm font-medium hover:bg-[#F2EFE9] disabled:bg-[#E6E2DA] disabled:text-[#8A877F] cursor-pointer transition-colors"
               >
                 {ui.product.buyNow}
               </button>
@@ -418,19 +417,19 @@ export function ProductDetailPage() {
                 type="button"
                 onClick={() => toggleWishlist(product.id)}
                 aria-label="Save to wishlist"
-                className="w-11 h-11 rounded-lg border border-[#E2E7E3] flex items-center justify-center hover:bg-[#F7F8F5] cursor-pointer"
+                className="w-11 h-11 rounded-lg border border-[#E6E2DA] bg-[#FFFFFF] flex items-center justify-center hover:bg-[#F2EFE9] cursor-pointer"
               >
                 <Heart
-                  className={`w-4 h-4 ${isWishlisted ? 'fill-[#D9531E] text-[#D9531E]' : 'text-[#4F5E56]'}`}
+                  className={`w-4 h-4 ${isWishlisted ? 'fill-[#8F6B43] text-[#8F6B43]' : 'text-[#5E5D57]'}`}
                 />
               </button>
             </div>
           </div>
 
           {/* Pincode Serviceability Checker */}
-          <div className="pt-4 border-t border-[#F4F7F5]">
-            <p className="text-xs font-semibold text-[#14221D] flex items-center gap-1.5 mb-2">
-              <MapPin className="w-3.5 h-3.5 text-[#174136]" />
+          <div className="pt-5 border-t border-[#E6E2DA]">
+            <p className="text-xs font-semibold text-[#1C1E1B] flex items-center gap-1.5 mb-2.5">
+              <MapPin className="w-3.5 h-3.5 text-[#243D32]" />
               {ui.product.checkDelivery}
             </p>
             <form onSubmit={handleCheckPincode} className="flex gap-2">
@@ -440,26 +439,26 @@ export function ProductDetailPage() {
                 value={pincode}
                 onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
                 placeholder={ui.product.pincodePlaceholder}
-                className="flex-1 px-3.5 py-2 text-sm bg-[#F7F9F7] border border-[#E1E8E3] rounded-lg font-mono focus:outline-none focus:border-[#174136]"
+                className="flex-1 px-3.5 py-2 text-sm bg-white border border-[#E6E2DA] rounded-lg font-mono focus:outline-none focus:border-[#243D32]"
               />
               <button
                 type="submit"
-                className="px-4 py-2 text-xs font-semibold border border-[#174136] text-[#174136] rounded-lg hover:bg-[#F4F7F5] cursor-pointer"
+                className="px-4 py-2 text-xs font-medium border border-[#243D32] text-[#243D32] rounded-lg hover:bg-[#F2EFE9] cursor-pointer"
               >
                 {ui.product.checkBtn}
               </button>
             </form>
             {pinError && <p className="text-xs text-red-700 mt-1.5">{pinError}</p>}
             {pinStatus && (
-              <div className="mt-2.5 p-3 rounded-lg bg-[#F4F7F5] text-xs space-y-1 text-[#14221D]">
-                <p className="font-semibold flex items-center gap-1.5">
-                  <Truck className="w-3.5 h-3.5 text-[#174136]" />
+              <div className="mt-2.5 p-3 rounded-lg bg-[#F2EFE9] text-xs space-y-1 text-[#1C1E1B]">
+                <p className="font-medium flex items-center gap-1.5">
+                  <Truck className="w-3.5 h-3.5 text-[#243D32]" />
                   {pinStatus.serviceable
                     ? `${ui.product.deliverableTo} ${pinStatus.regionName} ${ui.product.inDays} ${pinStatus.estimatedDays}`
                     : ui.product.unserviceable}
                 </p>
                 {pinStatus.serviceable && (
-                  <p className="text-[#4B5D56]">
+                  <p className="text-[#5E5D57]">
                     {pinStatus.codAvailable ? `${ui.product.codAvailable} · ` : `${ui.product.prepaidOnly} · `}
                     {ui.product.shipping} {formatINR(pinStatus.shippingCharge)} ({ui.product.freeAbove})
                   </p>
@@ -469,8 +468,8 @@ export function ProductDetailPage() {
           </div>
 
           {/* Product Details Tabs */}
-          <div className="pt-4 border-t border-[#F4F7F5]">
-            <div className="flex flex-wrap border-b border-[#E1E8E3] gap-5 text-xs font-semibold">
+          <div className="pt-5 border-t border-[#E6E2DA]">
+            <div className="flex flex-wrap border-b border-[#E6E2DA] gap-6 text-xs font-semibold">
               {[
                 { id: 'description', label: ui.product.tabDetails },
                 ...((localized.benefits?.length ?? 0) > 0
@@ -487,8 +486,8 @@ export function ProductDetailPage() {
                   }
                   className={`pb-2.5 border-b-2 transition-colors cursor-pointer ${
                     activeTab === t.id
-                      ? 'border-[#174136] text-[#174136]'
-                      : 'border-transparent text-[#6E8078] hover:text-[#14221D]'
+                      ? 'border-[#243D32] text-[#1C1E1B]'
+                      : 'border-transparent text-[#8A877F] hover:text-[#1C1E1B]'
                   }`}
                 >
                   {t.label}
@@ -496,19 +495,19 @@ export function ProductDetailPage() {
               ))}
             </div>
 
-            <div className="pt-4 text-sm text-[#4B5D56] leading-relaxed space-y-4">
+            <div className="pt-4 text-sm text-[#5E5D57] leading-relaxed space-y-4">
               {activeTab === 'description' && (
                 <>
                   <p>{localized.description}</p>
                   {(localized.benefits?.length ?? 0) > 0 && (
-                    <div className="p-4 rounded-xl bg-[#F7F9F7] border border-[#E1E8E3] space-y-2.5">
-                      <p className="text-xs font-bold uppercase tracking-wider text-[#174136]">
+                    <div className="p-4 rounded-xl bg-[#FAF9F6] border border-[#E6E2DA] space-y-2.5">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[#243D32]">
                         {ui.product.keyBenefitsTitle}
                       </p>
-                      <ul className="space-y-2 text-xs text-[#14221D]">
+                      <ul className="space-y-2 text-xs text-[#1C1E1B]">
                         {localized.benefits!.map((b, idx) => (
                           <li key={idx} className="flex items-start gap-2 leading-relaxed">
-                            <Check className="w-4 h-4 text-[#C97A16] shrink-0 mt-0.5" />
+                            <Check className="w-4 h-4 text-[#8F6B43] shrink-0 mt-0.5" />
                             <span>{b}</span>
                           </li>
                         ))}
@@ -516,11 +515,11 @@ export function ProductDetailPage() {
                     </div>
                   )}
                   {localized.specifications.length > 0 && (
-                    <dl className="divide-y divide-[#F4F7F5] border-t border-[#F4F7F5]">
+                    <dl className="divide-y divide-[#F2EFE9] border-t border-[#F2EFE9]">
                       {localized.specifications.map((spec) => (
                         <div key={spec.key} className="py-2 flex justify-between gap-4 text-xs">
-                          <dt className="text-[#6E8078]">{spec.key}</dt>
-                          <dd className="font-medium text-[#14221D] text-right">{spec.value}</dd>
+                          <dt className="text-[#8A877F]">{spec.key}</dt>
+                          <dd className="font-medium text-[#1C1E1B] text-right">{spec.value}</dd>
                         </div>
                       ))}
                     </dl>
@@ -528,13 +527,13 @@ export function ProductDetailPage() {
                 </>
               )}
               {activeTab === 'benefits' && (localized.benefits?.length ?? 0) > 0 && (
-                <ul className="space-y-2.5 text-sm text-[#14221D]">
+                <ul className="space-y-2.5 text-sm text-[#1C1E1B]">
                   {localized.benefits!.map((b, idx) => (
                     <li
                       key={idx}
-                      className="flex items-start gap-2.5 p-3 rounded-lg bg-[#F7F9F7] border border-[#F4F7F5]"
+                      className="flex items-start gap-2.5 p-3 rounded-lg bg-[#FAF9F6] border border-[#E6E2DA]"
                     >
-                      <Check className="w-4 h-4 text-[#C97A16] shrink-0 mt-0.5" />
+                      <Check className="w-4 h-4 text-[#8F6B43] shrink-0 mt-0.5" />
                       <span>{b}</span>
                     </li>
                   ))}
@@ -545,16 +544,16 @@ export function ProductDetailPage() {
             </div>
           </div>
 
-          <div className="pt-3 border-t border-[#F4F7F5] flex flex-wrap items-center justify-between gap-4 text-xs text-[#4B5D56]">
+          <div className="pt-4 border-t border-[#E6E2DA] flex flex-wrap items-center justify-between gap-4 text-xs text-[#5E5D57]">
             <div className="flex flex-wrap items-center gap-4">
               <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#174136]" /> {ui.product.labTestedPurity}
+                <ShieldCheck className="w-4 h-4 text-[#243D32]" /> {ui.product.labTestedPurity}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="w-4 h-4 text-[#174136]" /> {ui.product.originTag}
+                <Check className="w-4 h-4 text-[#243D32]" /> {ui.product.originTag}
               </span>
             </div>
-            <div className="bg-white border border-[#E1E8E3] rounded-lg px-2.5 py-1">
+            <div className="bg-white border border-[#E6E2DA] rounded-lg px-2.5 py-1">
               <img
                 src="/assets/aistudio/WhatsApp_Image_2026-11-19_at_7.53.57_PM_a9ed166b.jpeg"
                 alt="Kashmir Ayurveda"
@@ -579,12 +578,11 @@ export function ProductDetailPage() {
 
       {/* Related Products */}
       {related.length > 0 && (
-        <section className="mt-20 space-y-8">
-          <SozniPaisleyDivider />
-          <h2 className="font-display text-3xl font-semibold text-[#14221D]">
+        <section className="mt-20 pt-14 border-t border-[#E6E2DA] space-y-8">
+          <h2 className="font-display text-3xl font-semibold tracking-tight text-[#1C1E1B]">
             {ui.product.pairHeading}
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {related.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}

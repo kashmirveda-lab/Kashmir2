@@ -1,39 +1,39 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Poppins", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Plus Jakarta Sans", "DM Sans", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "DM Sans", "Plus Jakarta Sans", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* New Age Ayurveda Storefront Palette (Herbal Forest Green + Saffron Orange CTAs) */
-  --color-forest-950: #0D2D21;
-  --color-forest-900: #164A36;
-  --color-forest-800: #1E5E45;
-  --color-forest-700: #277355;
-  --color-forest-100: #E7F0EB;
+  /* Minimalist Soft-Neutral Palette with Muted Sage-Botanical Accent */
+  --color-forest-950: #182922;
+  --color-forest-900: #243D32;
+  --color-forest-800: #2E4D3F;
+  --color-forest-700: #3B5F4E;
+  --color-forest-100: #EAEFEA;
 
-  --color-walnut-900: #113829;
-  --color-walnut-800: #184C38;
-  --color-walnut-700: #206249;
+  --color-walnut-900: #1C1E1B;
+  --color-walnut-800: #2C2F2B;
+  --color-walnut-700: #42453F;
 
-  --color-saffron-600: #C04415;
-  --color-saffron-500: #D9531E;
-  --color-saffron-400: #EFA124;
-  --color-saffron-100: #FFF3EC;
+  --color-saffron-600: #7B5B36;
+  --color-saffron-500: #8F6B43;
+  --color-saffron-400: #B38D5D;
+  --color-saffron-100: #F6F1EA;
 
-  --color-zafran-800: #8D2B3B;
-  --color-zafran-700: #A43749;
-  --color-zafran-100: #FAECEF;
+  --color-zafran-800: #6E3B42;
+  --color-zafran-700: #824951;
+  --color-zafran-100: #F5ECEE;
 
-  --color-ladakh-700: #164A36;
-  --color-ladakh-100: #E7F0EB;
+  --color-ladakh-700: #243D32;
+  --color-ladakh-100: #EAEFEA;
 
-  --color-ivory-50: #FFFFFF;
-  --color-ivory-100: #F7F8F5;
-  --color-ivory-200: #E2E7E3;
-  --color-ink-900: #1C2420;
-  --color-ink-600: #4F5E56;
-  --color-ink-400: #6E8078;
+  --color-ivory-50: #FAF9F6;
+  --color-ivory-100: #F2EFE9;
+  --color-ivory-200: #E6E2DA;
+  --color-ink-900: #1C1E1B;
+  --color-ink-600: #5E5D57;
+  --color-ink-400: #8A877F;
 }
 
 @layer base {
@@ -45,33 +45,33 @@
   }
 
   body {
-    background-color: #FFFFFF;
-    color: #1C2420;
+    background-color: #FAF9F6;
+    color: #1C1E1B;
   }
 
   ::selection {
-    background-color: #E7F0EB;
-    color: #164A36;
+    background-color: #EAEFEA;
+    color: #243D32;
   }
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
   }
 }
 
 .ka-khatamband-band {
-  background-color: #113829;
+  background-color: #1C2B24;
 }
 
 .ka-sozni-surface {
-  background-color: #F7F8F5;
+  background-color: #F2EFE9;
 }
 
 .ka-heritage-card {
   background-color: #FFFFFF;
-  border-color: #E2E7E3;
-  box-shadow: 0 4px 16px -10px rgba(22, 74, 54, 0.12);
+  border-color: #E6E2DA;
+  box-shadow: 0 2px 10px -6px rgba(28, 30, 27, 0.06);
 }
 
 .tabular-nums {

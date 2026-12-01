@@ -10,7 +10,6 @@ import {
   RotateCcw,
   Truck,
 } from 'lucide-react';
-import { ChinarGlyph } from './KashmirMotifs';
 
 interface IndiaMapLocation {
   id: string;
@@ -415,54 +414,53 @@ export function IndiaDeliveryMap() {
   };
 
   return (
-    <section aria-labelledby="pan-india-delivery-heading" className="space-y-8">
+    <section aria-labelledby="pan-india-delivery-heading" className="space-y-10">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#A8253A] flex items-center gap-1.5">
-            <ChinarGlyph className="w-3.5 h-3.5 text-[#A8253A]" />
-            <span>All-India Delivery Network · 28 States &amp; 8 Union Territories</span>
+          <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#8F6B43]">
+            All-India Delivery Network · 28 States &amp; 8 Union Territories
           </p>
           <h2
             id="pan-india-delivery-heading"
-            className="font-display text-3xl sm:text-4xl font-semibold text-[#0F1F28] mt-1"
+            className="font-display text-3xl sm:text-4xl font-medium text-[#1C1E1B] mt-2"
           >
             From Kashmir Across Every State &amp; Territory of India
           </h2>
-          <p className="text-sm sm:text-base text-[#3E5360] mt-2 leading-relaxed">
+          <p className="text-sm sm:text-base text-[#5E5D57] mt-3 leading-relaxed">
             Watch our delivery truck depart from Pampore, Kashmir and cover all of India—partnering with{' '}
-            <strong className="font-semibold text-[#0F1F28]">Delhivery</strong>,{' '}
-            <strong className="font-semibold text-[#0F1F28]">DTDC</strong>,{' '}
-            <strong className="font-semibold text-[#0F1F28]">VRL Logistics</strong>,{' '}
-            <strong className="font-semibold text-[#0F1F28]">India Post Speed Post</strong>,{' '}
-            <strong className="font-semibold text-[#0F1F28]">Blue Dart</strong>, and{' '}
-            <strong className="font-semibold text-[#0F1F28]">Xpressbees</strong>. Hover or click any state on the map to inspect delivery details.
+            <strong className="font-medium text-[#1C1E1B]">Delhivery</strong>,{' '}
+            <strong className="font-medium text-[#1C1E1B]">DTDC</strong>,{' '}
+            <strong className="font-medium text-[#1C1E1B]">VRL Logistics</strong>,{' '}
+            <strong className="font-medium text-[#1C1E1B]">India Post Speed Post</strong>,{' '}
+            <strong className="font-medium text-[#1C1E1B]">Blue Dart</strong>, and{' '}
+            <strong className="font-medium text-[#1C1E1B]">Xpressbees</strong>. Hover or click any state on the map to inspect delivery details.
           </p>
         </div>
 
         <Link
           to="/track-order"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0D3B49] hover:underline whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#243D32] hover:text-[#1C1E1B] transition-colors whitespace-nowrap shrink-0"
         >
           Track Live Order <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
 
       {/* Main Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
         {/* Left: Full Accurate 36-Region SVG Map of India with Animated Vehicle */}
-        <div className="lg:col-span-7 bg-[#07242C] text-[#F6F9FB] border border-[#155464] rounded-2xl overflow-hidden flex flex-col justify-between">
+        <div className="lg:col-span-7 bg-[#1C2521] text-[#FAF9F6] border border-[#2B3732] rounded-xl overflow-hidden flex flex-col justify-between">
           {/* Top Bar Readout */}
-          <div className="px-5 py-3.5 border-b border-[#155464] flex flex-wrap items-center justify-between gap-3 bg-[#07242C]">
+          <div className="px-5 py-3.5 border-b border-[#2B3732] flex flex-wrap items-center justify-between gap-3 bg-[#1C2521]">
             <div className="flex items-center gap-2.5 min-w-0">
-              <Truck className="w-4 h-4 text-[#E6AA3A] shrink-0" />
+              <Truck className="w-4 h-4 text-[#DFC69E] shrink-0" />
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E6AA3A] truncate">
+                <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#DFC69E] truncate">
                   {hoveredLocation
                     ? `Selected State · ${STATE_LOOKUP[hoveredLocation.id]?.zone || 'Pan-India'}`
                     : `Dispatch Route · Stop ${activeStop.stepNumber} of ${ROUTE_STOPS.length}`}
                 </p>
-                <p className="text-sm font-semibold text-[#F6F9FB] truncate">
+                <p className="text-sm font-medium text-[#FAF9F6] truncate">
                   {hoveredLocation
                     ? `${hoveredLocation.name} — ETA ${STATE_LOOKUP[hoveredLocation.id]?.eta || '3–5 Days'}`
                     : `${activeStop.title} — ${activeStop.cityHub}`}
@@ -471,10 +469,10 @@ export function IndiaDeliveryMap() {
             </div>
 
             <div className="text-right shrink-0">
-              <p className="text-[10px] uppercase tracking-wider text-[#F6F9FB]/60">
+              <p className="text-[10px] uppercase tracking-wider text-[#FAF9F6]/60">
                 Courier Coverage
               </p>
-              <p className="text-xs font-semibold text-[#F6F9FB]">
+              <p className="text-xs font-medium text-[#FAF9F6]">
                 {hoveredLocation
                   ? STATE_LOOKUP[hoveredLocation.id]?.couriers || 'Delhivery · DTDC · Speed Post'
                   : activeStop.courier}
@@ -483,7 +481,7 @@ export function IndiaDeliveryMap() {
           </div>
 
           {/* Complete 36-State Map Canvas */}
-          <div className="relative flex-1 px-3 py-4 sm:px-6 sm:py-5 flex items-center justify-center bg-[radial-gradient(circle_at_45%_40%,rgba(36,77,56,0.34),rgba(11,25,17,0.98))]">
+          <div className="relative flex-1 px-3 py-4 sm:px-6 sm:py-5 flex items-center justify-center bg-[#18211D]">
             <svg
               viewBox={indiaData.viewBox}
               role="img"
@@ -492,12 +490,12 @@ export function IndiaDeliveryMap() {
             >
               <defs>
                 <linearGradient id="routeGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#E6AA3A" />
-                  <stop offset="50%" stopColor="#E6AA3A" />
-                  <stop offset="100%" stopColor="#E6AA3A" />
+                  <stop offset="0%" stopColor="#DFC69E" />
+                  <stop offset="50%" stopColor="#DFC69E" />
+                  <stop offset="100%" stopColor="#DFC69E" />
                 </linearGradient>
                 <filter id="routeGlow" x="-20%" y="-20%" width="140%" height="140%">
-                  <feGaussianBlur stdDeviation="3" result="blur" />
+                  <feGaussianBlur stdDeviation="2.5" result="blur" />
                   <feMerge>
                     <feMergeNode in="blur" />
                     <feMergeNode in="SourceGraphic" />
@@ -506,7 +504,7 @@ export function IndiaDeliveryMap() {
               </defs>
 
               {/* Subtle Cartography Grid */}
-              <g stroke="#155464" strokeWidth="0.7" strokeDasharray="3 5" opacity="0.5">
+              <g stroke="#2B3732" strokeWidth="0.7" strokeDasharray="3 5" opacity="0.6">
                 <line x1="20" y1="140" x2="592" y2="140" />
                 <line x1="20" y1="280" x2="592" y2="280" />
                 <line x1="20" y1="420" x2="592" y2="420" />
@@ -518,14 +516,14 @@ export function IndiaDeliveryMap() {
 
               {/* Compass Rose */}
               <g transform="translate(530, 74)" opacity="0.78">
-                <circle cx="0" cy="0" r="20" fill="none" stroke="#155464" strokeWidth="1" />
-                <path d="M 0 -16 L 3.5 -3.5 L 0 -7 L -3.5 -3.5 Z" fill="#E6AA3A" />
-                <path d="M 0 16 L 3.5 3.5 L 0 7 L -3.5 3.5 Z" fill="#6AA6B8" />
+                <circle cx="0" cy="0" r="20" fill="none" stroke="#36453E" strokeWidth="1" />
+                <path d="M 0 -16 L 3.5 -3.5 L 0 -7 L -3.5 -3.5 Z" fill="#DFC69E" />
+                <path d="M 0 16 L 3.5 3.5 L 0 7 L -3.5 3.5 Z" fill="#7D968A" />
                 <text
                   x="0"
                   y="-24"
                   textAnchor="middle"
-                  fill="#E6AA3A"
+                  fill="#DFC69E"
                   fontSize="9.5"
                   fontWeight="700"
                   letterSpacing="1.5"
@@ -541,22 +539,22 @@ export function IndiaDeliveryMap() {
                   const isReached = reachedStateIds.has(loc.id);
                   const isHovered = hoveredStateId === loc.id;
 
-                  let fill = '#0D3B49';
-                  let stroke = '#155464';
+                  let fill = '#24332C';
+                  let stroke = '#36453E';
                   let strokeWidth = 1.05;
 
                   if (isReached) {
-                    fill = '#155464';
-                    stroke = '#4D8E9E';
+                    fill = '#2E4339';
+                    stroke = '#5E786B';
                   }
                   if (isActiveRegion) {
-                    fill = '#155464';
-                    stroke = '#E6AA3A';
+                    fill = '#354F42';
+                    stroke = '#DFC69E';
                     strokeWidth = 1.45;
                   }
                   if (isHovered) {
-                    fill = '#155464';
-                    stroke = '#E6AA3A';
+                    fill = '#3B5A4B';
+                    stroke = '#DFC69E';
                     strokeWidth = 1.8;
                   }
 
@@ -740,9 +738,9 @@ export function IndiaDeliveryMap() {
           </div>
 
           {/* Video Timeline & Playback Controls */}
-          <div className="px-5 py-4 bg-[#07242C] border-t border-[#155464] space-y-3">
+          <div className="px-5 py-4 bg-[#1C2521] border-t border-[#2B3732] space-y-3">
             <div className="flex items-center gap-3">
-              <span className="font-mono text-[11px] text-[#F6F9FB]/75 tabular-nums shrink-0">
+              <span className="font-mono text-[11px] text-[#FAF9F6]/75 tabular-nums shrink-0">
                 {formatReelTime(progress * JOURNEY_DURATION_SECONDS)}
               </span>
               <input
@@ -752,9 +750,9 @@ export function IndiaDeliveryMap() {
                 value={Math.round(progress * 1000)}
                 onChange={(e) => setProgress(Number(e.target.value) / 1000)}
                 aria-label="Scrub delivery journey timeline across India"
-                className="flex-1 accent-[#E6AA3A] h-1.5 cursor-pointer"
+                className="flex-1 accent-[#DFC69E] h-1.5 cursor-pointer"
               />
-              <span className="font-mono text-[11px] text-[#F6F9FB]/60 tabular-nums shrink-0">
+              <span className="font-mono text-[11px] text-[#FAF9F6]/60 tabular-nums shrink-0">
                 {formatReelTime(JOURNEY_DURATION_SECONDS)}
               </span>
             </div>
@@ -764,7 +762,7 @@ export function IndiaDeliveryMap() {
                 <button
                   type="button"
                   onClick={() => setIsPlaying((prev) => !prev)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#E6AA3A] text-[#07242C] text-xs font-semibold hover:bg-[#E6AA3A] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#FAF9F6] text-[#1C1E1B] text-xs font-medium hover:bg-[#E6E2DA] transition-colors cursor-pointer"
                 >
                   {isPlaying ? (
                     <>
@@ -783,7 +781,7 @@ export function IndiaDeliveryMap() {
                   type="button"
                   onClick={handleReplay}
                   aria-label="Replay journey from Kashmir"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#155464] text-[#F6F9FB] text-xs font-medium hover:bg-[#0D3B49] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#36453E] text-[#FAF9F6] text-xs font-medium hover:bg-[#25312B] transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Replay</span>
@@ -792,15 +790,15 @@ export function IndiaDeliveryMap() {
                 <button
                   type="button"
                   onClick={() => setSpeedMultiplier((prev) => (prev === 1 ? 2 : 1))}
-                  className="px-2.5 py-2 rounded-lg border border-[#155464] font-mono text-xs font-semibold text-[#E6AA3A] hover:bg-[#0D3B49] transition-colors cursor-pointer"
+                  className="px-2.5 py-2 rounded-lg border border-[#36453E] font-mono text-xs font-medium text-[#DFC69E] hover:bg-[#25312B] transition-colors cursor-pointer"
                   title="Toggle animation speed"
                 >
                   {speedMultiplier}x
                 </button>
               </div>
 
-              <p className="text-xs text-[#F6F9FB]/80 truncate">
-                Passing <span className="font-semibold text-[#E6AA3A]">{activeStop.title}</span> ·{' '}
+              <p className="text-xs text-[#FAF9F6]/80 truncate">
+                Passing <span className="font-medium text-[#DFC69E]">{activeStop.title}</span> ·{' '}
                 <span className="font-mono">{activeStop.transitEta}</span>
               </p>
             </div>
@@ -810,9 +808,9 @@ export function IndiaDeliveryMap() {
         {/* Right: Active State Details + Region Jump Chapters + All Courier Partners */}
         <div className="lg:col-span-5 flex flex-col justify-between gap-5">
           {/* Active State / Hovered State Info */}
-          <div className="bg-[#FFFFFF] border border-[#D2DEE6] rounded-2xl p-6 space-y-3">
+          <div className="bg-[#FAF9F6] border border-[#E6E2DA] rounded-xl p-6 space-y-3">
             <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#A8253A]">
+              <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-[#8F6B43]">
                 <MapPin className="w-3.5 h-3.5" />
                 <span>
                   {hoveredLocation
@@ -820,7 +818,7 @@ export function IndiaDeliveryMap() {
                     : `Chapter ${activeStop.stepNumber} · En Route`}
                 </span>
               </div>
-              <span className="font-mono text-xs font-semibold text-[#0D3B49] tabular-nums">
+              <span className="font-mono text-xs font-medium text-[#243D32] tabular-nums">
                 {hoveredLocation
                   ? STATE_LOOKUP[hoveredLocation.id]?.eta || '3–5 Days'
                   : activeStop.transitEta}
@@ -828,17 +826,17 @@ export function IndiaDeliveryMap() {
             </div>
 
             <div>
-              <h3 className="font-display text-2xl font-semibold text-[#0F1F28]">
+              <h3 className="font-display text-2xl font-medium text-[#1C1E1B]">
                 {hoveredLocation ? hoveredLocation.name : activeStop.title}
               </h3>
-              <p className="text-xs font-medium text-[#1E5263] mt-0.5">
+              <p className="text-xs font-medium text-[#5E5D57] mt-1">
                 {hoveredLocation
                   ? `Couriers: ${STATE_LOOKUP[hoveredLocation.id]?.couriers || 'Delhivery · DTDC · India Post'}`
                   : `${activeStop.cityHub} · ${activeStop.courier} (${activeStop.serviceMode})`}
               </p>
             </div>
 
-            <p className="text-sm text-[#3E5360] leading-relaxed">
+            <p className="text-sm text-[#5E5D57] leading-relaxed">
               {hoveredLocation
                 ? `Every pin code in ${hoveredLocation.name} is serviceable with cushioned, tamper-evident glass packaging dispatched straight from Pampore, Kashmir.`
                 : activeStop.highlights}
@@ -846,8 +844,8 @@ export function IndiaDeliveryMap() {
           </div>
 
           {/* Clickable State Chapters */}
-          <div className="bg-[#FFFFFF] border border-[#D2DEE6] rounded-2xl p-5 space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1E5263]">
+          <div className="bg-[#FAF9F6] border border-[#E6E2DA] rounded-xl p-5 space-y-3">
+            <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#5E5D57]">
               Select a Region to Jump Route ({indiaData.locations.length} States &amp; UTs Live)
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -863,18 +861,18 @@ export function IndiaDeliveryMap() {
                     }}
                     className={`text-left px-3 py-2.5 rounded-lg border transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-[#0D3B49] text-[#F6F9FB] border-[#C97A16]'
-                        : 'bg-[#F6F9FB] text-[#0F1F28] border-[#D2DEE6] hover:border-[#C97A16]'
+                        ? 'bg-[#243D32] text-[#FAF9F6] border-[#243D32]'
+                        : 'bg-[#FFFFFF] text-[#1C1E1B] border-[#E6E2DA] hover:border-[#C5BFB4]'
                     }`}
                   >
                     <p
-                      className={`font-mono text-[10px] font-semibold ${
-                        isSelected ? 'text-[#E6AA3A]' : 'text-[#A8253A]'
+                      className={`font-mono text-[10px] font-medium ${
+                        isSelected ? 'text-[#DFC69E]' : 'text-[#8F6B43]'
                       }`}
                     >
                       {stop.stepNumber} · {stop.courier.split(' · ')[0]}
                     </p>
-                    <p className="text-xs font-semibold truncate mt-0.5">{stop.title}</p>
+                    <p className="text-xs font-medium truncate mt-0.5">{stop.title}</p>
                   </button>
                 );
               })}
@@ -882,28 +880,28 @@ export function IndiaDeliveryMap() {
           </div>
 
           {/* Pan-India Courier Directory */}
-          <div className="bg-[#FFFFFF] border border-[#D2DEE6] rounded-2xl p-5 space-y-3">
+          <div className="bg-[#FAF9F6] border border-[#E6E2DA] rounded-xl p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#A8253A]">
+              <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#8F6B43]">
                 All Courier Partners Delivering Across India
               </p>
-              <PackageCheck className="w-4 h-4 text-[#0D3B49] shrink-0" />
+              <PackageCheck className="w-4 h-4 text-[#243D32] shrink-0" />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {COURIER_PARTNERS.map((partner) => (
                 <div
                   key={partner.id}
-                  className="p-3 rounded-xl bg-[#F6F9FB] border border-[#D2DEE6] space-y-0.5"
+                  className="p-3 rounded-lg bg-[#FFFFFF] border border-[#E6E2DA] space-y-0.5"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-[#0F1F28]">{partner.name}</span>
-                    <span className="font-mono text-[10px] font-semibold text-[#0D3B49] tracking-wider">
+                    <span className="text-sm font-medium text-[#1C1E1B]">{partner.name}</span>
+                    <span className="font-mono text-[10px] font-medium text-[#243D32] tracking-wider">
                       {partner.code}
                     </span>
                   </div>
-                  <p className="text-[11px] font-medium text-[#1E5263]">{partner.coverage}</p>
-                  <p className="text-[11px] text-[#3E5360]">{partner.specialty}</p>
+                  <p className="text-[11px] font-medium text-[#5E5D57]">{partner.coverage}</p>
+                  <p className="text-[11px] text-[#8A877F]">{partner.specialty}</p>
                 </div>
               ))}
             </div>

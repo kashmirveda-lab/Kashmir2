@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, Leaf, Plus, ShoppingBag } from 'lucide-react';
+import { ArrowRight, Check, Leaf, Plus, ShoppingCart } from 'lucide-react';
 import { formatINR } from '../lib/api';
 import { useStore } from '../context/StoreContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -276,23 +276,23 @@ export function BotanicalPairings({ currentProduct }: { currentProduct: Product 
   return (
     <section
       aria-labelledby="botanical-pairings-heading"
-      className="mt-14 rounded-2xl bg-[#F7F8F5] border border-[#E2E7E3] p-6 sm:p-8"
+      className="mt-14 rounded-xl bg-[#F2EFE9] border border-[#E6E2DA] p-6 sm:p-8"
     >
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#E2E7E3]">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#E6E2DA]">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#D9531E] flex items-center gap-1.5">
-            <Leaf className="w-3.5 h-3.5 text-[#164A36]" />
+          <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#8F6B43] flex items-center gap-1.5">
+            <Leaf className="w-3.5 h-3.5 text-[#243D32]" />
             <span>
               {lang === 'hi' ? 'आयुर्वेदिक पूरक जोड़ी' : 'Curated Daily Ritual'}
             </span>
           </p>
           <h2
             id="botanical-pairings-heading"
-            className="font-display text-2xl sm:text-3xl font-semibold text-[#1C2420] mt-1"
+            className="font-display text-2xl sm:text-3xl font-medium text-[#1C1E1B] mt-1"
           >
             {lang === 'hi' ? 'बॉटेनिकल पेयरिंग्स (Botanical Pairings)' : 'Botanical Pairings'}
           </h2>
-          <p className="text-xs sm:text-sm text-[#4F5E56] mt-1">
+          <p className="text-xs sm:text-sm text-[#5E5D57] mt-1">
             {lang === 'hi'
               ? 'बेहतर स्वाद, अवशोषण और संपूर्ण लाभ के लिए इस उत्पाद के साथ अनुशंसित जोड़ी।'
               : 'Complementary botanicals thoughtfully matched to elevate your ritual with this formulation.'}
@@ -302,18 +302,18 @@ export function BotanicalPairings({ currentProduct }: { currentProduct: Product 
         <button
           type="button"
           onClick={handleAddAllPairings}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#D9531E] text-[#FFFFFF] text-xs font-semibold hover:bg-[#C04415] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#243D32] text-[#FAF9F6] text-xs font-medium hover:bg-[#182922] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           {bundleAdded ? (
             <>
-              <Check className="w-3.5 h-3.5 text-[#FFFFFF]" />
+              <Check className="w-3.5 h-3.5 text-[#FAF9F6]" />
               <span>
-                {lang === 'hi' ? 'सभी पेयरिंग बैग में जोड़े गए' : 'Pairings Added to Bag'}
+                {lang === 'hi' ? 'सभी पेयरिंग कार्ट में जोड़े गए' : 'Pairings Added to Cart'}
               </span>
             </>
           ) : (
             <>
-              <ShoppingBag className="w-3.5 h-3.5 text-[#FFFFFF]" />
+              <ShoppingCart className="w-3.5 h-3.5 text-[#FAF9F6]" />
               <span className="tabular-nums">
                 {lang === 'hi'
                   ? `सभी ${pairings.length} जोड़ें · ${formatINR(totalPairPrice)}`
@@ -333,12 +333,12 @@ export function BotanicalPairings({ currentProduct }: { currentProduct: Product 
           return (
             <article
               key={paired.id}
-              className="bg-[#FFFFFF] border border-[#E1E8E3] rounded-xl p-4 flex flex-col justify-between gap-4 transition-all hover:border-[#174136]/40 hover:shadow-sm"
+              className="bg-[#FFFFFF] border border-[#E6E2DA] rounded-xl p-4 flex flex-col justify-between gap-4 transition-colors hover:border-[#C5BFB4]"
             >
               <div className="flex items-start gap-3.5">
                 <Link
                   to={`/product/${paired.slug}`}
-                  className="w-20 h-20 rounded-lg overflow-hidden bg-[#F4F7F5] border border-[#E1E8E3] shrink-0 block"
+                  className="w-20 h-20 rounded-lg overflow-hidden bg-[#F2EFE9] border border-[#E6E2DA] shrink-0 block"
                 >
                   {thumb ? (
                     <img
@@ -349,36 +349,36 @@ export function BotanicalPairings({ currentProduct }: { currentProduct: Product 
                       className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-[10px] font-medium text-[#6E8078] p-2 text-center">
+                    <div className="w-full h-full flex items-center justify-center text-[10px] font-medium text-[#8A877F] p-2 text-center">
                       {localized.name}
                     </div>
                   )}
                 </Link>
 
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#6E8078] truncate">
+                  <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8A877F] truncate">
                     {localized.categoryName || 'Botanicals'}
                     {localized.weight ? ` · ${localized.weight}` : ''}
                   </p>
                   <Link
                     to={`/product/${paired.slug}`}
-                    className="block mt-1 font-display text-lg font-semibold text-[#14221D] leading-snug line-clamp-2 hover:text-[#174136] transition-colors"
+                    className="block mt-1 font-display text-base font-medium text-[#1C1E1B] leading-snug line-clamp-2 hover:text-[#243D32] transition-colors"
                   >
                     {localized.name}
                   </Link>
-                  <p className="text-xs text-[#4B5D56] mt-1.5 leading-relaxed line-clamp-2">
+                  <p className="text-xs text-[#5E5D57] mt-1.5 leading-relaxed line-clamp-2">
                     {reason}
                   </p>
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[#F4F7F5] flex items-center justify-between gap-3">
+              <div className="pt-3 border-t border-[#F2EFE9] flex items-center justify-between gap-3">
                 <div className="flex items-baseline gap-1.5 tabular-nums">
-                  <span className="text-sm font-semibold text-[#14221D]">
+                  <span className="text-sm font-semibold text-[#1C1E1B]">
                     {formatINR(paired.sellingPrice)}
                   </span>
                   {paired.mrp > paired.sellingPrice && (
-                    <span className="text-xs text-[#6E8078] line-through">
+                    <span className="text-xs text-[#8A877F] line-through">
                       {formatINR(paired.mrp)}
                     </span>
                   )}
@@ -388,17 +388,17 @@ export function BotanicalPairings({ currentProduct }: { currentProduct: Product 
                   <Link
                     to={`/product/${paired.slug}`}
                     aria-label={`View ${localized.name}`}
-                    className="p-2 rounded-lg border border-[#E2E7E3] text-[#4F5E56] hover:text-[#164A36] hover:border-[#164A36]/40 transition-colors"
+                    className="p-2 rounded-lg border border-[#E6E2DA] text-[#5E5D57] hover:text-[#243D32] hover:border-[#243D32] transition-colors"
                   >
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                   <button
                     type="button"
                     onClick={() => handleAddSingle(paired)}
-                    className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                    className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                       isAdded
-                        ? 'bg-[#164A36] text-[#FFFFFF]'
-                        : 'bg-[#FFF0EA] text-[#D9531E] hover:bg-[#D9531E] hover:text-[#FFFFFF]'
+                        ? 'bg-[#243D32] text-[#FAF9F6]'
+                        : 'bg-[#FAF9F6] border border-[#E6E2DA] text-[#1C1E1B] hover:bg-[#243D32] hover:text-[#FAF9F6]'
                     }`}
                   >
                     {isAdded ? (

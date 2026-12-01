@@ -18,14 +18,14 @@ export function LanguageSelector({
       aria-label="Language selector"
       className={`inline-flex items-center gap-1 p-1 rounded-lg border shrink-0 ${
         isDark
-          ? 'bg-[#0D3B49] border-[#155464]'
-          : 'bg-[#EBF1F5] border-[#D2DEE6]'
+          ? 'bg-[#25312B] border-[#36453E]'
+          : 'bg-[#F2EFE9] border-[#E6E2DA]'
       }`}
     >
       <span
         aria-hidden="true"
         className={`pl-1.5 pr-0.5 flex items-center ${
-          isDark ? 'text-[#E6AA3A]' : 'text-[#3E5360]'
+          isDark ? 'text-[#DFC69E]' : 'text-[#5E5D57]'
         }`}
       >
         <Languages className="w-3.5 h-3.5" />
@@ -35,14 +35,14 @@ export function LanguageSelector({
         type="button"
         onClick={() => setLang('en')}
         aria-pressed={lang === 'en'}
-        className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+        className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
           lang === 'en'
             ? isDark
-              ? 'bg-[#C97A16] text-[#07242C]'
-              : 'bg-[#0D3B49] text-[#F6F9FB] shadow-sm'
+              ? 'bg-[#FAF9F6] text-[#1C1E1B]'
+              : 'bg-[#243D32] text-[#FAF9F6]'
             : isDark
-            ? 'text-[#F6F9FB]/75 hover:text-white'
-            : 'text-[#3E5360] hover:text-[#0F1F28]'
+            ? 'text-[#F2EFE9]/75 hover:text-white'
+            : 'text-[#5E5D57] hover:text-[#1C1E1B]'
         }`}
       >
         {variant === 'full' ? 'English' : 'EN'}
@@ -52,14 +52,14 @@ export function LanguageSelector({
         type="button"
         onClick={() => setLang('hi')}
         aria-pressed={lang === 'hi'}
-        className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+        className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
           lang === 'hi'
             ? isDark
-              ? 'bg-[#C97A16] text-[#07242C]'
-              : 'bg-[#0D3B49] text-[#F6F9FB] shadow-sm'
+              ? 'bg-[#FAF9F6] text-[#1C1E1B]'
+              : 'bg-[#243D32] text-[#FAF9F6]'
             : isDark
-            ? 'text-[#F6F9FB]/75 hover:text-white'
-            : 'text-[#3E5360] hover:text-[#0F1F28]'
+            ? 'text-[#F2EFE9]/75 hover:text-white'
+            : 'text-[#5E5D57] hover:text-[#1C1E1B]'
         }`}
       >
         हिन्दी

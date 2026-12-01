@@ -269,41 +269,7 @@ export function AdminDashboardPage() {
             </button>
           </form>
 
-          <div className="p-3.5 rounded-lg bg-[#F6F9FB] border border-[#D2DEE6] text-xs text-[#3E5360] space-y-2">
-            <p>
-              Initial Store Owner Credentials:{' '}
-              <span className="font-mono text-[#0F1F28]">admin@kashmirayurveda.in</span> /{' '}
-              <span className="font-mono text-[#0F1F28]">Kashmir@2026</span>
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setLoginEmail('admin@kashmirayurveda.in');
-                setLoginPassword('Kashmir@2026');
-              }}
-              className="text-xs font-semibold text-[#0D3B49] hover:underline cursor-pointer"
-            >
-              Fill Initial Admin Credentials
-            </button>
-          </div>
-
-          <div className="p-3.5 rounded-lg bg-[#EBF1F5] border border-[#D2DEE6] space-y-2">
-            <p className="text-xs font-semibold text-[#0F1F28]">
-              Hostinger PHP + HTML Package Ready
-            </p>
-            <p className="text-[11px] text-[#3E5360]">
-              Download the standalone PHP storefront, GST invoice generator &amp; PHP admin panel (.zip) and upload directly to Hostinger <span className="font-mono">public_html</span>.
-            </p>
-            <a
-              href="/kashmir-ayurveda-php-website.zip"
-              download="kashmir-ayurveda-php-website.zip"
-              className="w-full py-2.5 px-4 bg-[#E6AA3A] hover:bg-[#edb952] text-[#07242C] text-xs font-bold rounded-lg flex items-center justify-center gap-2 transition-colors"
-            >
-              <Download className="w-4 h-4 shrink-0" /> Download PHP + HTML Website (.zip)
-            </a>
-          </div>
-
-          <div className="text-center">
+          <div className="text-center pt-1">
             <Link to="/" className="text-xs text-[#647987] hover:text-[#0F1F28]">
               ← Return to Customer Storefront
             </Link>
@@ -366,7 +332,7 @@ export function AdminDashboardPage() {
 
         <div className="pt-6 border-t border-[#155464] space-y-2 text-xs">
           <a
-            href="/kashmir-ayurveda-php-website.zip"
+            href="/api/admin/php-website.zip"
             download="kashmir-ayurveda-php-website.zip"
             className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#E6AA3A] text-[#07242C] font-bold hover:bg-[#edb952]"
           >
