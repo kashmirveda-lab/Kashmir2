@@ -184,7 +184,7 @@ export function CartDrawer() {
             )}
             <div className="flex items-center justify-between text-sm">
               <span className="text-[#5E5D57]">
-                {promoDiscountAmount > 0 ? 'Estimated Total' : 'Subtotal (Inclusive of GST)'}
+                {promoDiscountAmount > 0 ? 'Estimated Total' : 'Subtotal'}
               </span>
               <span className="text-lg font-semibold text-[#1C1E1B] tabular-nums">
                 {formatINR(netSubtotal)}

@@ -48,13 +48,13 @@ export function OrderConfirmationPage() {
   if (!order) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-20 text-center">
-        <p className="text-sm text-[#5E5D57]">Loading order confirmation &amp; GST invoice...</p>
+        <p className="text-sm text-[#5E5D57]">Loading order confirmation &amp; order bill...</p>
       </div>
     );
   }
 
   const invoiceMeta = resolveOrderInvoiceMeta(order, settings.gstRatePercent);
-  const whatsappSummary = `Namaste Kashmir Ayurveda! I just placed order ${order.orderNumber} (Invoice: ${invoiceMeta.invoiceNumber}) for ${formatINR(order.totalAmount)}. Name: ${order.customerName}. Please share dispatch updates.`;
+  const whatsappSummary = `Namaste Kashmir Ayurveda! I just placed order ${order.orderNumber} (Bill: ${invoiceMeta.invoiceNumber}) for ${formatINR(order.totalAmount)}. Name: ${order.customerName}. Please share dispatch updates.`;
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8">
@@ -66,30 +66,29 @@ export function OrderConfirmationPage() {
           </div>
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8F6B43]">
-              Order Confirmed · GST Invoice Auto-Generated
+              Order Confirmed · Order Bill Auto-Generated
             </p>
             <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#1C1E1B] mt-0.5">
               Thank you, {order.customerName}
             </h1>
             <p className="text-sm text-[#5E5D57] mt-1">
               Order <span className="font-mono font-semibold text-[#1C1E1B]">{order.orderNumber}</span>{' '}
-              (Invoice <span className="font-mono font-semibold text-[#243D32]">{invoiceMeta.invoiceNumber}</span>)
+              (Bill <span className="font-mono font-semibold text-[#243D32]">{invoiceMeta.invoiceNumber}</span>)
               is now queued at our Gundbal, Pampore dispatch facility.
             </p>
           </div>
         </div>
 
-        {/* Auto-Invoice Confirmation Strip */}
+        {/* Auto-Bill Confirmation Strip */}
         <div className="bg-[#FAF9F6] border border-[#E6E2DA] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
             <Sparkles className="w-4 h-4 text-[#8F6B43] shrink-0 mt-0.5" />
             <div className="text-xs">
               <p className="font-semibold text-[#243D32]">
-                Automatic GST Invoice Issued ({invoiceMeta.invoiceNumber})
+                Automatic Order Bill Issued ({invoiceMeta.invoiceNumber})
               </p>
               <p className="text-[#5E5D57] mt-0.5">
-                Generated automatically on purchase with HSN breakdown &amp; GSTIN{' '}
-                <span className="font-mono">{settings.gstin}</span>. Print or download below anytime.
+                Generated automatically on purchase (without GST). Print or download your bill below anytime.
               </p>
             </div>
           </div>
@@ -100,7 +99,7 @@ export function OrderConfirmationPage() {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#243D32] text-[#FAF9F6] text-xs font-medium rounded-lg hover:bg-[#182922] cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-[#DFC69E]" />
-              Download Invoice
+              Download Bill
             </button>
             <button
               type="button"
@@ -144,7 +143,7 @@ export function OrderConfirmationPage() {
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#243D32] text-[#FAF9F6] text-xs font-medium rounded-lg hover:bg-[#182922] cursor-pointer"
           >
             <FileText className="w-4 h-4 text-[#DFC69E]" />
-            Open Fullscreen Invoice View
+            Open Fullscreen Bill View
           </button>
           <a
             href={buildWhatsAppLink(settings.whatsappNumber, whatsappSummary)}
@@ -165,12 +164,12 @@ export function OrderConfirmationPage() {
         </div>
       </div>
 
-      {/* Auto-Generated Official GST Invoice Section (Displayed Automatically on Every Purchase) */}
-      <section aria-label="Auto-Generated Tax Invoice" className="space-y-3">
+      {/* Auto-Generated Official Order Bill Section */}
+      <section aria-label="Auto-Generated Order Bill" className="space-y-3">
         <div className="flex items-center justify-between px-1 no-print">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#243D32] flex items-center gap-1.5">
             <FileText className="w-4 h-4 text-[#8F6B43]" />
-            Official Purchase Tax Invoice · {invoiceMeta.invoiceNumber}
+            Official Order Bill · {invoiceMeta.invoiceNumber}
           </p>
           <span className="text-[11px] font-mono text-[#8A877F]">
             Auto-generated on {new Date(invoiceMeta.invoiceGeneratedAt).toLocaleDateString('en-IN')}
@@ -379,7 +378,7 @@ export function TrackOrderPage() {
           {/* Header Summary + Real-Time Sync Controls */}
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E6E2DA] pb-5">
             <div>
-              <p className="text-xs text-[#8A877F]">Order &amp; Tax Invoice Reference</p>
+              <p className="text-xs text-[#8A877F]">Order &amp; Bill Reference</p>
               <div className="flex flex-wrap items-baseline gap-2.5">
                 <h2 className="font-mono text-xl font-semibold text-[#1C1E1B]">{order.orderNumber}</h2>
                 <span className="font-mono text-xs text-[#243D32] bg-[#FAF9F6] border border-[#E6E2DA] px-2 py-0.5 rounded">
@@ -574,14 +573,14 @@ export function TrackOrderPage() {
               onClick={() => setShowInvoice(true)}
               className="inline-flex items-center gap-2 px-4 py-2 bg-[#243D32] text-[#FAF9F6] text-xs font-medium rounded-lg hover:bg-[#182922] cursor-pointer"
             >
-              <FileText className="w-4 h-4 text-[#DFC69E]" /> View GST Invoice
+              <FileText className="w-4 h-4 text-[#DFC69E]" /> View Order Bill
             </button>
             <button
               type="button"
               onClick={() => downloadGstInvoiceHtml(order, settings)}
               className="inline-flex items-center gap-2 px-4 py-2 bg-[#F2EFE9] text-[#1C1E1B] border border-[#E6E2DA] text-xs font-medium rounded-lg hover:bg-[#E6E2DA]/60 cursor-pointer"
             >
-              <Download className="w-4 h-4" /> Download Invoice
+              <Download className="w-4 h-4" /> Download Bill
             </button>
 
             <a

@@ -678,9 +678,7 @@ export const api = {
       const shippingCharge =
         netSubtotal >= settings.freeShippingThreshold ? 0 : settings.defaultShippingCharge;
       const totalAmount = netSubtotal + shippingCharge;
-      const gstAmount = Math.round(
-        (netSubtotal * settings.gstRatePercent) / (100 + settings.gstRatePercent)
-      );
+      const gstAmount = 0;
 
       const order = await createOrderInFirestore({
         shippingAddress: payload.shippingAddress,

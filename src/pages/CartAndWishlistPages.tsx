@@ -225,7 +225,7 @@ export function CartPage() {
                 </span>
               </div>
               <div className="flex justify-between pt-3 border-t border-[#E6E2DA] text-base font-semibold">
-                <span>Total (Incl. GST)</span>
+                <span>Total</span>
                 <span className="tabular-nums">{formatINR(total)}</span>
               </div>
             </div>

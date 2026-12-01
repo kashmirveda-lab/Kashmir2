@@ -527,7 +527,7 @@ export function AdminOrdersSection({
                     onClick={() => onOpenInvoice(ord, 'invoice')}
                     className="inline-flex items-center gap-1 px-3 py-1.5 border border-[#D2DEE6] text-xs font-semibold rounded-lg hover:bg-[#F6F9FB] cursor-pointer"
                   >
-                    <FileText className="w-3.5 h-3.5" /> Invoice
+                    <FileText className="w-3.5 h-3.5" /> Bill
                   </button>
                   <button
                     type="button"

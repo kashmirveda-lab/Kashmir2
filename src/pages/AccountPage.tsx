@@ -395,14 +395,14 @@ export function AccountPage() {
                         onClick={() => setInvoiceOrder(ord)}
                         className="inline-flex items-center gap-1 text-xs font-medium text-[#5E5D57] hover:text-[#1C1E1B] hover:underline cursor-pointer"
                       >
-                        <FileText className="w-3.5 h-3.5" /> View GST Invoice
+                        <FileText className="w-3.5 h-3.5" /> View Order Bill
                       </button>
                       <button
                         type="button"
                         onClick={() => downloadGstInvoiceHtml(ord, settings)}
                         className="inline-flex items-center gap-1 text-xs font-medium text-[#8F6B43] hover:underline cursor-pointer"
                       >
-                        <Download className="w-3.5 h-3.5" /> Download Invoice
+                        <Download className="w-3.5 h-3.5" /> Download Bill
                       </button>
                       <Link
                         to={`/track-order?order=${ord.orderNumber}`}

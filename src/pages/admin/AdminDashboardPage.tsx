@@ -784,7 +784,7 @@ export function AdminDashboardPage() {
                                 onClick={() => setInvoiceModal({ order: ord, mode: 'invoice' })}
                                 className="inline-flex items-center gap-1 px-3 py-2 border border-[#D2DEE6] bg-white text-xs font-semibold rounded-lg hover:bg-[#F6F9FB] cursor-pointer"
                               >
-                                <FileText className="w-3.5 h-3.5" /> Invoice
+                                <FileText className="w-3.5 h-3.5" /> Bill
                               </button>
                             </div>
                           </div>

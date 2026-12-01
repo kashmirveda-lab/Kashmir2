@@ -822,9 +822,8 @@ function computeOrderTotals(items, couponCode, pincode) {
   }
 
   const taxableNet = Math.max(0, subtotal - discountAmount);
-  // Prices are GST-inclusive; compute GST component cleanly for GST tax invoices
-  const gstRate = settings.gstRatePercent || 12;
-  const gstAmount = Math.round(taxableNet - taxableNet / (1 + gstRate / 100));
+  // Bills are currently generated without GST
+  const gstAmount = 0;
   const totalAmount = taxableNet + shippingCharge;
 
   return {
@@ -872,7 +871,7 @@ function createOrderRecord(params) {
   const orderId = customId || uid('ord_');
   const orderNumber = customNum || `KA-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 89999)}`;
   const now = new Date().toISOString();
-  const invoiceNumber = `INV-${orderNumber}`;
+  const invoiceNumber = `BILL-${orderNumber}`;
   const invoiceGeneratedAt = now;
 
   db.exec('BEGIN TRANSACTION');
@@ -1179,7 +1178,7 @@ function buildOrderTracking(order) {
       stage: 'processing',
       title: 'Packed at Pampore Facility',
       location: 'Pampore Fulfillment Hub, 191103',
-      detail: `Labelled for ${partner} with GST invoice & cold-chain cushioning.`,
+      detail: `Labelled for ${partner} with order bill & cold-chain cushioning.`,
       timestamp: fmtIso(8),
     },
     {

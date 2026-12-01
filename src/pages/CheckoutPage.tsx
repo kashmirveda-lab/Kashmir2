@@ -346,7 +346,7 @@ export function CheckoutPage() {
               </div>
               <div className="sm:col-span-2">
                 <label className="block text-xs font-medium text-[#5E5D57] mb-1">
-                  Email Address * (for GST invoice &amp; tracking)
+                  Email Address * (for order bill &amp; tracking)
                 </label>
                 <input
                   type="email"
@@ -661,7 +661,7 @@ export function CheckoutPage() {
 
           <p className="text-xs text-[#8A877F] flex items-center justify-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-[#243D32]" />
-            GST Tax Invoice generated automatically upon confirmation.
+            Order bill generated automatically upon confirmation.
           </p>
         </div>
       </form>
