@@ -717,15 +717,15 @@ export function HomePage() {
       </section>
 
       {/* 9. Artisans, Watch & Shop Video Reels, Pan-India Network & Clinical Guidance */}
-      <section className="bg-white py-16 sm:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
+      <section className="bg-white py-14 sm:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
           <Artisans />
 
-          <div className="pt-14 border-t border-[#DCE5E8]">
+          <div className="pt-10 border-t border-[#DCE5E8]">
             <ValleyVideoGallery />
           </div>
 
-          <div className="pt-14 border-t border-[#DCE5E8]">
+          <div className="pt-10 border-t border-[#DCE5E8]">
             <IndiaDeliveryMap />
           </div>
 
