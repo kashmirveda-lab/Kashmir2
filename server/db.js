@@ -800,6 +800,94 @@ function ensureProductMediaEnriched() {
   }
 
   const seedReviewsByProduct = {
+    prod_mongra_saffron: [
+      {
+        id: "rev_01",
+        name: "Meera Kapoor · New Delhi",
+        rating: 5,
+        title: "Unmistakable Pampore aroma within seconds",
+        comment: "Just three strands turned warm milk deep golden-amber within ten minutes. No broken yellow tips at all—clearly genuine Grade-A1 Mongra.",
+        daysAgo: 3
+      },
+      {
+        id: "rev_mongra_02",
+        name: "Siddharth Rao · Bengaluru",
+        rating: 5,
+        title: "Dense crimson stigmas and verified ISO potency",
+        comment: "Used it both in evening saffron milk and festive biryani. The floral honey-like aroma fills the kitchen immediately.",
+        daysAgo: 8
+      },
+      {
+        id: "rev_mongra_03",
+        name: "Priya Nambiar · Kochi",
+        rating: 4,
+        title: "Glass apothecary jar preserves freshness well",
+        comment: "Packed neatly in thick tinted glass with batch harvest details. A small pinch goes a very long way.",
+        daysAgo: 15
+      }
+    ],
+    prod_himalayan_shilajit: [
+      {
+        id: "rev_02",
+        name: "Dr. Vikramjit Singh · Chandigarh",
+        rating: 5,
+        title: "Clean lab profile and authentic resin consistency",
+        comment: "Dissolves cleanly in lukewarm water with zero grit or synthetic smell. The Triphala purification makes a noticeable difference in daily energy.",
+        daysAgo: 2
+      },
+      {
+        id: "rev_shilajit_02",
+        name: "Karanveer Mehta · Mumbai",
+        rating: 5,
+        title: "Steady morning focus without caffeine crash",
+        comment: "Taking a pea-sized drop in warm water before my morning walk has improved my stamina and afternoon focus considerably.",
+        daysAgo: 9
+      },
+      {
+        id: "rev_shilajit_03",
+        name: "Anirudh Joshi · Pune",
+        rating: 4,
+        title: "Genuine resin texture with copper spoon included",
+        comment: "Thick, glossy resin that softens nicely with warmth and dissolves completely without residue.",
+        daysAgo: 16
+      }
+    ],
+    prod_white_sulai_honey: [
+      {
+        id: "rev_03",
+        name: "Ananya Deshmukh · Pune",
+        rating: 5,
+        title: "Creamy floral texture unlike store honey",
+        comment: "We replaced refined sugar in our morning Kahwa with White Sulai honey. Delicate herbal notes and gently crystallized exactly like raw honey should.",
+        daysAgo: 4
+      },
+      {
+        id: "rev_sulai_02",
+        name: "Nikhil Sharma · Jaipur",
+        rating: 5,
+        title: "Smooth, naturally thick & great for throat care",
+        comment: "Mild floral sweetness with zero overpowering syrup taste. My whole family takes a spoonful with warm water every winter morning.",
+        daysAgo: 11
+      }
+    ],
+    prod_mamra_almonds: [
+      {
+        id: "rev_mamra_01",
+        name: "Dr. Aditi Kulkarni · Mumbai",
+        rating: 5,
+        title: "Rich natural oil when soaked overnight",
+        comment: "These genuine Kashmiri Mamra kernels are noticeably sweeter and higher in natural oil than standard California almonds. Easy to peel after soaking.",
+        daysAgo: 5
+      },
+      {
+        id: "rev_mamra_02",
+        name: "Harshvardhan Patel · Ahmedabad",
+        rating: 5,
+        title: "Crisp, fresh harvest with zero bitter nuts",
+        comment: "Every single kernel in the 500g jar tasted fresh and crunchy. Great daily brain and energy snack for children and elders alike.",
+        daysAgo: 10
+      }
+    ],
     prod_kashmiri_kehwa_sugarfree: [
       {
         id: "rev_kehwa_sf_01",
@@ -852,6 +940,14 @@ function ensureProductMediaEnriched() {
         title: "Perfect wellness gift set",
         comment: "Bought the Sugar-Free Kehwa Tin + Raw Sulai Honey combo for my in-laws. Both came securely packed and taste ultra fresh.",
         daysAgo: 5
+      },
+      {
+        id: "rev_kehwa_duo_02",
+        name: "Vivek Chatterjee · Kolkata",
+        rating: 5,
+        title: "Ideal morning immunity pairing",
+        comment: "Drizzling raw Sulai honey into the saffron kehwa after it cools slightly has become our daily monsoon & winter ritual.",
+        daysAgo: 13
       }
     ],
     prod_sea_buckthorn_juice: [
@@ -862,6 +958,184 @@ function ensureProductMediaEnriched() {
         title: "Tangy, pure, and zero added sugar",
         comment: "You can taste the wild Ladakh berry tartness immediately. Taking 25ml every morning in water has made a noticeable difference in skin hydration and energy.",
         daysAgo: 7
+      },
+      {
+        id: "rev_sbj_02",
+        name: "Ritu Khanna · New Delhi",
+        rating: 5,
+        title: "Fresh Leh harvest quality in dark glass bottle",
+        comment: "Very concentrated cold-pressed pulp—a little diluted in lukewarm water gives a refreshing citrusy immunity shot every morning.",
+        daysAgo: 14
+      }
+    ],
+    prod_sea_buckthorn_elixir: [
+      {
+        id: "rev_sbe_01",
+        name: "Sonalika Bose · Kolkata",
+        rating: 5,
+        title: "Noticeable boost in skin radiance & recovery",
+        comment: "High in natural Vitamin C and Omega-7 without any artificial sweetness. Tastes clean and sharp when mixed with morning water.",
+        daysAgo: 6
+      },
+      {
+        id: "rev_sbe_02",
+        name: "Manish Tiwari · Lucknow",
+        rating: 4,
+        title: "Pure high-altitude pulp, great packaging",
+        comment: "Arrived tightly cushioned in bubble wrap with zero leakage. Very refreshing daily antioxidant tonic.",
+        daysAgo: 15
+      }
+    ],
+    prod_ladakh_dried_seabuckthorn: [
+      {
+        id: "rev_lds_01",
+        name: "Tenzin Wangchuk · Leh",
+        rating: 5,
+        title: "Clean sun-dried whole Leh berries",
+        comment: "Whole tangy berries with zero dust or stems. We steep a teaspoon in hot herbal tea or soak overnight for smoothies.",
+        daysAgo: 5
+      },
+      {
+        id: "rev_lds_02",
+        name: "Pooja Sood · Shimla",
+        rating: 5,
+        title: "Bright natural tartness and long shelf life",
+        comment: "Adds an instant Vitamin-C lift to our evening kahwa and warm herbal infusions.",
+        daysAgo: 11
+      }
+    ],
+    prod_ashwagandha_root: [
+      {
+        id: "rev_ash_01",
+        name: "Gaurav Bansal · Noida",
+        rating: 5,
+        title: "Finely stone-ground and deeply calming",
+        comment: "Half a teaspoon in warm milk with saffron before sleep has really improved my rest quality after stressful workdays.",
+        daysAgo: 4
+      },
+      {
+        id: "rev_ash_02",
+        name: "Deepika Menon · Hyderabad",
+        rating: 4,
+        title: "Earthy pure root churna without fillers",
+        comment: "Clean aroma and very smooth texture that blends easily into warm almond milk.",
+        daysAgo: 10
+      }
+    ],
+    prod_almond_saffron_oil: [
+      {
+        id: "rev_aso_01",
+        name: "Aishwarya Reddy · Hyderabad",
+        rating: 5,
+        title: "Deeply nourishing wood-pressed facial & scalp oil",
+        comment: "Absorbs quickly without feeling sticky. Using two drops at night leaves skin soft and luminous by morning.",
+        daysAgo: 3
+      },
+      {
+        id: "rev_aso_02",
+        name: "Nandini Sen · Kolkata",
+        rating: 5,
+        title: "Genuine nutty cold-pressed aroma",
+        comment: "Wonderful for winter dryness and gentle baby massage too. Zero artificial fragrance.",
+        daysAgo: 12
+      }
+    ],
+    prod_snow_walnuts: [
+      {
+        id: "rev_wal_01",
+        name: "Rajeshwar Singh · Dehradun",
+        rating: 5,
+        title: "Light-colored milky halves with zero bitterness",
+        comment: "Vacuum-sealed crisp Kashmiri walnut halves that taste creamy right out of the pack. Best harvest quality I have ordered online.",
+        daysAgo: 6
+      },
+      {
+        id: "rev_wal_02",
+        name: "Shruti Agarwal · Surat",
+        rating: 4,
+        title: "Fresh, oily and crunchy kernels",
+        comment: "Cleanly sorted halves with minimal broken pieces. Great for daily morning nutrition.",
+        daysAgo: 13
+      }
+    ],
+    prod_acacia_honey: [
+      {
+        id: "rev_aca_01",
+        name: "Farid Ahmad · Srinagar",
+        rating: 5,
+        title: "Crystal clear liquid honey that stays runny",
+        comment: "Delicate light sweetness that pairs wonderfully with green tea and oats without overpowering flavors.",
+        daysAgo: 7
+      },
+      {
+        id: "rev_aca_02",
+        name: "Lavanya Krishnan · Coimbatore",
+        rating: 5,
+        title: "Tested pure and light on digestion",
+        comment: "Clean glass jar packaging and genuinely raw flavor. My kids love it drizzled over morning fruit.",
+        daysAgo: 16
+      }
+    ],
+    prod_kumkumadi_oil: [
+      {
+        id: "rev_kum_01",
+        name: "Vaishali Deshpande · Nagpur",
+        rating: 5,
+        title: "Noticeable evening glow within two weeks",
+        comment: "Two drops pressed gently over damp skin at bedtime feel luxurious and balanced. You can smell real Pampore saffron and sandalwood.",
+        daysAgo: 4
+      },
+      {
+        id: "rev_kum_02",
+        name: "Ishita Roy · Mumbai",
+        rating: 5,
+        title: "Gentle, non-comedogenic Ayurvedic elixir",
+        comment: "Calm herbal formula that brightens dull patches without clogging pores.",
+        daysAgo: 11
+      }
+    ],
+    prod_saffron_ritual_box: [
+      {
+        id: "rev_box_01",
+        name: "Devika Malhotra · New Delhi",
+        rating: 5,
+        title: "Thoughtful luxury gifting box from Kashmir",
+        comment: "Sent three boxes to family elders for Diwali. The saffron, kahwa, and sulai honey inside look and taste extraordinary.",
+        daysAgo: 5
+      },
+      {
+        id: "rev_box_02",
+        name: "Pranav Joshi · Bengaluru",
+        rating: 5,
+        title: "Immaculate presentation and pure contents",
+        comment: "Well-cushioned transit box and authentic Pampore batch labels on every jar inside.",
+        daysAgo: 14
+      }
+    ],
+    prod_shilajit_4in1_wellness_combo: [
+      {
+        id: "rev_combo4_01",
+        name: "Dr. Sameer Bhat · Jammu",
+        rating: 5,
+        title: "Complete daily vitality & immunity ritual at great value",
+        comment: "Having Shilajit resin, Grade-A1 Mongra saffron, dry fruits, and Sea Buckthorn juice together makes morning & evening wellness effortless.",
+        daysAgo: 2
+      },
+      {
+        id: "rev_combo4_02",
+        name: "Rohit Verma · Indore",
+        rating: 5,
+        title: "Best ₹2,500 wellness bundle on the store",
+        comment: "Each full-size item inside is sealed cleanly with its own batch code. Huge value compared to buying each separately.",
+        daysAgo: 7
+      },
+      {
+        id: "rev_combo4_03",
+        name: "Swati Kapoor · Chandigarh",
+        rating: 4,
+        title: "Superb packaging and genuine Himalayan ingredients",
+        comment: "Bought for my parents' daily energy and immunity routine. Arrived in 3 days with glass bottles completely intact.",
+        daysAgo: 12
       }
     ]
   };
@@ -875,7 +1149,7 @@ function ensureProductMediaEnriched() {
     const prodExists = db.prepare("SELECT id FROM products WHERE id = ?").get(pid);
     if (!prodExists) continue;
     const revCount = countRevStmt.get(pid);
-    if ((revCount?.c || 0) === 0) {
+    if ((revCount?.c || 0) < 2) {
       for (const item of items) {
         const createdIso = new Date(Date.now() - item.daysAgo * 86400 * 1000).toISOString();
         insertSeedRevStmt.run(item.id, pid, item.name, item.rating, item.title, item.comment, createdIso);

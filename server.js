@@ -12,12 +12,16 @@ import {
   requireAdmin,
   requireAuth,
   setSessionCookie,
+  signGatewaySessionToken,
   signSessionToken,
+  verifyGatewaySessionToken,
   verifyPassword,
 } from './server/auth.js';
 import {
+  buildActivePublicGateways,
   getEffectivePaymentCredentials,
   getEffectiveShippingCredentials,
+  getPublicCourierDetails,
   getPublicSiteSettings,
   getSiteSettings,
   mapAddress,
@@ -37,6 +41,8 @@ import {
   mergeNotificationSettings,
   mergePaymentSettings,
   mergeShippingIntegrations,
+  sanitizeCustomCouriersList,
+  sanitizeCustomGatewaysList,
   saveNotificationCredentials,
   savePaymentCredentials,
   saveShippingCredentials,
@@ -954,11 +960,15 @@ function createOrderRecord(params) {
 
 app.get('/api/payments/config', (_req, res) => {
   const pay = getEffectivePaymentCredentials();
+  const settings = getSiteSettings();
+  const activeGateways = buildActivePublicGateways(pay, settings.paymentIntegrations);
   res.json({
     razorpayConfigured: pay.razorpayReady,
     razorpayMode: pay.razorpayMode,
     keyId: pay.razorpayReady ? pay.razorpayKeyId : null,
     codEnabled: pay.codEnabled,
+    codLimitEnabled: pay.codLimitEnabled,
+    codMinOrderAmount: pay.codMinOrderAmount,
     codMaxOrderAmount: pay.codMaxOrderAmount,
     enabledMethods: {
       cod: pay.codEnabled,
@@ -967,7 +977,166 @@ app.get('/api/payments/config', (_req, res) => {
       netbanking: pay.razorpayReady && pay.netbankingEnabled,
       wallet: pay.razorpayReady && pay.walletEnabled,
     },
+    activeGateways,
   });
+});
+
+app.post('/api/payments/gateway/create-session', (req, res) => {
+  try {
+    const { gatewayId, items, couponCode, shippingAddress } = req.body || {};
+    const cleanGatewayId = String(gatewayId || '').trim();
+    if (!cleanGatewayId) {
+      res.status(400).json({ error: 'Select a valid payment gateway.' });
+      return;
+    }
+
+    const pay = getEffectivePaymentCredentials();
+    const settings = getSiteSettings();
+    const activeGateways = buildActivePublicGateways(pay, settings.paymentIntegrations);
+    const chosen = activeGateways.find((g) => g.id === cleanGatewayId);
+    if (!chosen || chosen.kind === 'razorpay') {
+      res.status(400).json({ error: 'Selected payment gateway is inactive or unavailable.' });
+      return;
+    }
+
+    const { totalAmount, validatedItems } = computeOrderTotals(
+      items,
+      couponCode,
+      shippingAddress?.pincode
+    );
+
+    const gatewayOrderId = `GW-${chosen.providerCode.toUpperCase()}-${Date.now()}`;
+    const itemsHash = crypto
+      .createHash('sha256')
+      .update(
+        JSON.stringify(
+          validatedItems.map((i) => ({ id: i.productId, v: i.variantLabel, q: i.quantity }))
+        )
+      )
+      .digest('hex')
+      .slice(0, 16);
+
+    const customCfg = (settings.paymentIntegrations?.customGateways || []).find(
+      (g) => g.id === chosen.id
+    );
+
+    const sessionToken = signGatewaySessionToken({
+      gatewayId: chosen.id,
+      gatewayName: chosen.name,
+      providerCode: chosen.providerCode,
+      gatewayOrderId,
+      amount: totalAmount,
+      itemsHash,
+    });
+
+    res.json({
+      gatewayId: chosen.id,
+      gatewayName: chosen.name,
+      providerCode: chosen.providerCode,
+      mode: chosen.mode,
+      gatewayOrderId,
+      amount: totalAmount,
+      currency: 'INR',
+      sessionToken,
+      checkoutUrl: chosen.checkoutUrl || null,
+      publicKey: customCfg?.publicKey || null,
+    });
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : 'Unable to start payment session.' });
+  }
+});
+
+app.post('/api/payments/gateway/verify', (req, res) => {
+  const {
+    sessionToken,
+    gatewayOrderId,
+    gatewayTransactionId,
+    shippingAddress,
+    items,
+    couponCode,
+    sessionId,
+  } = req.body || {};
+
+  if (!sessionToken || !gatewayOrderId || !gatewayTransactionId) {
+    res.status(400).json({ error: 'Missing payment verification details.' });
+    return;
+  }
+
+  if (
+    !shippingAddress?.fullName ||
+    !shippingAddress?.email ||
+    !shippingAddress?.phone ||
+    !shippingAddress?.line1 ||
+    !shippingAddress?.city ||
+    !shippingAddress?.state ||
+    !shippingAddress?.pincode
+  ) {
+    res.status(400).json({ error: 'Complete shipping address and contact details are required.' });
+    return;
+  }
+
+  const parsedToken = verifyGatewaySessionToken(sessionToken);
+  if (!parsedToken || parsedToken.gatewayOrderId !== String(gatewayOrderId)) {
+    res.status(400).json({ error: 'Invalid or expired payment gateway verification token.' });
+    return;
+  }
+
+  const pay = getEffectivePaymentCredentials();
+  const settings = getSiteSettings();
+  const activeGateways = buildActivePublicGateways(pay, settings.paymentIntegrations);
+  const chosen = activeGateways.find((g) => g.id === parsedToken.gatewayId);
+  if (!chosen) {
+    res.status(400).json({ error: 'This payment gateway was disabled before verification completed.' });
+    return;
+  }
+
+  try {
+    const { totalAmount, validatedItems } = computeOrderTotals(
+      items || [],
+      couponCode,
+      shippingAddress.pincode
+    );
+    const itemsHash = crypto
+      .createHash('sha256')
+      .update(
+        JSON.stringify(
+          validatedItems.map((i) => ({ id: i.productId, v: i.variantLabel, q: i.quantity }))
+        )
+      )
+      .digest('hex')
+      .slice(0, 16);
+
+    if (Number(parsedToken.amount) !== Number(totalAmount) || parsedToken.itemsHash !== itemsHash) {
+      res.status(400).json({ error: 'Cart items or order total changed during payment. Please retry.' });
+      return;
+    }
+
+    const cleanTxId = String(gatewayTransactionId).trim().slice(0, 120);
+    if (cleanTxId.length < 4) {
+      res.status(400).json({ error: 'Enter a valid gateway / UPI transaction reference.' });
+      return;
+    }
+
+    const order = createOrderRecord({
+      userId: req.session?.userId || null,
+      shippingAddress,
+      items: items || [],
+      couponCode,
+      paymentMethod: chosen.providerCode || chosen.id,
+      paymentStatus: 'paid',
+      razorpayOrderId: String(gatewayOrderId),
+      razorpayPaymentId: cleanTxId,
+      sessionId,
+    });
+    void triggerOrderStatusNotificationHook({
+      order,
+      previousStatus: 'new',
+      newStatus: order.orderStatus,
+    });
+    res.status(201).json({ order });
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : 'Order creation failed.' });
+  }
 });
 
 app.post('/api/payments/razorpay/create-order', async (req, res) => {
@@ -1107,11 +1276,19 @@ app.post('/api/orders', (req, res) => {
     }
 
     const { totalAmount } = computeOrderTotals(items || [], couponCode, shippingAddress.pincode);
-    if (pay.codMaxOrderAmount > 0 && totalAmount > pay.codMaxOrderAmount) {
-      res.status(400).json({
-        error: `Cash on Delivery is available only for orders up to ₹${pay.codMaxOrderAmount.toLocaleString('en-IN')}. Please pay online for higher-value orders.`,
-      });
-      return;
+    if (pay.codLimitEnabled) {
+      if (pay.codMinOrderAmount > 0 && totalAmount < pay.codMinOrderAmount) {
+        res.status(400).json({
+          error: `Cash on Delivery is available on orders of ₹${pay.codMinOrderAmount.toLocaleString('en-IN')} or above. Please pay online or add more items.`,
+        });
+        return;
+      }
+      if (pay.codMaxOrderAmount > 0 && totalAmount > pay.codMaxOrderAmount) {
+        res.status(400).json({
+          error: `Cash on Delivery is available only for orders up to ₹${pay.codMaxOrderAmount.toLocaleString('en-IN')}. Please pay online for higher-value orders.`,
+        });
+        return;
+      }
     }
 
     const order = createOrderRecord({
@@ -1217,6 +1394,18 @@ function buildOrderTracking(order) {
       ? 'Gundbal Dispatch Facility, Pampore, J&K'
       : 'Order Verification Queue, Pampore';
 
+  const settings = getSiteSettings();
+  const courierDetails = getPublicCourierDetails(settings.shippingIntegrations);
+  const matchingCourier = courierDetails.find(
+    (c) =>
+      c.name.toLowerCase() === partner.toLowerCase() ||
+      partner.toLowerCase().includes(c.name.toLowerCase())
+  );
+  const trackingUrl =
+    matchingCourier?.trackingUrlTemplate && order.trackingNumber
+      ? matchingCourier.trackingUrlTemplate.replace(/\{awb\}/gi, encodeURIComponent(order.trackingNumber))
+      : undefined;
+
   return {
     orderNumber: order.orderNumber,
     courierPartner: partner,
@@ -1225,7 +1414,7 @@ function buildOrderTracking(order) {
     estimatedDelivery: order.orderStatus === 'delivered' ? 'Delivered' : `By ${etaDate}`,
     progressPercent: Math.round(((idx + 1) / milestones.length) * 100),
     lastSyncedAt: new Date().toISOString(),
-    providerCode: partner.toLowerCase().includes('shiprocket')
+    providerCode: matchingCourier?.code || (partner.toLowerCase().includes('shiprocket')
       ? 'shiprocket'
       : partner.toLowerCase().includes('dtdc')
       ? 'dtdc'
@@ -1233,9 +1422,10 @@ function buildOrderTracking(order) {
       ? 'vrl'
       : partner.toLowerCase().includes('delhivery')
       ? 'delhivery'
-      : 'standard',
+      : 'standard'),
     carrierStatus: order.orderStatus.replace(/_/g, ' ').toUpperCase(),
     liveProviderSynced: false,
+    trackingUrl,
     providerMessage: 'Showing Pampore dispatch timeline. Live carrier scans sync automatically once AWB & courier API keys are active.',
     checkpoints,
   };
@@ -2485,7 +2675,9 @@ app.put('/api/admin/settings', requireAdmin, (req, res) => {
   const sanitizedPay = rawPay
     ? {
         codEnabled: rawPay.codEnabled ?? true,
-        codMaxOrderAmount: Number(rawPay.codMaxOrderAmount ?? 25000),
+        codLimitEnabled: rawPay.codLimitEnabled ?? true,
+        codMinOrderAmount: Math.max(0, Number(rawPay.codMinOrderAmount ?? 0) || 0),
+        codMaxOrderAmount: Math.max(0, Number(rawPay.codMaxOrderAmount ?? 25000) || 0),
         razorpay: {
           enabled: rawPay.razorpay?.enabled ?? true,
           mode: rawPay.razorpay?.mode === 'live' ? 'live' : 'test',
@@ -2509,6 +2701,7 @@ app.put('/api/admin/settings', requireAdmin, (req, res) => {
           merchantId: String(rawPay.paytm?.merchantId ?? ''),
           website: String(rawPay.paytm?.website ?? 'DEFAULT'),
         },
+        customGateways: sanitizeCustomGatewaysList(rawPay.customGateways),
       }
     : undefined;
 
@@ -2547,6 +2740,7 @@ app.put('/api/admin/settings', requireAdmin, (req, res) => {
           customerId: String(rawShip.indiapost?.customerId ?? ''),
           contractNumber: String(rawShip.indiapost?.contractNumber ?? ''),
         },
+        customCouriers: sanitizeCustomCouriersList(rawShip.customCouriers),
       }
     : undefined;
 
@@ -2687,6 +2881,7 @@ async function startServer() {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: {
+        allowedHosts: true,
         middlewareMode: true,
         hmr: process.env.DISABLE_HMR !== 'true',
         ws: process.env.DISABLE_HMR === 'true' ? false : { server: httpServer },

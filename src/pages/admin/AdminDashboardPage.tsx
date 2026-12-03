@@ -1024,6 +1024,12 @@ export function AdminDashboardPage() {
             {activeTab === 'orders' && (
               <AdminOrdersSection
                 orders={orders}
+                courierPartners={[
+                  ...(adminSettings?.shippingIntegrations?.customCouriers?.map((c) => c.name) || []),
+                  ...(adminSettings?.defaultShippingPartner
+                    ? [adminSettings.defaultShippingPartner]
+                    : []),
+                ]}
                 onReload={() => syncOrdersOnly(true)}
                 onOpenInvoice={(order, mode) => setInvoiceModal({ order, mode })}
                 notify={notify}

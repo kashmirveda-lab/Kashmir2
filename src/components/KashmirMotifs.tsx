@@ -11,8 +11,8 @@ export function KhatambandFrieze({
   className?: string;
   tone?: 'dark' | 'light';
 }) {
-  const strokeColor = tone === 'dark' ? '#E6AA3A' : '#B86B11';
-  const accentColor = tone === 'dark' ? '#A8253A' : '#C97A16';
+  const strokeColor = tone === 'dark' ? '#F59E0B' : '#B86B11';
+  const accentColor = tone === 'dark' ? '#A8253A' : '#00796B';
 
   return (
     <div
@@ -85,7 +85,7 @@ export function SozniPaisleyDivider({
       className={`flex items-center justify-center gap-3 sm:gap-5 select-none ${className}`}
       aria-hidden={label ? undefined : true}
     >
-      <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[#BFD0DC] to-[#C97A16]/70" />
+      <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[#BFD0DC] to-[#00796B]/70" />
 
       <div className="flex items-center gap-2.5 text-[#A8253A] shrink-0">
         {/* Left Boteh / Paisley curl */}
@@ -95,7 +95,7 @@ export function SozniPaisleyDivider({
           viewBox="0 0 24 16"
           fill="none"
           aria-hidden="true"
-          className="text-[#C97A16]"
+          className="text-[#00796B]"
         >
           <path
             d="M22 8C16 8 14 2 8 3C4 3.7 2 6.8 3.5 9.8C5 12.6 9.5 13.5 12.5 11.2C14.8 9.5 13.5 6.8 11 7.2"
@@ -129,7 +129,7 @@ export function SozniPaisleyDivider({
               y1="9"
               x2="12"
               y2="21.5"
-              stroke="#C97A16"
+              stroke="#00796B"
               strokeWidth="1.1"
               strokeLinecap="round"
             />
@@ -148,7 +148,7 @@ export function SozniPaisleyDivider({
           viewBox="0 0 24 16"
           fill="none"
           aria-hidden="true"
-          className="text-[#C97A16] scale-x-[-1]"
+          className="text-[#00796B] scale-x-[-1]"
         >
           <path
             d="M22 8C16 8 14 2 8 3C4 3.7 2 6.8 3.5 9.8C5 12.6 9.5 13.5 12.5 11.2C14.8 9.5 13.5 6.8 11 7.2"
@@ -160,7 +160,7 @@ export function SozniPaisleyDivider({
         </svg>
       </div>
 
-      <div className="flex-1 h-px bg-gradient-to-l from-transparent via-[#BFD0DC] to-[#C97A16]/70" />
+      <div className="flex-1 h-px bg-gradient-to-l from-transparent via-[#BFD0DC] to-[#00796B]/70" />
     </div>
   );
 }

@@ -878,10 +878,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             key={t.id}
             className={`pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center justify-between gap-3 transition-all ${
               t.type === 'error'
-                ? 'bg-[#1C1E1B] text-[#FAF9F6] border-red-700'
+                ? 'bg-[#00796B] text-[#F6F8F9] border-red-700'
                 : t.type === 'info'
-                ? 'bg-[#1C1E1B] text-[#FAF9F6] border-[#3B403A]'
-                : 'bg-[#243D32] text-[#FAF9F6] border-[#3B5F4E]'
+                ? 'bg-[#00796B] text-[#F6F8F9] border-[#0F4C5C]'
+                : 'bg-[#00796B] text-[#F6F8F9] border-[#0F4C5C]'
             }`}
           >
             <div className="flex items-center gap-3 min-w-0">

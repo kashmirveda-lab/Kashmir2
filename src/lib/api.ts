@@ -11,6 +11,7 @@ import type {
   OrderTrackingInfo,
   PincodeRule,
   Product,
+  PublicPaymentGatewayOption,
   Review,
   ShippingAddress,
   SiteSettings,
@@ -593,6 +594,8 @@ export const api = {
         razorpayMode?: 'test' | 'live';
         keyId: string | null;
         codEnabled?: boolean;
+        codLimitEnabled?: boolean;
+        codMinOrderAmount?: number;
         codMaxOrderAmount?: number;
         enabledMethods?: {
           cod: boolean;
@@ -601,6 +604,7 @@ export const api = {
           netbanking: boolean;
           wallet: boolean;
         };
+        activeGateways?: PublicPaymentGatewayOption[];
       }>('/api/payments/config');
     } catch {
       return {
@@ -608,11 +612,50 @@ export const api = {
         razorpayMode: 'test' as const,
         keyId: null,
         codEnabled: true,
+        codLimitEnabled: true,
+        codMinOrderAmount: 0,
         codMaxOrderAmount: 25000,
         enabledMethods: { cod: true, upi: false, card: false, netbanking: false, wallet: false },
+        activeGateways: [] as PublicPaymentGatewayOption[],
       };
     }
   },
+
+  createGatewaySession: (payload: {
+    gatewayId: string;
+    items: { productId: string; variantLabel: string; quantity: number }[];
+    couponCode?: string;
+    shippingAddress: ShippingAddress;
+  }) =>
+    request<{
+      gatewayId: string;
+      gatewayName: string;
+      providerCode: string;
+      mode: 'test' | 'live';
+      gatewayOrderId: string;
+      amount: number;
+      currency: string;
+      sessionToken: string;
+      checkoutUrl?: string | null;
+      publicKey?: string | null;
+    }>('/api/payments/gateway/create-session', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  verifyGatewayPayment: (payload: {
+    sessionToken: string;
+    gatewayOrderId: string;
+    gatewayTransactionId: string;
+    shippingAddress: ShippingAddress;
+    items: { productId: string; variantLabel: string; quantity: number }[];
+    couponCode?: string;
+    sessionId?: string;
+  }) =>
+    request<{ order: Order }>('/api/payments/gateway/verify', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 
   createRazorpayOrder: (payload: {
     items: { productId: string; variantLabel: string; quantity: number }[];
@@ -645,9 +688,12 @@ export const api = {
     couponCode?: string;
     sessionId?: string;
   }) => {
-    // Prefer Firebase Firestore when user is authenticated via Google
+    // Prefer Firebase Firestore when user is authenticated via Google, while respecting live COD limits
     if (auth.currentUser) {
-      const { products, settings } = await getFallbackCatalog();
+      const [{ products, settings }, payCfg] = await Promise.all([
+        getFallbackCatalog(),
+        api.getPaymentConfig(),
+      ]);
       const lineItems = payload.items.map((item) => {
         const product = products.find((p) => p.id === item.productId);
         if (!product) throw new Error('Cart item no longer exists.');
@@ -679,6 +725,29 @@ export const api = {
         netSubtotal >= settings.freeShippingThreshold ? 0 : settings.defaultShippingCharge;
       const totalAmount = netSubtotal + shippingCharge;
       const gstAmount = 0;
+
+      const codEnabled = payCfg.codEnabled ?? settings.publicPaymentConfig?.codEnabled ?? true;
+      if (!codEnabled) {
+        throw new Error('Cash on Delivery (COD) is currently disabled. Please pay online.');
+      }
+      const codLimitEnabled =
+        payCfg.codLimitEnabled ?? settings.publicPaymentConfig?.codLimitEnabled ?? true;
+      const codMin =
+        payCfg.codMinOrderAmount ?? settings.publicPaymentConfig?.codMinOrderAmount ?? 0;
+      const codMax =
+        payCfg.codMaxOrderAmount ?? settings.publicPaymentConfig?.codMaxOrderAmount ?? 25000;
+      if (codLimitEnabled) {
+        if (codMin > 0 && totalAmount < codMin) {
+          throw new Error(
+            `Cash on Delivery is available on orders of ₹${codMin.toLocaleString('en-IN')} or above.`
+          );
+        }
+        if (codMax > 0 && totalAmount > codMax) {
+          throw new Error(
+            `Cash on Delivery is available only for orders up to ₹${codMax.toLocaleString('en-IN')}.`
+          );
+        }
+      }
 
       const order = await createOrderInFirestore({
         shippingAddress: payload.shippingAddress,

@@ -189,21 +189,21 @@ export function ValleyVideoGallery() {
   const activeItem = captures.find((item) => item.id === selectedId) || captures[0];
 
   return (
-    <section aria-labelledby="valley-video-heading" className="space-y-10">
+    <section aria-labelledby="valley-video-heading" className="space-y-8">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="max-w-2xl">
-          <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#8F6B43]">
-            {lang === 'hi' ? 'घाटी से लाइव प्रेषण' : 'Live Valley Dispatches'}
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F172A]">
+            {lang === 'hi' ? 'देखें और खरीदें · घाटी से लाइव प्रेषण' : 'Watch & Shop · Live Valley Dispatches'}
           </p>
           <h2
             id="valley-video-heading"
-            className="font-display text-3xl sm:text-4xl font-medium text-[#1C1E1B] mt-2"
+            className="font-display text-3xl sm:text-4xl font-bold text-[#0F172A] mt-1.5"
           >
             {lang === 'hi'
               ? 'फसल वीडियो, सी बकथॉर्न जूस और बागान दृश्य'
               : 'Harvest Videos, Sea Buckthorn Juice & Valley Captures'}
           </h2>
-          <p className="text-sm sm:text-base text-[#5E5D57] mt-3 leading-relaxed">
+          <p className="text-sm sm:text-base text-[#475569] mt-2.5 leading-relaxed">
             {lang === 'hi'
               ? 'पंपोर में केसर तुड़ाई, मोंगरा ग्रेडिंग, कश्मीरी बादाम बागान के लाइव वीडियो और हमारे शुद्ध लद्दाख सी बकथॉर्न जूस की झलक देखें।'
               : 'Watch live Pampore saffron harvest & sieving videos, Kashmiri almond orchard clips, and inspect our pure Ladakh Sea Buckthorn Juice & dried berries.'}
@@ -212,17 +212,17 @@ export function ValleyVideoGallery() {
 
         <Link
           to="/shop"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#243D32] hover:text-[#1C1E1B] transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F172A] hover:underline transition-colors whitespace-nowrap shrink-0"
         >
           {lang === 'hi' ? 'सभी उत्पाद देखें' : 'Browse All Formulations'}{' '}
           <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
         {/* Main Video / Media Stage */}
-        <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#E6E2DA] rounded-xl overflow-hidden flex flex-col">
-          <div className="aspect-[16/10] bg-[#1C2521] relative overflow-hidden">
+        <div className="lg:col-span-7 bg-white border border-[#DCE5E8] rounded-xl overflow-hidden flex flex-col">
+          <div className="aspect-[16/10] bg-[#002B36] relative overflow-hidden">
             {activeItem.type === 'video' ? (
               <VideoMediaPlayer
                 key={activeItem.id}
@@ -234,15 +234,15 @@ export function ValleyVideoGallery() {
               <img
                 src={activeItem.mediaUrl}
                 alt={activeItem.title}
-                className="w-full h-full object-contain bg-[#1C2521]"
+                className="w-full h-full object-contain bg-[#002B36]"
               />
             )}
           </div>
 
-          <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[#E6E2DA]">
+          <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[#DCE5E8]">
             <div className="space-y-1.5">
-              <div className="flex items-center gap-2 text-xs text-[#5E5D57] font-medium">
-                <MapPin className="w-3.5 h-3.5 text-[#8F6B43] shrink-0" />
+              <div className="flex items-center gap-2 text-xs text-[#475569] font-medium">
+                <MapPin className="w-3.5 h-3.5 text-[#0F172A] shrink-0" />
                 <span>{activeItem.region}</span>
                 <span aria-hidden="true">·</span>
                 <span>
@@ -255,17 +255,17 @@ export function ValleyVideoGallery() {
                       : 'Field Photo'}
                 </span>
               </div>
-              <h3 className="font-display text-xl font-medium text-[#1C1E1B]">
+              <h3 className="font-display text-xl font-bold text-[#0F172A]">
                 {activeItem.title}
               </h3>
-              <p className="text-sm text-[#5E5D57] leading-relaxed max-w-xl">
+              <p className="text-sm text-[#475569] leading-relaxed max-w-xl">
                 {activeItem.caption}
               </p>
             </div>
 
             <Link
               to={activeItem.productLink}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#243D32] text-[#FAF9F6] text-xs font-medium hover:bg-[#182922] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#00796B] text-white text-xs font-semibold hover:bg-[#005B4F] transition-colors whitespace-nowrap shrink-0"
             >
               {activeItem.productLabel} <ArrowRight className="w-3.5 h-3.5" />
             </Link>
@@ -283,11 +283,11 @@ export function ValleyVideoGallery() {
                 onClick={() => setSelectedId(item.id)}
                 className={`w-full text-left p-3.5 rounded-xl border transition-colors flex items-center gap-3.5 cursor-pointer shrink-0 ${
                   isSelected
-                    ? 'bg-[#F2EFE9] border-[#243D32]'
-                    : 'bg-[#FFFFFF] border-[#E6E2DA] hover:border-[#C5BFB4]'
+                    ? 'bg-[#EEF4F3] border-[#00796B]'
+                    : 'bg-white border-[#DCE5E8] hover:border-[#CBD5E1]'
                 }`}
               >
-                <div className="relative w-20 h-14 rounded-lg overflow-hidden bg-[#1C2521] shrink-0 border border-[#E6E2DA]">
+                <div className="relative w-20 h-14 rounded-lg overflow-hidden bg-[#002B36] shrink-0 border border-[#DCE5E8]">
                   {item.type === 'video' ? (
                     <>
                       <img
@@ -295,7 +295,7 @@ export function ValleyVideoGallery() {
                         alt={item.title}
                         className="w-full h-full object-cover opacity-85"
                       />
-                      <span className="absolute inset-0 flex items-center justify-center bg-[#1C2521]/35 text-[#FAF9F6]">
+                      <span className="absolute inset-0 flex items-center justify-center bg-[#002B36]/35 text-white">
                         <Film className="w-4 h-4" />
                       </span>
                     </>
@@ -310,7 +310,7 @@ export function ValleyVideoGallery() {
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.1em] text-[#8F6B43]">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#00796B]">
                     {item.type === 'video' ? (
                       <>
                         <Film className="w-3 h-3" />
@@ -318,17 +318,17 @@ export function ValleyVideoGallery() {
                       </>
                     ) : (
                       <>
-                        <Camera className="w-3 h-3 text-[#243D32]" />
-                        <span className="text-[#243D32]">
+                        <Camera className="w-3 h-3 text-[#0F172A]" />
+                        <span className="text-[#0F172A]">
                           {lang === 'hi' ? 'फ़ील्ड चित्र' : 'Field Capture'}
                         </span>
                       </>
                     )}
                   </div>
-                  <p className="font-display text-base font-medium text-[#1C1E1B] truncate mt-0.5">
+                  <p className="font-display text-sm sm:text-base font-semibold text-[#0F172A] truncate mt-0.5">
                     {item.title}
                   </p>
-                  <p className="text-xs text-[#8A877F] truncate">{item.region}</p>
+                  <p className="text-xs text-[#64748B] truncate">{item.region}</p>
                 </div>
               </button>
             );

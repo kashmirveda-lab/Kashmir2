@@ -48,30 +48,30 @@ export function CartPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
-      <h1 className="font-display text-4xl font-medium text-[#1C1E1B] mb-8">Shopping Cart</h1>
+      <h1 className="font-display text-4xl font-medium text-[#0F172A] mb-8">Shopping Cart</h1>
 
       {cart.length === 0 ? (
-        <div className="bg-[#FFFFFF] border border-[#E6E2DA] rounded-xl p-12 text-center">
-          <ShoppingCart className="w-10 h-10 text-[#8A877F] mx-auto mb-3 stroke-[1.5]" />
-          <h2 className="font-display text-2xl font-medium text-[#1C1E1B]">Your cart is currently empty</h2>
-          <p className="text-sm text-[#5E5D57] mt-1.5">
+        <div className="bg-[#FFFFFF] border border-[#DCE5E8] rounded-xl p-12 text-center">
+          <ShoppingCart className="w-10 h-10 text-[#64748B] mx-auto mb-3 stroke-[1.5]" />
+          <h2 className="font-display text-2xl font-medium text-[#0F172A]">Your cart is currently empty</h2>
+          <p className="text-sm text-[#475569] mt-1.5">
             Discover GI-tagged Pampore saffron, pure Himalayan Shilajit, and raw Kashmiri honeys.
           </p>
           <Link
             to="/shop"
-            className="inline-block mt-6 px-6 py-3 bg-[#243D32] hover:bg-[#182922] text-[#FAF9F6] text-sm font-medium rounded-lg transition-colors"
+            className="inline-block mt-6 px-6 py-3 bg-[#00796B] hover:bg-[#005B4F] text-[#F6F8F9] text-sm font-medium rounded-lg transition-colors"
           >
             Continue Shopping
           </Link>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          <div className="lg:col-span-8 bg-[#FFFFFF] border border-[#E6E2DA] rounded-xl divide-y divide-[#E6E2DA]">
+          <div className="lg:col-span-8 bg-[#FFFFFF] border border-[#DCE5E8] rounded-xl divide-y divide-[#DCE5E8]">
             {cart.map((item) => (
               <div key={item.sku} className="p-6 flex flex-col sm:flex-row sm:items-center gap-5">
                 <Link
                   to={`/product/${item.slug}`}
-                  className="w-24 h-20 rounded-lg bg-[#F2EFE9] overflow-hidden shrink-0 border border-[#E6E2DA]"
+                  className="w-24 h-20 rounded-lg bg-[#EEF4F3] overflow-hidden shrink-0 border border-[#DCE5E8]"
                 >
                   <img
                     src={item.image}
@@ -83,19 +83,19 @@ export function CartPage() {
                 <div className="flex-1 min-w-0">
                   <Link
                     to={`/product/${item.slug}`}
-                    className="font-display text-lg font-medium text-[#1C1E1B] hover:text-[#243D32]"
+                    className="font-display text-lg font-medium text-[#0F172A] hover:text-[#00796B]"
                   >
                     {item.name}
                   </Link>
-                  <p className="text-xs text-[#8A877F] mt-0.5">
+                  <p className="text-xs text-[#64748B] mt-0.5">
                     {item.variantLabel} · <span className="font-mono">{item.sku}</span>
                   </p>
-                  <p className="text-sm font-semibold text-[#1C1E1B] mt-1 tabular-nums">
+                  <p className="text-sm font-semibold text-[#0F172A] mt-1 tabular-nums">
                     {formatINR(item.price)}
                   </p>
                 </div>
                 <div className="flex items-center justify-between sm:justify-end gap-5">
-                  <div className="inline-flex items-center border border-[#E6E2DA] rounded-lg bg-[#FAF9F6]">
+                  <div className="inline-flex items-center border border-[#DCE5E8] rounded-lg bg-[#F6F8F9]">
                     <button
                       type="button"
                       onClick={() => updateCartQty(item.sku, item.quantity - 1)}
@@ -121,7 +121,7 @@ export function CartPage() {
                     type="button"
                     onClick={() => removeFromCart(item.sku)}
                     aria-label="Remove item"
-                    className="text-[#8A877F] hover:text-red-700 p-1 cursor-pointer"
+                    className="text-[#64748B] hover:text-red-700 p-1 cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -130,28 +130,28 @@ export function CartPage() {
             ))}
           </div>
 
-          <div className="lg:col-span-4 bg-[#FFFFFF] border border-[#E6E2DA] rounded-xl p-7 space-y-5">
-            <h2 className="font-display text-2xl font-medium text-[#1C1E1B]">Order Summary</h2>
+          <div className="lg:col-span-4 bg-[#FFFFFF] border border-[#DCE5E8] rounded-xl p-7 space-y-5">
+            <h2 className="font-display text-2xl font-medium text-[#0F172A]">Order Summary</h2>
 
             {/* Auto-applied festival promo indicator */}
             {festival && (
-              <div className="p-3.5 rounded-lg bg-[#FAF9F6] border border-[#E6E2DA] text-xs space-y-1.5">
+              <div className="p-3.5 rounded-lg bg-[#F6F8F9] border border-[#DCE5E8] text-xs space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium text-[#1C1E1B] inline-flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#8F6B43]" />
+                  <span className="font-medium text-[#0F172A] inline-flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#00796B]" />
                     {lang === 'hi' ? festival.nameHi : festival.nameEn}
                   </span>
-                  <span className="font-mono font-semibold text-[#243D32]">{festival.code}</span>
+                  <span className="font-mono font-semibold text-[#0F172A]">{festival.code}</span>
                 </div>
                 {activePromoCode === festival.code ? (
                   discount > 0 ? (
-                    <p className="text-[#243D32] font-medium">
+                    <p className="text-[#0F172A] font-medium">
                       {lang === 'hi'
                         ? `स्वतः ${festival.discountPercent}% त्यौहार छूट लागू (-${formatINR(discount)})`
                         : `${festival.discountPercent}% auto festival discount applied (-${formatINR(discount)})`}
                     </p>
                   ) : promoRemainingForMin > 0 ? (
-                    <p className="text-[#5E5D57]">
+                    <p className="text-[#475569]">
                       {lang === 'hi'
                         ? `कोड स्वतः लागू होगा: ₹${promoRemainingForMin} और जोड़ें`
                         : `Add ${formatINR(promoRemainingForMin)} more to unlock automatic ${festival.discountPercent}% off`}
@@ -161,7 +161,7 @@ export function CartPage() {
                   <button
                     type="button"
                     onClick={restoreAutoFestivalPromo}
-                    className="text-[#243D32] font-medium underline cursor-pointer"
+                    className="text-[#0F172A] font-medium underline cursor-pointer"
                   >
                     {lang === 'hi'
                       ? `स्वतः त्यौहार कोड ${festival.code} पुनः लागू करें`
@@ -173,58 +173,58 @@ export function CartPage() {
 
             <form onSubmit={handleApplyCoupon} className="flex gap-2">
               <div className="relative flex-1">
-                <Tag className="w-3.5 h-3.5 text-[#8A877F] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Tag className="w-3.5 h-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value)}
                   placeholder={festival ? `Code (e.g. ${festival.code}, PAMPORE10)` : 'Coupon (e.g. PAMPORE10)'}
-                  className="w-full pl-8 pr-3 py-2 text-xs font-mono uppercase bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                  className="w-full pl-8 pr-3 py-2 text-xs font-mono uppercase bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
                 />
               </div>
               <button
                 type="submit"
-                className="px-4 py-2 text-xs font-medium border border-[#E6E2DA] text-[#1C1E1B] rounded-lg hover:bg-[#F2EFE9] cursor-pointer"
+                className="px-4 py-2 text-xs font-medium border border-[#DCE5E8] text-[#0F172A] rounded-lg hover:bg-[#EEF4F3] cursor-pointer"
               >
                 Apply
               </button>
             </form>
 
             {activePromoCode && (
-              <div className="flex items-center justify-between text-xs text-[#5E5D57]">
+              <div className="flex items-center justify-between text-xs text-[#475569]">
                 <span>
-                  Active Code: <strong className="font-mono text-[#243D32]">{activePromoCode}</strong>
+                  Active Code: <strong className="font-mono text-[#0F172A]">{activePromoCode}</strong>
                   {promoIsAutoFestival ? ' (Festival Auto)' : appliedPromoCoupon ? ` (${appliedPromoCoupon.discountValue}% off)` : ''}
                 </span>
                 <button
                   type="button"
                   onClick={clearPromoCode}
                   aria-label="Remove promo code"
-                  className="inline-flex items-center gap-1 text-[#8A877F] hover:text-red-700 cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[#64748B] hover:text-red-700 cursor-pointer"
                 >
                   <X className="w-3 h-3" /> Remove
                 </button>
               </div>
             )}
 
-            <div className="space-y-2.5 text-sm border-t border-[#E6E2DA] pt-4">
+            <div className="space-y-2.5 text-sm border-t border-[#DCE5E8] pt-4">
               <div className="flex justify-between">
-                <span className="text-[#5E5D57]">Subtotal</span>
+                <span className="text-[#475569]">Subtotal</span>
                 <span className="tabular-nums font-medium">{formatINR(cartSubtotal)}</span>
               </div>
               {discount > 0 && (
-                <div className="flex justify-between text-[#243D32] font-medium">
+                <div className="flex justify-between text-[#0F172A] font-medium">
                   <span>Discount ({activePromoCode})</span>
                   <span className="tabular-nums">-{formatINR(discount)}</span>
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-[#5E5D57]">Estimated Shipping</span>
+                <span className="text-[#475569]">Estimated Shipping</span>
                 <span className="tabular-nums font-medium">
                   {shipping === 0 ? 'FREE' : formatINR(shipping)}
                 </span>
               </div>
-              <div className="flex justify-between pt-3 border-t border-[#E6E2DA] text-base font-semibold">
+              <div className="flex justify-between pt-3 border-t border-[#DCE5E8] text-base font-semibold">
                 <span>Total</span>
                 <span className="tabular-nums">{formatINR(total)}</span>
               </div>
@@ -235,7 +235,7 @@ export function CartPage() {
               onClick={() =>
                 navigate('/checkout', { state: { couponCode: activePromoCode || '' } })
               }
-              className="w-full py-3.5 bg-[#243D32] text-[#FAF9F6] text-sm font-medium rounded-lg hover:bg-[#182922] inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              className="w-full py-3.5 bg-[#00796B] text-[#F6F8F9] text-sm font-medium rounded-lg hover:bg-[#005B4F] inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
             >
               Proceed to Checkout <ArrowRight className="w-4 h-4" />
             </button>
@@ -252,23 +252,23 @@ export function WishlistPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
-      <div className="border-b border-[#E6E2DA] pb-6 mb-10">
-        <h1 className="font-display text-4xl font-medium text-[#1C1E1B]">Your Wishlist</h1>
-        <p className="text-sm text-[#5E5D57] mt-1.5">
+      <div className="border-b border-[#DCE5E8] pb-6 mb-10">
+        <h1 className="font-display text-4xl font-medium text-[#0F172A]">Your Wishlist</h1>
+        <p className="text-sm text-[#475569] mt-1.5">
           Saved Ayurvedic formulations for your daily Himalayan ritual.
         </p>
       </div>
 
       {saved.length === 0 ? (
-        <div className="bg-[#FFFFFF] border border-[#E6E2DA] rounded-xl p-12 text-center">
-          <Heart className="w-10 h-10 text-[#8A877F] mx-auto mb-3 stroke-[1.5]" />
-          <h2 className="font-display text-2xl font-medium text-[#1C1E1B]">No saved products yet</h2>
-          <p className="text-sm text-[#5E5D57] mt-1">
+        <div className="bg-[#FFFFFF] border border-[#DCE5E8] rounded-xl p-12 text-center">
+          <Heart className="w-10 h-10 text-[#64748B] mx-auto mb-3 stroke-[1.5]" />
+          <h2 className="font-display text-2xl font-medium text-[#0F172A]">No saved products yet</h2>
+          <p className="text-sm text-[#475569] mt-1">
             Tap the heart icon on any product to save it here.
           </p>
           <Link
             to="/shop"
-            className="inline-block mt-6 px-6 py-3 bg-[#243D32] hover:bg-[#182922] text-[#FAF9F6] text-sm font-medium rounded-lg transition-colors"
+            className="inline-block mt-6 px-6 py-3 bg-[#00796B] hover:bg-[#005B4F] text-[#F6F8F9] text-sm font-medium rounded-lg transition-colors"
           >
             Browse Formulations
           </Link>

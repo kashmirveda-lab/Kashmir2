@@ -60,13 +60,13 @@ export function WholesalePage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
         <div className="lg:col-span-5 space-y-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8F6B43]">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#00796B]">
             B2B Trade &amp; Export Desk
           </p>
-          <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-[#1C1E1B] leading-tight">
+          <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-[#0F172A] leading-tight">
             Wholesale, Bulk &amp; Private Label Partnerships
           </h1>
-          <p className="text-sm sm:text-base text-[#5E5D57] leading-relaxed">
+          <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
             Partner directly with our Gundbal, Pampore harvest facility for retail pharmacies, luxury hotels, Ayurvedic clinics, corporate gifting, and custom private-label formulations.
           </p>
 
@@ -90,19 +90,19 @@ export function WholesalePage() {
             ].map((item) => (
               <div
                 key={item.title}
-                className="p-5 rounded-xl bg-white border border-[#E6E2DA] flex items-start gap-3.5"
+                className="p-5 rounded-xl bg-white border border-[#DCE5E8] flex items-start gap-3.5"
               >
-                <item.icon className="w-5 h-5 text-[#243D32] shrink-0 mt-0.5" />
+                <item.icon className="w-5 h-5 text-[#0F172A] shrink-0 mt-0.5" />
                 <div>
-                  <h2 className="text-sm font-semibold text-[#1C1E1B]">{item.title}</h2>
-                  <p className="text-xs text-[#5E5D57] mt-1 leading-relaxed">{item.desc}</p>
+                  <h2 className="text-sm font-semibold text-[#0F172A]">{item.title}</h2>
+                  <p className="text-xs text-[#475569] mt-1 leading-relaxed">{item.desc}</p>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="p-5 rounded-xl bg-[#243D32] text-[#FAF9F6] text-xs space-y-1">
-            <p className="font-semibold text-[#DFC69E]">Direct Trade Desk</p>
+          <div className="p-5 rounded-xl bg-[#00796B] text-[#F6F8F9] text-xs space-y-1">
+            <p className="font-semibold text-[#7DD3C0]">Direct Trade Desk</p>
             <p>{settings.address}</p>
             <p className="font-mono">
               {settings.phone} · {settings.supportEmail}
@@ -110,16 +110,16 @@ export function WholesalePage() {
           </div>
         </div>
 
-        <div className="lg:col-span-7 bg-white border border-[#E6E2DA] rounded-xl p-6 sm:p-8">
-          <h2 className="font-display text-3xl font-semibold text-[#1C1E1B] mb-2">
+        <div className="lg:col-span-7 bg-white border border-[#DCE5E8] rounded-xl p-6 sm:p-8">
+          <h2 className="font-display text-3xl font-semibold text-[#0F172A] mb-2">
             Submit Trade Enquiry
           </h2>
-          <p className="text-xs text-[#5E5D57] mb-6">
+          <p className="text-xs text-[#475569] mb-6">
             Select your partnership type and share required products &amp; monthly volume.
           </p>
 
           {submittedId && (
-            <div className="mb-6 p-4 rounded-xl bg-[#F2EFE9] border border-[#E6E2DA] flex items-start gap-3 text-sm text-[#243D32]">
+            <div className="mb-6 p-4 rounded-xl bg-[#EEF4F3] border border-[#DCE5E8] flex items-start gap-3 text-sm text-[#0F172A]">
               <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold">Enquiry Logged Successfully</p>
@@ -132,7 +132,7 @@ export function WholesalePage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-[#5E5D57] mb-2">
+              <label className="block text-xs font-medium text-[#475569] mb-2">
                 Enquiry Category *
               </label>
               <div className="flex flex-wrap gap-2">
@@ -143,8 +143,8 @@ export function WholesalePage() {
                     onClick={() => setForm({ ...form, enquiryType: t.id })}
                     className={`px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                       form.enquiryType === t.id
-                        ? 'bg-[#243D32] text-[#FAF9F6] border-[#243D32]'
-                        : 'bg-[#FAF9F6] text-[#1C1E1B] border-[#E6E2DA]'
+                        ? 'bg-[#00796B] text-[#F6F8F9] border-[#00796B]'
+                        : 'bg-[#F6F8F9] text-[#0F172A] border-[#DCE5E8]'
                     }`}
                   >
                     {t.label}
@@ -155,7 +155,7 @@ export function WholesalePage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-[#5E5D57] mb-1">
+                <label className="block text-xs font-medium text-[#475569] mb-1">
                   Business / Store Name *
                 </label>
                 <input
@@ -164,11 +164,11 @@ export function WholesalePage() {
                   value={form.businessName}
                   onChange={(e) => setForm({ ...form, businessName: e.target.value })}
                   placeholder="e.g. Veda Apothecary LLP"
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#5E5D57] mb-1">
+                <label className="block text-xs font-medium text-[#475569] mb-1">
                   Contact Person Name *
                 </label>
                 <input
@@ -176,11 +176,11 @@ export function WholesalePage() {
                   required
                   value={form.contactName}
                   onChange={(e) => setForm({ ...form, contactName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#5E5D57] mb-1">
+                <label className="block text-xs font-medium text-[#475569] mb-1">
                   Phone / WhatsApp Number *
                 </label>
                 <input
@@ -188,11 +188,11 @@ export function WholesalePage() {
                   required
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#5E5D57] mb-1">
+                <label className="block text-xs font-medium text-[#475569] mb-1">
                   Business Email *
                 </label>
                 <input
@@ -200,14 +200,14 @@ export function WholesalePage() {
                   required
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-[#5E5D57] mb-1">
+                <label className="block text-xs font-medium text-[#475569] mb-1">
                   Required Products *
                 </label>
                 <input
@@ -216,11 +216,11 @@ export function WholesalePage() {
                   value={form.requiredProducts}
                   onChange={(e) => setForm({ ...form, requiredProducts: e.target.value })}
                   placeholder="e.g. Mongra Saffron, Shilajit, Raw Honey"
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#5E5D57] mb-1">
+                <label className="block text-xs font-medium text-[#475569] mb-1">
                   Required Quantity *
                 </label>
                 <input
@@ -229,13 +229,13 @@ export function WholesalePage() {
                   value={form.requiredQuantity}
                   onChange={(e) => setForm({ ...form, requiredQuantity: e.target.value })}
                   placeholder="e.g. 5 kg or 200 jars / month"
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#5E5D57] mb-1">
+              <label className="block text-xs font-medium text-[#475569] mb-1">
                 Additional Requirements / Packaging Notes
               </label>
               <textarea
@@ -243,12 +243,12 @@ export function WholesalePage() {
                 value={form.message}
                 onChange={(e) => setForm({ ...form, message: e.target.value })}
                 placeholder="Share target delivery city, private-label branding needs, or GST billing details..."
-                className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
               />
             </div>
 
             {needsGoogle && !user && (
-              <div className="p-3 rounded-lg bg-[#FAF9F6] border border-[#E6E2DA] text-xs text-[#1C1E1B] flex flex-wrap items-center justify-between gap-2">
+              <div className="p-3 rounded-lg bg-[#F6F8F9] border border-[#DCE5E8] text-xs text-[#0F172A] flex flex-wrap items-center justify-between gap-2">
                 <span>Sign in with Google to submit your B2B trade enquiry directly.</span>
                 <button
                   type="button"
@@ -261,7 +261,7 @@ export function WholesalePage() {
                       notify(err instanceof Error ? err.message : 'Google sign-in failed', 'error');
                     }
                   }}
-                  className="px-3 py-1.5 rounded-lg bg-[#243D32] text-[#FAF9F6] font-medium cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-[#00796B] text-[#F6F8F9] font-medium cursor-pointer"
                 >
                   Continue with Google
                 </button>
@@ -271,7 +271,7 @@ export function WholesalePage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3.5 bg-[#243D32] text-[#FAF9F6] text-sm font-medium rounded-lg hover:bg-[#182922] cursor-pointer"
+              className="w-full py-3.5 bg-[#00796B] text-[#F6F8F9] text-sm font-medium rounded-lg hover:bg-[#005B4F] cursor-pointer"
             >
               {submitting ? 'Submitting Enquiry...' : 'Request Wholesale Quotation'}
             </button>

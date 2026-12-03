@@ -3,7 +3,9 @@ import {
   CheckCircle2,
   MessageSquarePlus,
   Pencil,
+  ShieldCheck,
   Star,
+  ThumbsUp,
   Trash2,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
@@ -59,7 +61,7 @@ function StarSelector({
 }) {
   const activeDisplay = hoverValue ?? value;
   return (
-    <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg">
+    <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg">
       <div
         className="flex items-center gap-1.5"
         role="radiogroup"
@@ -85,19 +87,19 @@ function StarSelector({
                 onChange(Math.max(1, value - 1));
               }
             }}
-            className="p-0.5 cursor-pointer transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#243D32] rounded"
+            className="p-0.5 cursor-pointer transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00796B] rounded"
           >
             <Star
               className={`w-5 h-5 transition-colors ${
                 starVal <= activeDisplay
-                  ? 'fill-[#C28D4E] text-[#C28D4E]'
-                  : 'text-[#E6E2DA]'
+                  ? 'fill-[#F59E0B] text-[#F59E0B]'
+                  : 'text-[#DCE5E8]'
               }`}
             />
           </button>
         ))}
       </div>
-      <span className="text-xs font-medium text-[#1C1E1B] tabular-nums">
+      <span className="text-xs font-medium text-[#0F172A] tabular-nums">
         {activeDisplay}/5 · {RATING_LABELS[lang][activeDisplay]}
       </span>
     </div>
@@ -135,6 +137,15 @@ export function ProductReview({
 
   const [filterRating, setFilterRating] = useState<number | 'all'>('all');
   const [sortMode, setSortMode] = useState<SortMode>('newest');
+  const [showAllReviews, setShowAllReviews] = useState(false);
+  const [helpfulVotes, setHelpfulVotes] = useState<Record<string, boolean>>(() => {
+    try {
+      const raw = localStorage.getItem('ka_helpful_reviews');
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
 
   // Inline edit / delete state for user's own reviews
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -145,6 +156,18 @@ export function ProductReview({
   const [editBusy, setEditBusy] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deleteBusyId, setDeleteBusyId] = useState<string | null>(null);
+
+  const toggleHelpful = (reviewId: string) => {
+    setHelpfulVotes((prev) => {
+      const next = { ...prev, [reviewId]: !prev[reviewId] };
+      try {
+        localStorage.setItem('ka_helpful_reviews', JSON.stringify(next));
+      } catch {
+        // Ignore storage quota issues
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (user?.name) {
@@ -323,16 +346,16 @@ export function ProductReview({
     <section
       id="customer-reviews"
       aria-labelledby="reviews-heading"
-      className="mt-20 pt-14 border-t border-[#E6E2DA]"
+      className="mt-20 pt-14 border-t border-[#DCE5E8]"
     >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8F6B43]">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#00796B]">
             {ui.reviews.kicker}
           </p>
           <h2
             id="reviews-heading"
-            className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#1C1E1B] mt-1"
+            className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#0F172A] mt-1"
           >
             {ui.reviews.heading} ({reviews.length})
           </h2>
@@ -340,14 +363,14 @@ export function ProductReview({
 
         {reviews.length > 0 && (
           <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-white rounded-lg border border-[#E6E2DA]">
+            <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-white rounded-lg border border-[#DCE5E8]">
               <button
                 type="button"
                 onClick={() => setFilterRating('all')}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                   filterRating === 'all'
-                    ? 'bg-[#243D32] text-[#FAF9F6]'
-                    : 'text-[#5E5D57] hover:text-[#1C1E1B]'
+                    ? 'bg-[#00796B] text-[#F6F8F9]'
+                    : 'text-[#475569] hover:text-[#00796B]'
                 }`}
               >
                 {ui.reviews.all} ({reviews.length})
@@ -362,8 +385,8 @@ export function ProductReview({
                     onClick={() => setFilterRating(filterRating === stars ? 'all' : stars)}
                     className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors tabular-nums cursor-pointer ${
                       filterRating === stars
-                        ? 'bg-[#243D32] text-[#FAF9F6]'
-                        : 'text-[#5E5D57] hover:text-[#1C1E1B]'
+                        ? 'bg-[#00796B] text-[#F6F8F9]'
+                        : 'text-[#475569] hover:text-[#00796B]'
                     }`}
                   >
                     {stars} ★ ({count})
@@ -376,7 +399,7 @@ export function ProductReview({
               aria-label="Sort customer reviews"
               value={sortMode}
               onChange={(e) => setSortMode(e.target.value as SortMode)}
-              className="px-3 py-2 text-xs font-medium bg-white border border-[#E6E2DA] rounded-lg text-[#1C1E1B] focus:outline-none focus:border-[#243D32] cursor-pointer"
+              className="px-3 py-2 text-xs font-medium bg-white border border-[#DCE5E8] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#00796B] cursor-pointer"
             >
               <option value="newest">{lang === 'hi' ? 'नवीनतम' : 'Most Recent'}</option>
               <option value="highest">{lang === 'hi' ? 'उच्चतम रेटिंग' : 'Highest Rated'}</option>
@@ -390,51 +413,60 @@ export function ProductReview({
         {/* Left: Rating Summary & Customer Testimonials */}
         <div className="lg:col-span-7 space-y-6">
           {/* Overall Rating Summary Card */}
-          <div className="bg-white border border-[#E6E2DA] rounded-xl p-6 sm:p-7 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
-            <div className="sm:col-span-5 text-center sm:text-left sm:border-r sm:border-[#E6E2DA] sm:pr-6">
-              <div className="font-display text-5xl font-semibold text-[#1C1E1B] tabular-nums leading-none">
-                {computedAverage.toFixed(1)}
+          <div className="bg-white border border-[#DCE5E8] rounded-xl p-6 sm:p-7 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
+            <div className="sm:col-span-5 text-center sm:text-left sm:border-r sm:border-[#DCE5E8] sm:pr-6">
+              <div className="flex items-baseline justify-center sm:justify-start gap-1.5">
+                <span className="font-display text-5xl font-semibold text-[#0F172A] tabular-nums leading-none">
+                  {computedAverage.toFixed(1)}
+                </span>
+                <span className="text-sm font-medium text-[#64748B] tabular-nums">/ 5</span>
               </div>
-              <div className="flex items-center justify-center sm:justify-start gap-1 text-[#C28D4E] mt-2.5">
+              <div className="flex items-center justify-center sm:justify-start gap-1 text-[#F59E0B] mt-2.5">
                 {Array.from({ length: 5 }).map((_, idx) => (
                   <Star
                     key={idx}
                     className={`w-4 h-4 ${
                       idx < Math.round(computedAverage)
-                        ? 'fill-[#C28D4E] text-[#C28D4E]'
-                        : 'text-[#E6E2DA]'
+                        ? 'fill-[#F59E0B] text-[#F59E0B]'
+                        : 'text-[#DCE5E8]'
                     }`}
                   />
                 ))}
               </div>
-              <p className="text-xs text-[#8A877F] mt-2 tabular-nums">
+              <p className="text-xs text-[#64748B] mt-2 tabular-nums">
                 {ui.reviews.basedOn} {reviews.length}{' '}
                 {reviews.length === 1
                   ? ui.reviews.verifiedReviewSingle
                   : ui.reviews.verifiedReviewPlural}
               </p>
               {recommendPercent !== null && (
-                <p className="text-[11px] font-medium text-[#243D32] mt-1 tabular-nums">
+                <p className="text-[11px] font-medium text-[#0F172A] mt-1 tabular-nums">
                   {recommendPercent}%{' '}
                   {lang === 'hi' ? 'ग्राहक इसकी अनुशंसा करते हैं' : 'of patrons recommend this'}
                 </p>
               )}
-              <button
-                type="button"
-                onClick={() => {
-                  const el = document.getElementById('write-review-form');
-                  el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  const firstInput = el?.querySelector<HTMLInputElement>('input');
-                  firstInput?.focus({ preventScroll: true });
-                }}
-                className="mt-3.5 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#243D32] text-[#FAF9F6] text-xs font-medium hover:bg-[#182922] transition-colors cursor-pointer"
-              >
-                <MessageSquarePlus className="w-3.5 h-3.5 text-[#DFC69E]" />
-                {ui.reviews.writeReview}
-              </button>
+              <div className="mt-2 inline-flex items-center gap-1 text-[11px] text-[#475569]">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#00796B]" />
+                <span>{lang === 'hi' ? 'सत्यापित ग्राहक समीक्षाएँ' : 'Authentic Buyer Feedback'}</span>
+              </div>
+              <div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById('write-review-form');
+                    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    const firstInput = el?.querySelector<HTMLInputElement>('input');
+                    firstInput?.focus({ preventScroll: true });
+                  }}
+                  className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#00796B] text-[#F6F8F9] text-xs font-medium hover:bg-[#005B4F] transition-colors cursor-pointer"
+                >
+                  <MessageSquarePlus className="w-3.5 h-3.5 text-[#7DD3C0]" />
+                  {ui.reviews.writeReview}
+                </button>
+              </div>
             </div>
 
-            <div className="sm:col-span-7 space-y-2">
+            <div className="sm:col-span-7 space-y-2.5">
               {breakdown.map((row) => (
                 <button
                   key={row.stars}
@@ -443,20 +475,27 @@ export function ProductReview({
                     setFilterRating((prev) => (prev === row.stars ? 'all' : row.stars))
                   }
                   disabled={row.count === 0}
-                  className={`w-full flex items-center gap-3 text-xs tabular-nums py-0.5 rounded transition-colors ${
-                    row.count > 0 ? 'cursor-pointer hover:bg-[#FAF9F6]' : 'opacity-60'
-                  } ${filterRating === row.stars ? 'bg-[#FAF9F6] font-semibold' : ''}`}
+                  className={`w-full flex items-center gap-3 text-xs tabular-nums px-2 py-1 rounded-md border transition-colors ${
+                    row.count > 0 ? 'cursor-pointer hover:bg-[#F6F8F9]' : 'opacity-55'
+                  } ${
+                    filterRating === row.stars
+                      ? 'bg-[#EEF4F3] border-[#CBD5E1] font-semibold'
+                      : 'border-transparent'
+                  }`}
                 >
-                  <span className="w-8 font-medium text-[#5E5D57] shrink-0 text-left">
+                  <span className="w-8 font-medium text-[#0F172A] shrink-0 text-left">
                     {row.stars} ★
                   </span>
-                  <div className="flex-1 h-2 bg-[#F2EFE9] rounded-full overflow-hidden">
+                  <div className="flex-1 h-2 bg-[#EEF4F3] rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-[#8F6B43] rounded-full transition-all duration-300"
+                      className={`h-full rounded-full transition-all duration-300 ${
+                        filterRating === row.stars ? 'bg-[#00796B]' : 'bg-[#00796B]'
+                      }`}
                       style={{ width: `${row.percent}%` }}
                     />
                   </div>
-                  <span className="w-9 text-right text-[#8A877F]">{row.count}</span>
+                  <span className="w-9 text-right text-[#475569]">{row.percent}%</span>
+                  <span className="w-7 text-right text-[#64748B]">({row.count})</span>
                 </button>
               ))}
             </div>
@@ -464,20 +503,20 @@ export function ProductReview({
 
           {/* Testimonials Feed */}
           {visibleReviews.length === 0 ? (
-            <div className="bg-white border border-[#E6E2DA] rounded-xl p-8 text-center">
-              <p className="font-display text-2xl font-semibold text-[#1C1E1B]">
+            <div className="bg-white border border-[#DCE5E8] rounded-xl p-8 text-center">
+              <p className="font-display text-2xl font-semibold text-[#0F172A]">
                 {reviews.length === 0
                   ? `${ui.reviews.beFirst} ${productName}`
                   : ui.reviews.noMatchFilter}
               </p>
-              <p className="text-sm text-[#5E5D57] mt-1">
+              <p className="text-sm text-[#475569] mt-1">
                 {reviews.length === 0 ? ui.reviews.signInHint : ui.reviews.selectAllHint}
               </p>
               {reviews.length > 0 && filterRating !== 'all' && (
                 <button
                   type="button"
                   onClick={() => setFilterRating('all')}
-                  className="mt-4 px-4 py-2 text-xs font-medium border border-[#243D32] text-[#243D32] rounded-lg hover:bg-[#FAF9F6] cursor-pointer"
+                  className="mt-4 px-4 py-2 text-xs font-medium border border-[#00796B] text-[#0F172A] rounded-lg hover:bg-[#F6F8F9] cursor-pointer"
                 >
                   {ui.reviews.all} ({reviews.length})
                 </button>
@@ -485,25 +524,26 @@ export function ProductReview({
             </div>
           ) : (
             <div className="space-y-4">
-              {visibleReviews.map((rev) => {
+              {(showAllReviews ? visibleReviews : visibleReviews.slice(0, 4)).map((rev) => {
                 const isOwnReview = canManageReview(rev);
                 const isEditing = editingId === rev.id;
+                const votedHelpful = Boolean(helpfulVotes[rev.id]);
 
                 return (
                   <article
                     key={rev.id}
-                    className="bg-white p-6 rounded-xl border border-[#E6E2DA] space-y-3"
+                    className="bg-white p-6 rounded-xl border border-[#DCE5E8] space-y-3"
                   >
                     {isEditing ? (
                       <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-medium text-[#243D32]">
+                          <span className="text-xs font-medium text-[#0F172A]">
                             {lang === 'hi' ? 'अपनी समीक्षा संपादित करें' : 'Edit Your Review'}
                           </span>
                           <button
                             type="button"
                             onClick={() => setEditingId(null)}
-                            className="text-xs text-[#8A877F] hover:text-[#1C1E1B] cursor-pointer"
+                            className="text-xs text-[#64748B] hover:text-[#00796B] cursor-pointer"
                           >
                             {lang === 'hi' ? 'रद्द करें' : 'Cancel'}
                           </button>
@@ -521,7 +561,7 @@ export function ProductReview({
                           maxLength={160}
                           onChange={(e) => setEditTitle(e.target.value)}
                           placeholder="Headline"
-                          className="w-full px-3.5 py-2 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                          className="w-full px-3.5 py-2 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
                         />
                         <textarea
                           rows={3}
@@ -529,13 +569,13 @@ export function ProductReview({
                           maxLength={2000}
                           onChange={(e) => setEditComment(e.target.value)}
                           placeholder="Your experience..."
-                          className="w-full px-3.5 py-2 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                          className="w-full px-3.5 py-2 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
                         />
                         <div className="flex justify-end gap-2">
                           <button
                             type="button"
                             onClick={() => setEditingId(null)}
-                            className="px-3.5 py-2 text-xs font-medium border border-[#E6E2DA] text-[#5E5D57] rounded-lg hover:bg-[#FAF9F6] cursor-pointer"
+                            className="px-3.5 py-2 text-xs font-medium border border-[#DCE5E8] text-[#475569] rounded-lg hover:bg-[#F6F8F9] cursor-pointer"
                           >
                             {lang === 'hi' ? 'रद्द करें' : 'Cancel'}
                           </button>
@@ -543,7 +583,7 @@ export function ProductReview({
                             type="button"
                             disabled={editBusy}
                             onClick={() => handleSaveEdit(rev)}
-                            className="px-4 py-2 text-xs font-medium bg-[#243D32] text-[#FAF9F6] rounded-lg hover:bg-[#182922] disabled:opacity-60 cursor-pointer"
+                            className="px-4 py-2 text-xs font-medium bg-[#00796B] text-[#F6F8F9] rounded-lg hover:bg-[#005B4F] disabled:opacity-60 cursor-pointer"
                           >
                             {editBusy
                               ? lang === 'hi'
@@ -559,23 +599,28 @@ export function ProductReview({
                       <>
                         <div className="flex items-center justify-between gap-4">
                           <div
-                            className="flex items-center gap-1 text-[#C28D4E]"
+                            className="flex items-center gap-1.5 text-[#F59E0B]"
                             aria-label={`${rev.rating} out of 5 stars`}
                           >
-                            {Array.from({ length: 5 }).map((_, idx) => (
-                              <Star
-                                key={idx}
-                                className={`w-3.5 h-3.5 ${
-                                  idx < rev.rating
-                                    ? 'fill-[#C28D4E] text-[#C28D4E]'
-                                    : 'text-[#E6E2DA]'
-                                }`}
-                              />
-                            ))}
+                            <span className="inline-flex items-center gap-0.5">
+                              {Array.from({ length: 5 }).map((_, idx) => (
+                                <Star
+                                  key={idx}
+                                  className={`w-3.5 h-3.5 ${
+                                    idx < rev.rating
+                                      ? 'fill-[#F59E0B] text-[#F59E0B]'
+                                      : 'text-[#DCE5E8]'
+                                  }`}
+                                />
+                              ))}
+                            </span>
+                            <span className="text-[11px] font-medium text-[#64748B] tabular-nums ml-1">
+                              {rev.rating.toFixed(1)}
+                            </span>
                           </div>
                           <time
                             dateTime={rev.createdAt}
-                            className="text-xs text-[#8A877F] tabular-nums"
+                            className="text-xs text-[#64748B] tabular-nums"
                           >
                             {new Date(rev.createdAt).toLocaleDateString('en-IN', {
                               day: 'numeric',
@@ -586,81 +631,114 @@ export function ProductReview({
                         </div>
 
                         <div>
-                          <h3 className="font-display text-lg font-medium text-[#1C1E1B] leading-snug">
+                          <h3 className="font-display text-lg font-medium text-[#0F172A] leading-snug">
                             {rev.title}
                           </h3>
-                          <p className="text-sm text-[#5E5D57] mt-1.5 leading-relaxed whitespace-pre-line">
+                          <p className="text-sm text-[#475569] mt-1.5 leading-relaxed whitespace-pre-line">
                             {rev.comment}
                           </p>
                         </div>
 
-                        <div className="pt-3 border-t border-[#F2EFE9] flex flex-wrap items-center justify-between gap-2 text-xs text-[#8A877F]">
-                          <div className="flex items-center gap-2">
-                            <span className="font-medium text-[#1C1E1B]">{rev.customerName}</span>
-                            {rev.userId && (
-                              <>
-                                <span aria-hidden="true">·</span>
-                                <span className="inline-flex items-center gap-1 text-[#243D32] font-medium">
-                                  <CheckCircle2 className="w-3.5 h-3.5" />
-                                  {ui.reviews.verifiedPatron}
-                                </span>
-                              </>
-                            )}
+                        <div className="pt-3 border-t border-[#EEF4F3] flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-medium text-[#0F172A]">{rev.customerName}</span>
+                            <span aria-hidden="true">·</span>
+                            <span className="inline-flex items-center gap-1 text-[#475569] font-medium">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-[#0F172A]" />
+                              {rev.userId ? ui.reviews.verifiedPatron : lang === 'hi' ? 'प्रमाणित ग्राहक' : 'Verified Buyer'}
+                            </span>
                           </div>
 
-                          {isOwnReview &&
-                            (rev.id.startsWith('rev_') || rev.id.startsWith('local_rev_')) && (
-                            <div className="flex items-center gap-2">
-                              {confirmDeleteId === rev.id ? (
-                                <>
-                                  <button
-                                    type="button"
-                                    disabled={deleteBusyId === rev.id}
-                                    onClick={() => handleDeleteReview(rev.id)}
-                                    className="px-2.5 py-1 rounded bg-red-600 text-white font-medium hover:bg-red-700 cursor-pointer"
-                                  >
-                                    {deleteBusyId === rev.id
-                                      ? '...'
-                                      : lang === 'hi'
-                                      ? 'हटाने की पुष्टि करें'
-                                      : 'Confirm Delete'}
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setConfirmDeleteId(null)}
-                                    className="px-2 py-1 rounded border border-[#E6E2DA] text-[#5E5D57] cursor-pointer"
-                                  >
-                                    {lang === 'hi' ? 'रद्द' : 'Cancel'}
-                                  </button>
-                                </>
-                              ) : (
-                                <>
-                                  <button
-                                    type="button"
-                                    onClick={() => startEdit(rev)}
-                                    className="inline-flex items-center gap-1 text-[#243D32] hover:underline font-medium cursor-pointer"
-                                  >
-                                    <Pencil className="w-3 h-3" />
-                                    {lang === 'hi' ? 'संपादित' : 'Edit'}
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setConfirmDeleteId(rev.id)}
-                                    className="inline-flex items-center gap-1 text-red-700 hover:underline font-medium cursor-pointer"
-                                  >
-                                    <Trash2 className="w-3 h-3" />
-                                    {lang === 'hi' ? 'हटाएं' : 'Delete'}
-                                  </button>
-                                </>
+                          <div className="flex items-center gap-3">
+                            <button
+                              type="button"
+                              onClick={() => toggleHelpful(rev.id)}
+                              aria-pressed={votedHelpful}
+                              className={`inline-flex items-center gap-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                                votedHelpful
+                                  ? 'text-[#00796B]'
+                                  : 'text-[#64748B] hover:text-[#00796B]'
+                              }`}
+                            >
+                              <ThumbsUp className={`w-3.5 h-3.5 ${votedHelpful ? 'fill-[#00796B]' : ''}`} />
+                              <span className="tabular-nums">
+                                {lang === 'hi' ? 'उपयोगी' : 'Helpful'}
+                                {votedHelpful ? ' (1)' : ''}
+                              </span>
+                            </button>
+
+                            {isOwnReview &&
+                              (rev.id.startsWith('rev_') || rev.id.startsWith('local_rev_')) && (
+                                <div className="flex items-center gap-2 pl-2 border-l border-[#DCE5E8]">
+                                  {confirmDeleteId === rev.id ? (
+                                    <>
+                                      <button
+                                        type="button"
+                                        disabled={deleteBusyId === rev.id}
+                                        onClick={() => handleDeleteReview(rev.id)}
+                                        className="px-2.5 py-1 rounded bg-red-600 text-white font-medium hover:bg-red-700 cursor-pointer"
+                                      >
+                                        {deleteBusyId === rev.id
+                                          ? '...'
+                                          : lang === 'hi'
+                                          ? 'हटाने की पुष्टि करें'
+                                          : 'Confirm Delete'}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setConfirmDeleteId(null)}
+                                        className="px-2 py-1 rounded border border-[#DCE5E8] text-[#475569] cursor-pointer"
+                                      >
+                                        {lang === 'hi' ? 'रद्द' : 'Cancel'}
+                                      </button>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <button
+                                        type="button"
+                                        onClick={() => startEdit(rev)}
+                                        className="inline-flex items-center gap-1 text-[#0F172A] hover:underline font-medium cursor-pointer"
+                                      >
+                                        <Pencil className="w-3 h-3" />
+                                        {lang === 'hi' ? 'संपादित' : 'Edit'}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setConfirmDeleteId(rev.id)}
+                                        className="inline-flex items-center gap-1 text-red-700 hover:underline font-medium cursor-pointer"
+                                      >
+                                        <Trash2 className="w-3 h-3" />
+                                        {lang === 'hi' ? 'हटाएं' : 'Delete'}
+                                      </button>
+                                    </>
+                                  )}
+                                </div>
                               )}
-                            </div>
-                          )}
+                          </div>
                         </div>
                       </>
                     )}
                   </article>
                 );
               })}
+
+              {visibleReviews.length > 4 && (
+                <div className="pt-2 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setShowAllReviews((prev) => !prev)}
+                    className="px-5 py-2.5 rounded-lg border border-[#DCE5E8] bg-white text-xs font-semibold text-[#0F172A] hover:border-[#00796B] transition-colors cursor-pointer"
+                  >
+                    {showAllReviews
+                      ? lang === 'hi'
+                        ? 'कम समीक्षाएँ दिखाएँ'
+                        : 'Show Fewer Reviews'
+                      : lang === 'hi'
+                      ? `सभी ${visibleReviews.length} समीक्षाएँ देखें`
+                      : `Show All ${visibleReviews.length} Reviews`}
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -668,26 +746,26 @@ export function ProductReview({
         {/* Right: Review Submission Form */}
         <div
           id="write-review-form"
-          className="lg:col-span-5 lg:sticky lg:top-24 bg-white p-6 sm:p-7 rounded-xl border border-[#E6E2DA] scroll-mt-24"
+          className="lg:col-span-5 lg:sticky lg:top-24 bg-white p-6 sm:p-7 rounded-xl border border-[#DCE5E8] scroll-mt-24"
         >
           <div className="flex items-center gap-2 mb-1">
-            <MessageSquarePlus className="w-4 h-4 text-[#8F6B43]" />
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8F6B43]">
+            <MessageSquarePlus className="w-4 h-4 text-[#00796B]" />
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00796B]">
               {ui.reviews.shareExperience}
             </p>
           </div>
-          <h3 className="font-display text-2xl font-semibold text-[#1C1E1B] mb-2">
+          <h3 className="font-display text-2xl font-semibold text-[#0F172A] mb-2">
             {ui.reviews.writeReview}
           </h3>
 
           <form onSubmit={handleSubmit} className="space-y-4 mt-4" noValidate>
             {user ? (
-              <p className="text-xs text-[#5E5D57]">
+              <p className="text-xs text-[#475569]">
                 {lang === 'hi' ? 'लॉगिन खाता:' : 'Signed in as'}{' '}
-                <span className="font-semibold text-[#1C1E1B]">{user.email}</span>
+                <span className="font-semibold text-[#0F172A]">{user.email}</span>
               </p>
             ) : (
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5E5D57] bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg px-3 py-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#475569] bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg px-3 py-2">
                 <span>
                   {lang === 'hi'
                     ? 'त्वरित समीक्षा (ऐप में सहेजी जाएगी)'
@@ -703,7 +781,7 @@ export function ProductReview({
                       notify(err instanceof Error ? err.message : 'Google sign-in failed', 'error');
                     }
                   }}
-                  className="font-semibold text-[#243D32] hover:underline cursor-pointer"
+                  className="font-semibold text-[#0F172A] hover:underline cursor-pointer"
                 >
                   {lang === 'hi' ? 'Google से जुड़ें' : 'Verify with Google'}
                 </button>
@@ -713,7 +791,7 @@ export function ProductReview({
             <div>
               <label
                 htmlFor="review-author-name"
-                className="block text-xs font-medium text-[#5E5D57] mb-1.5"
+                className="block text-xs font-medium text-[#475569] mb-1.5"
               >
                 {ui.reviews.displayName} *
               </label>
@@ -728,14 +806,14 @@ export function ProductReview({
                   if (formError) setFormError('');
                 }}
                 placeholder="e.g. Meera Kapoor"
-                className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
               />
             </div>
 
             <div>
               <span
                 id="review-rating-label"
-                className="block text-xs font-medium text-[#5E5D57] mb-1.5"
+                className="block text-xs font-medium text-[#475569] mb-1.5"
               >
                 {ui.reviews.yourRating} *
               </span>
@@ -753,14 +831,14 @@ export function ProductReview({
               <div className="flex items-center justify-between mb-1.5">
                 <label
                   htmlFor="review-title"
-                  className="block text-xs font-medium text-[#5E5D57]"
+                  className="block text-xs font-medium text-[#475569]"
                 >
                   {ui.reviews.headline}{' '}
-                  <span className="font-normal text-[#8A877F]">
+                  <span className="font-normal text-[#64748B]">
                     ({lang === 'hi' ? 'वैकल्पिक' : 'optional'})
                   </span>
                 </label>
-                <span className="text-[11px] text-[#8A877F] tabular-nums">
+                <span className="text-[11px] text-[#64748B] tabular-nums">
                   {title.trim().length}/160
                 </span>
               </div>
@@ -776,7 +854,7 @@ export function ProductReview({
                 placeholder={
                   lang === 'hi' ? 'अपना अनुभव संक्षेप में लिखें' : 'Summarize your experience'
                 }
-                className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
               />
             </div>
 
@@ -784,11 +862,11 @@ export function ProductReview({
               <div className="flex items-center justify-between mb-1.5">
                 <label
                   htmlFor="review-comment"
-                  className="block text-xs font-medium text-[#5E5D57]"
+                  className="block text-xs font-medium text-[#475569]"
                 >
                   {ui.reviews.experience} *
                 </label>
-                <span className="text-[11px] text-[#8A877F] tabular-nums">
+                <span className="text-[11px] text-[#64748B] tabular-nums">
                   {comment.trim().length}/2000
                 </span>
               </div>
@@ -808,7 +886,7 @@ export function ProductReview({
                     ? `आपके दैनिक उपयोग में ${productName} कैसा रहा?`
                     : `How did ${productName} work in your daily routine?`
                 }
-                className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
               />
             </div>
 
@@ -819,8 +897,8 @@ export function ProductReview({
             )}
 
             {submittedSuccess && (
-              <p className="text-xs text-[#243D32] bg-[#FAF9F6] border border-[#E6E2DA] px-3 py-2 rounded-lg font-medium flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-[#243D32]" />
+              <p className="text-xs text-[#0F172A] bg-[#F6F8F9] border border-[#DCE5E8] px-3 py-2 rounded-lg font-medium flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-[#0F172A]" />
                 {lang === 'hi'
                   ? 'धन्यवाद — आपकी समीक्षा अब लाइव है!'
                   : 'Thank you — your review is now live!'}
@@ -830,7 +908,7 @@ export function ProductReview({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 bg-[#243D32] text-[#FAF9F6] text-sm font-medium rounded-lg hover:bg-[#182922] disabled:opacity-60 transition-colors cursor-pointer"
+              className="w-full py-3 bg-[#00796B] text-[#F6F8F9] text-sm font-medium rounded-lg hover:bg-[#005B4F] disabled:opacity-60 transition-colors cursor-pointer"
             >
               {submitting ? ui.reviews.publishingBtn : ui.reviews.publishBtn}
             </button>

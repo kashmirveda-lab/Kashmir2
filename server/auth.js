@@ -70,6 +70,43 @@ export function verifySessionToken(token) {
   }
 }
 
+export function signGatewaySessionToken(payload, ttlSeconds = 1800) {
+  const fullPayload = {
+    ...payload,
+    exp: Math.floor(Date.now() / 1000) + ttlSeconds,
+  };
+  const encoded = Buffer.from(JSON.stringify(fullPayload)).toString('base64url');
+  const signature = crypto
+    .createHmac('sha256', getSessionSecret())
+    .update(`gw:${encoded}`)
+    .digest('base64url');
+  return `${encoded}.${signature}`;
+}
+
+export function verifyGatewaySessionToken(token) {
+  const parts = String(token || '').split('.');
+  if (parts.length !== 2) return null;
+  const [encoded, signature] = parts;
+  const expected = crypto
+    .createHmac('sha256', getSessionSecret())
+    .update(`gw:${encoded}`)
+    .digest('base64url');
+  const sigBuf = Buffer.from(signature);
+  const expBuf = Buffer.from(expected);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8'));
+    if (!parsed.gatewayId || !parsed.gatewayOrderId || parsed.exp < Math.floor(Date.now() / 1000)) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 export function parseCookies(cookieHeader) {
   if (!cookieHeader) return {};
   const result = {};

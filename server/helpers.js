@@ -428,6 +428,8 @@ export function mergeNotificationSettings(raw) {
 
 export const DEFAULT_PAYMENT_INTEGRATIONS = {
   codEnabled: true,
+  codLimitEnabled: true,
+  codMinOrderAmount: 0,
   codMaxOrderAmount: 25000,
   razorpay: {
     enabled: true,
@@ -453,13 +455,40 @@ export const DEFAULT_PAYMENT_INTEGRATIONS = {
     merchantId: '',
     website: 'DEFAULT',
   },
+  customGateways: [],
 };
+
+function sanitizeCustomGatewayId(rawId, fallbackIndex) {
+  const clean = String(rawId || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g, '')
+    .slice(0, 48);
+  return clean || `gw_${fallbackIndex + 1}`;
+}
+
+function sanitizeSafeUrl(rawUrl) {
+  const trimmed = String(rawUrl || '').trim().slice(0, 500);
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return '';
+}
 
 export function getStoredPaymentCredentials() {
   const row = db
     .prepare("SELECT value FROM site_settings WHERE key = 'payment_credentials'")
     .get();
   const parsed = safeJson(row?.value, {});
+  const customSecrets = {};
+  if (parsed.customGatewaySecrets && typeof parsed.customGatewaySecrets === 'object') {
+    for (const [gwId, entry] of Object.entries(parsed.customGatewaySecrets)) {
+      if (entry && typeof entry === 'object') {
+        customSecrets[gwId] = {
+          secretKey: String(entry.secretKey ?? ''),
+          webhookSecret: String(entry.webhookSecret ?? ''),
+        };
+      }
+    }
+  }
   return {
     razorpayKeyId: String(parsed.razorpayKeyId ?? ''),
     razorpayKeySecret: String(parsed.razorpayKeySecret ?? ''),
@@ -470,6 +499,7 @@ export function getStoredPaymentCredentials() {
     phonepeSaltKey: String(parsed.phonepeSaltKey ?? ''),
     paytmMerchantId: String(parsed.paytmMerchantId ?? ''),
     paytmMerchantKey: String(parsed.paytmMerchantKey ?? ''),
+    customGatewaySecrets: customSecrets,
   };
 }
 
@@ -482,6 +512,8 @@ export function getEffectivePaymentCredentials() {
   const keyId = stored.razorpayKeyId || process.env.RAZORPAY_KEY_ID || '';
   const keySecret = stored.razorpayKeySecret || process.env.RAZORPAY_KEY_SECRET || '';
   const webhookSecret = stored.razorpayWebhookSecret || process.env.RAZORPAY_WEBHOOK_SECRET || '';
+  const codMinRaw = Number(cfg?.codMinOrderAmount ?? 0);
+  const codMaxRaw = Number(cfg?.codMaxOrderAmount ?? 25000);
   return {
     razorpayEnabled: Boolean(rzpEnabled),
     razorpayMode: cfg?.razorpay?.mode === 'live' ? 'live' : 'test',
@@ -490,17 +522,25 @@ export function getEffectivePaymentCredentials() {
     razorpayWebhookSecret: webhookSecret,
     razorpayReady: Boolean(rzpEnabled && keyId && keySecret),
     codEnabled: cfg?.codEnabled ?? true,
-    codMaxOrderAmount: Number(cfg?.codMaxOrderAmount ?? 25000),
+    codLimitEnabled: cfg?.codLimitEnabled ?? true,
+    codMinOrderAmount: Number.isFinite(codMinRaw) && codMinRaw >= 0 ? Math.round(codMinRaw) : 0,
+    codMaxOrderAmount: Number.isFinite(codMaxRaw) && codMaxRaw >= 0 ? Math.round(codMaxRaw) : 25000,
     upiEnabled: cfg?.razorpay?.upiEnabled ?? true,
     cardEnabled: cfg?.razorpay?.cardEnabled ?? true,
     netbankingEnabled: cfg?.razorpay?.netbankingEnabled ?? true,
     walletEnabled: cfg?.razorpay?.walletEnabled ?? true,
+    cashfreeEnabled: Boolean(cfg?.cashfree?.enabled),
+    cashfreeMode: cfg?.cashfree?.mode === 'production' ? 'production' : 'sandbox',
     cashfreeAppId: stored.cashfreeAppId || cfg?.cashfree?.appId || '',
     cashfreeSecretKey: stored.cashfreeSecretKey || '',
+    phonepeEnabled: Boolean(cfg?.phonepe?.enabled),
     phonepeMerchantId: stored.phonepeMerchantId || cfg?.phonepe?.merchantId || '',
     phonepeSaltKey: stored.phonepeSaltKey || '',
+    paytmEnabled: Boolean(cfg?.paytm?.enabled),
     paytmMerchantId: stored.paytmMerchantId || cfg?.paytm?.merchantId || '',
     paytmMerchantKey: stored.paytmMerchantKey || '',
+    customGateways: Array.isArray(cfg?.customGateways) ? cfg.customGateways : [],
+    customGatewaySecrets: stored.customGatewaySecrets,
   };
 }
 
@@ -517,6 +557,21 @@ export function savePaymentCredentials(patch) {
     if (typeof nextVal === 'string' && nextVal.trim()) return nextVal.trim();
     return prev;
   };
+
+  let nextCustomSecrets = { ...existing.customGatewaySecrets };
+  if (Array.isArray(patch.customGateways)) {
+    const preserved = {};
+    patch.customGateways.forEach((gw, idx) => {
+      if (!gw || typeof gw !== 'object') return;
+      const gwId = sanitizeCustomGatewayId(gw.id, idx);
+      const prevEntry = existing.customGatewaySecrets[gwId] || { secretKey: '', webhookSecret: '' };
+      preserved[gwId] = {
+        secretKey: resolveSecret(prevEntry.secretKey, gw.secretKey, gw.clearSecretKey),
+        webhookSecret: resolveSecret(prevEntry.webhookSecret, gw.webhookSecret, gw.clearWebhookSecret),
+      };
+    });
+    nextCustomSecrets = preserved;
+  }
 
   const nextRecord = {
     razorpayKeyId:
@@ -552,12 +607,46 @@ export function savePaymentCredentials(patch) {
       ptm.merchantKey,
       ptm.clearMerchantKey
     ),
+    customGatewaySecrets: nextCustomSecrets,
   };
 
   db.prepare(`
     INSERT INTO site_settings (key, value) VALUES ('payment_credentials', ?)
     ON CONFLICT(key) DO UPDATE SET value = excluded.value
   `).run(JSON.stringify(nextRecord));
+}
+
+export function sanitizeCustomGatewaysList(rawList) {
+  if (!Array.isArray(rawList)) return [];
+  const seen = new Set();
+  const out = [];
+  rawList.forEach((gw, idx) => {
+    if (!gw || typeof gw !== 'object') return;
+    const name = String(gw.name || '').trim().slice(0, 80);
+    if (!name) return;
+    const id = sanitizeCustomGatewayId(gw.id, idx);
+    if (seen.has(id)) return;
+    seen.add(id);
+    out.push({
+      id,
+      name,
+      providerCode: String(gw.providerCode || slugify(name) || 'custom')
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]/g, '_')
+        .slice(0, 40),
+      mode: gw.mode === 'live' ? 'live' : 'test',
+      enabled: Boolean(gw.enabled),
+      isDefault: Boolean(gw.isDefault),
+      publicKey: String(gw.publicKey || '').trim().slice(0, 180),
+      description: String(gw.description || '').trim().slice(0, 220),
+      checkoutUrl: sanitizeSafeUrl(gw.checkoutUrl),
+      supportsUpi: gw.supportsUpi !== false,
+      supportsCard: gw.supportsCard !== false,
+      supportsNetbanking: gw.supportsNetbanking !== false,
+      supportsWallet: Boolean(gw.supportsWallet),
+    });
+  });
+  return out;
 }
 
 export function mergePaymentSettings(raw) {
@@ -567,11 +656,25 @@ export function mergePaymentSettings(raw) {
   const effectiveRzpWebhook =
     stored.razorpayWebhookSecret || process.env.RAZORPAY_WEBHOOK_SECRET || '';
 
+  const customList = sanitizeCustomGatewaysList(raw?.customGateways).map((gw) => {
+    const sec = stored.customGatewaySecrets[gw.id] || { secretKey: '', webhookSecret: '' };
+    return {
+      ...gw,
+      hasSecretKey: Boolean(sec.secretKey),
+      secretKeyMasked: sec.secretKey ? maskSecret(sec.secretKey) : '',
+      hasWebhookSecret: Boolean(sec.webhookSecret),
+      webhookSecretMasked: sec.webhookSecret ? maskSecret(sec.webhookSecret) : '',
+    };
+  });
+
+  const minAmt = Number(raw?.codMinOrderAmount ?? DEFAULT_PAYMENT_INTEGRATIONS.codMinOrderAmount);
+  const maxAmt = Number(raw?.codMaxOrderAmount ?? DEFAULT_PAYMENT_INTEGRATIONS.codMaxOrderAmount);
+
   return {
     codEnabled: raw?.codEnabled ?? DEFAULT_PAYMENT_INTEGRATIONS.codEnabled,
-    codMaxOrderAmount: Number(
-      raw?.codMaxOrderAmount ?? DEFAULT_PAYMENT_INTEGRATIONS.codMaxOrderAmount
-    ),
+    codLimitEnabled: raw?.codLimitEnabled ?? DEFAULT_PAYMENT_INTEGRATIONS.codLimitEnabled,
+    codMinOrderAmount: Number.isFinite(minAmt) && minAmt >= 0 ? Math.round(minAmt) : 0,
+    codMaxOrderAmount: Number.isFinite(maxAmt) && maxAmt >= 0 ? Math.round(maxAmt) : 25000,
     razorpay: {
       enabled: raw?.razorpay?.enabled ?? DEFAULT_PAYMENT_INTEGRATIONS.razorpay.enabled,
       mode: raw?.razorpay?.mode === 'live' ? 'live' : 'test',
@@ -606,7 +709,92 @@ export function mergePaymentSettings(raw) {
       hasMerchantKey: Boolean(stored.paytmMerchantKey),
       merchantKeyMasked: stored.paytmMerchantKey ? maskSecret(stored.paytmMerchantKey) : '',
     },
+    customGateways: customList,
   };
+}
+
+export function buildActivePublicGateways(effectivePay, paymentIntegrations) {
+  const active = [];
+  if (effectivePay.razorpayReady) {
+    const methods = [];
+    if (effectivePay.upiEnabled) methods.push('UPI / QR');
+    if (effectivePay.cardEnabled) methods.push('Cards');
+    if (effectivePay.netbankingEnabled) methods.push('NetBanking');
+    if (effectivePay.walletEnabled) methods.push('Wallets');
+    active.push({
+      id: 'razorpay',
+      name: 'Razorpay Checkout',
+      providerCode: 'razorpay',
+      mode: effectivePay.razorpayMode,
+      description: 'Instant UPI, Credit/Debit Cards, NetBanking & Wallets via Razorpay',
+      isDefault: true,
+      kind: 'razorpay',
+      methods: methods.length > 0 ? methods : ['UPI / QR', 'Cards'],
+    });
+  }
+  if (paymentIntegrations?.cashfree?.enabled) {
+    active.push({
+      id: 'cashfree',
+      name: 'Cashfree Payments',
+      providerCode: 'cashfree',
+      mode: paymentIntegrations.cashfree.mode === 'production' ? 'live' : 'test',
+      description: 'UPI, RuPay, Credit/Debit Cards & NetBanking powered by Cashfree',
+      isDefault: !effectivePay.razorpayReady,
+      kind: 'builtin',
+      methods: ['UPI', 'Cards', 'NetBanking'],
+    });
+  }
+  if (paymentIntegrations?.phonepe?.enabled) {
+    active.push({
+      id: 'phonepe',
+      name: 'PhonePe Business Gateway',
+      providerCode: 'phonepe',
+      mode: 'live',
+      description: 'Pay directly via PhonePe UPI, BHIM, Cards & Wallets',
+      isDefault: false,
+      kind: 'builtin',
+      methods: ['PhonePe UPI', 'Cards'],
+    });
+  }
+  if (paymentIntegrations?.paytm?.enabled) {
+    active.push({
+      id: 'paytm',
+      name: 'Paytm Payment Gateway',
+      providerCode: 'paytm',
+      mode: 'live',
+      description: 'Paytm UPI, Wallet, Postpaid & Debit/Credit Cards',
+      isDefault: false,
+      kind: 'builtin',
+      methods: ['Paytm UPI', 'Wallet', 'Cards'],
+    });
+  }
+  const customs = Array.isArray(paymentIntegrations?.customGateways)
+    ? paymentIntegrations.customGateways
+    : [];
+  for (const gw of customs) {
+    if (!gw || !gw.enabled) continue;
+    const methods = [];
+    if (gw.supportsUpi !== false) methods.push('UPI');
+    if (gw.supportsCard !== false) methods.push('Cards');
+    if (gw.supportsNetbanking !== false) methods.push('NetBanking');
+    if (gw.supportsWallet) methods.push('Wallets');
+    active.push({
+      id: gw.id,
+      name: gw.name,
+      providerCode: gw.providerCode || 'custom',
+      mode: gw.mode === 'live' ? 'live' : 'test',
+      description:
+        gw.description ||
+        (gw.providerCode === 'upi_direct' && gw.publicKey
+          ? `Direct UPI transfer to ${gw.publicKey}`
+          : `Secure online payment via ${gw.name}`),
+      isDefault: Boolean(gw.isDefault),
+      kind: 'custom',
+      methods: methods.length > 0 ? methods : ['Online Pay'],
+      checkoutUrl: gw.checkoutUrl || undefined,
+    });
+  }
+  return active;
 }
 
 export const DEFAULT_SHIPPING_INTEGRATIONS = {
@@ -642,13 +830,28 @@ export const DEFAULT_SHIPPING_INTEGRATIONS = {
     customerId: '',
     contractNumber: '',
   },
+  customCouriers: [],
 };
+
+function sanitizeCustomCourierId(rawId, fallbackIndex) {
+  const clean = String(rawId || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g, '')
+    .slice(0, 48);
+  return clean || `cour_${fallbackIndex + 1}`;
+}
 
 export function getStoredShippingCredentials() {
   const row = db
     .prepare("SELECT value FROM site_settings WHERE key = 'shipping_credentials'")
     .get();
   const parsed = safeJson(row?.value, {});
+  const customSecrets = {};
+  if (parsed.customCourierSecrets && typeof parsed.customCourierSecrets === 'object') {
+    for (const [courId, keyVal] of Object.entries(parsed.customCourierSecrets)) {
+      customSecrets[courId] = String(keyVal ?? '');
+    }
+  }
   return {
     shiprocketEmail: String(parsed.shiprocketEmail ?? ''),
     shiprocketPassword: String(parsed.shiprocketPassword ?? ''),
@@ -657,6 +860,7 @@ export function getStoredShippingCredentials() {
     vrlApiKey: String(parsed.vrlApiKey ?? ''),
     delhiveryApiToken: String(parsed.delhiveryApiToken ?? ''),
     bluedartLicenceKey: String(parsed.bluedartLicenceKey ?? ''),
+    customCourierSecrets: customSecrets,
   };
 }
 
@@ -670,6 +874,7 @@ export function getEffectiveShippingCredentials() {
     vrlApiKey: stored.vrlApiKey || process.env.VRL_API_KEY || '',
     delhiveryApiToken: stored.delhiveryApiToken || process.env.DELHIVERY_API_TOKEN || '',
     bluedartLicenceKey: stored.bluedartLicenceKey || process.env.BLUEDART_LICENCE_KEY || '',
+    customCourierSecrets: stored.customCourierSecrets,
   };
 }
 
@@ -687,6 +892,21 @@ export function saveShippingCredentials(patch) {
     if (typeof nextVal === 'string' && nextVal.trim()) return nextVal.trim();
     return prev;
   };
+
+  let nextCustomSecrets = { ...existing.customCourierSecrets };
+  if (Array.isArray(patch.customCouriers)) {
+    const preserved = {};
+    patch.customCouriers.forEach((c, idx) => {
+      if (!c || typeof c !== 'object') return;
+      const cid = sanitizeCustomCourierId(c.id, idx);
+      preserved[cid] = resolveSecret(
+        existing.customCourierSecrets[cid] || '',
+        c.apiKey,
+        c.clearApiKey
+      );
+    });
+    nextCustomSecrets = preserved;
+  }
 
   const nextRecord = {
     shiprocketEmail:
@@ -709,6 +929,7 @@ export function saveShippingCredentials(patch) {
       bd.licenceKey,
       bd.clearLicenceKey
     ),
+    customCourierSecrets: nextCustomSecrets,
   };
 
   db.prepare(`
@@ -717,8 +938,46 @@ export function saveShippingCredentials(patch) {
   `).run(JSON.stringify(nextRecord));
 }
 
+export function sanitizeCustomCouriersList(rawList) {
+  if (!Array.isArray(rawList)) return [];
+  const seen = new Set();
+  const out = [];
+  rawList.forEach((c, idx) => {
+    if (!c || typeof c !== 'object') return;
+    const name = String(c.name || '').trim().slice(0, 80);
+    if (!name) return;
+    const id = sanitizeCustomCourierId(c.id, idx);
+    if (seen.has(id)) return;
+    seen.add(id);
+    out.push({
+      id,
+      name,
+      code: String(c.code || slugify(name) || 'courier')
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]/g, '_')
+        .slice(0, 40),
+      coverage: String(c.coverage || 'Pan-India Express').trim().slice(0, 140),
+      specialty: String(c.specialty || '').trim().slice(0, 140),
+      trackingUrlTemplate: sanitizeSafeUrl(c.trackingUrlTemplate),
+      estimatedDays: String(c.estimatedDays || '3–5 Business Days').trim().slice(0, 60),
+      codSupported: c.codSupported !== false,
+      enabled: Boolean(c.enabled),
+    });
+  });
+  return out;
+}
+
 export function mergeShippingIntegrations(raw) {
   const effective = getEffectiveShippingCredentials();
+  const customCouriers = sanitizeCustomCouriersList(raw?.customCouriers).map((c) => {
+    const apiKey = effective.customCourierSecrets[c.id] || '';
+    return {
+      ...c,
+      hasApiKey: Boolean(apiKey),
+      apiKeyMasked: apiKey ? maskSecret(apiKey) : '',
+    };
+  });
+
   return {
     shiprocket: {
       enabled: Boolean(raw?.shiprocket?.enabled),
@@ -772,6 +1031,7 @@ export function mergeShippingIntegrations(raw) {
       customerId: String(raw?.indiapost?.customerId ?? ''),
       contractNumber: String(raw?.indiapost?.contractNumber ?? ''),
     },
+    customCouriers,
   };
 }
 
@@ -783,7 +1043,100 @@ export function getPublicShippingPartners(shippingIntegrations) {
   if (shippingIntegrations?.delhivery?.enabled) list.push('Delhivery');
   if (shippingIntegrations?.bluedart?.enabled) list.push('Blue Dart Express');
   if (shippingIntegrations?.indiapost?.enabled) list.push('India Post Speed Post');
+  const customs = Array.isArray(shippingIntegrations?.customCouriers)
+    ? shippingIntegrations.customCouriers
+    : [];
+  for (const c of customs) {
+    if (c?.enabled && c?.name && !list.includes(c.name)) {
+      list.push(c.name);
+    }
+  }
   return list.length > 0 ? list : ['Blue Dart Express'];
+}
+
+export function getPublicCourierDetails(shippingIntegrations) {
+  const out = [];
+  if (shippingIntegrations?.shiprocket?.enabled) {
+    out.push({
+      id: 'shiprocket',
+      name: 'Shiprocket',
+      code: 'shiprocket',
+      coverage: 'Multi-Courier Pan-India Network',
+      estimatedDays: '3–5 Business Days',
+      codSupported: true,
+      trackingUrlTemplate: 'https://shiprocket.co/tracking/{awb}',
+    });
+  }
+  if (shippingIntegrations?.dtdc?.enabled) {
+    out.push({
+      id: 'dtdc',
+      name: 'DTDC Courier',
+      code: 'dtdc',
+      coverage: 'Pan-India Air & Surface',
+      estimatedDays: '3–5 Business Days',
+      codSupported: true,
+      trackingUrlTemplate: 'https://www.dtdc.in/tracking.asp?strCnno={awb}',
+    });
+  }
+  if (shippingIntegrations?.vrl?.enabled) {
+    out.push({
+      id: 'vrl',
+      name: 'VRL Logistics',
+      code: 'vrl',
+      coverage: 'Surface Cargo & Bulk India',
+      estimatedDays: '4–7 Business Days',
+      codSupported: true,
+    });
+  }
+  if (shippingIntegrations?.delhivery?.enabled) {
+    out.push({
+      id: 'delhivery',
+      name: 'Delhivery',
+      code: 'delhivery',
+      coverage: 'D2C Express Across 18,500+ Pincodes',
+      estimatedDays: '3–5 Business Days',
+      codSupported: true,
+      trackingUrlTemplate: 'https://www.delhivery.com/track/package/{awb}',
+    });
+  }
+  if (shippingIntegrations?.bluedart?.enabled) {
+    out.push({
+      id: 'bluedart',
+      name: 'Blue Dart Express',
+      code: 'bluedart',
+      coverage: 'Priority Air Dispatch from Srinagar',
+      estimatedDays: '2–4 Business Days',
+      codSupported: true,
+      trackingUrlTemplate: 'https://www.bluedart.com/tracking?trackFor=0&trackNo={awb}',
+    });
+  }
+  if (shippingIntegrations?.indiapost?.enabled) {
+    out.push({
+      id: 'indiapost',
+      name: 'India Post Speed Post',
+      code: 'indiapost',
+      coverage: 'All Indian & Rural PIN Codes',
+      estimatedDays: '5–8 Business Days',
+      codSupported: true,
+      trackingUrlTemplate: 'https://www.indiapost.gov.in/_layouts/15/dop.portal.tracking/trackconsignment.aspx',
+    });
+  }
+  const customs = Array.isArray(shippingIntegrations?.customCouriers)
+    ? shippingIntegrations.customCouriers
+    : [];
+  for (const c of customs) {
+    if (!c?.enabled || !c?.name) continue;
+    out.push({
+      id: c.id,
+      name: c.name,
+      code: c.code || 'custom',
+      coverage: c.coverage || 'Pan-India',
+      estimatedDays: c.estimatedDays || '3–5 Business Days',
+      codSupported: c.codSupported !== false,
+      trackingUrlTemplate: c.trackingUrlTemplate || undefined,
+    });
+  }
+  return out;
 }
 
 export function getSiteSettings() {
@@ -835,8 +1188,11 @@ export function getPublicSiteSettings() {
   return {
     ...publicOnly,
     activeShippingPartners: getPublicShippingPartners(shippingIntegrations),
+    activeCourierDetails: getPublicCourierDetails(shippingIntegrations),
     publicPaymentConfig: {
       codEnabled: effectivePay.codEnabled,
+      codLimitEnabled: effectivePay.codLimitEnabled,
+      codMinOrderAmount: effectivePay.codMinOrderAmount,
       codMaxOrderAmount: effectivePay.codMaxOrderAmount,
       razorpayReady: effectivePay.razorpayReady,
       razorpayMode: effectivePay.razorpayMode,
@@ -847,6 +1203,7 @@ export function getPublicSiteSettings() {
       cashfreeEnabled: Boolean(paymentIntegrations?.cashfree?.enabled),
       phonepeEnabled: Boolean(paymentIntegrations?.phonepe?.enabled),
       paytmEnabled: Boolean(paymentIntegrations?.paytm?.enabled),
+      activeGateways: buildActivePublicGateways(effectivePay, paymentIntegrations),
     },
   };
 }

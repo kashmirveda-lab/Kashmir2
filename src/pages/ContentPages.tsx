@@ -13,15 +13,15 @@ export function AboutPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16 space-y-14">
       <div className="space-y-4">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8F6B43]">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#00796B]">
           {ui.content.aboutKicker}
         </p>
-        <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-[#1C1E1B]">
+        <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-[#0F172A]">
           {lang === 'hi'
             ? 'पाम्पोर की करेवा पहाड़ियों और लद्दाख से प्रेरित विरासत'
             : settings.storyTitle}
         </h1>
-        <p className="text-base text-[#5E5D57] leading-relaxed">
+        <p className="text-base text-[#475569] leading-relaxed">
           {lang === 'hi'
             ? 'भारत की ऐतिहासिक केसर राजधानी गुंदबल, पाम्पोर में जन्मे कश्मीर आयुर्वेद की साझेदारी पीढ़ी-दर-पीढ़ी केसर उत्पादकों, जंगली शहद संग्रहकर्ताओं और आयुर्वेदिक वैद्यों से जुड़ी है। हर जार कम तापमान पर, छोटे बैचों में और लैब-परीक्षण के बाद पैक किया जाता है।'
             : settings.storyBody}
@@ -29,15 +29,15 @@ export function AboutPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="relative aspect-[16/10] rounded-xl overflow-hidden border border-[#E6E2DA] bg-[#F2EFE9]">
+        <div className="relative aspect-[16/10] rounded-xl overflow-hidden border border-[#DCE5E8] bg-[#EEF4F3]">
           <img
             src={settings.storyImageUrl}
             alt="Pampore Saffron Fields, Kashmir"
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-[#1C2521]/85 to-transparent text-[#FAF9F6]">
-            <p className="text-[10px] uppercase tracking-[0.16em] text-[#DFC69E] font-semibold">
+          <div className="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-[#002B36]/85 to-transparent text-[#F6F8F9]">
+            <p className="text-[10px] uppercase tracking-[0.16em] text-[#7DD3C0] font-semibold">
               {ui.home.pamporeLabel}
             </p>
             <p className="font-display text-lg">
@@ -45,15 +45,15 @@ export function AboutPage() {
             </p>
           </div>
         </div>
-        <div className="relative aspect-[16/10] rounded-xl overflow-hidden border border-[#E6E2DA] bg-[#F2EFE9]">
+        <div className="relative aspect-[16/10] rounded-xl overflow-hidden border border-[#DCE5E8] bg-[#EEF4F3]">
           <img
             src="/src/assets/images/real_ladakh_seabuckthorn_1795109970332.jpg"
             alt="Leh-Ladakh Sea Buckthorn Valleys"
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-[#1C2521]/85 to-transparent text-[#FAF9F6]">
-            <p className="text-[10px] uppercase tracking-[0.16em] text-[#DFC69E] font-semibold">
+          <div className="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-[#002B36]/85 to-transparent text-[#F6F8F9]">
+            <p className="text-[10px] uppercase tracking-[0.16em] text-[#7DD3C0] font-semibold">
               {ui.home.ladakhLabel}
             </p>
             <p className="font-display text-lg">
@@ -87,14 +87,14 @@ export function AboutPage() {
             ]
           : settings.whyChooseItems
         ).map((item) => (
-          <div key={item.title} className="bg-white p-7 rounded-xl border border-[#E6E2DA]">
-            <h2 className="font-display text-2xl font-semibold text-[#1C1E1B]">{item.title}</h2>
-            <p className="text-sm text-[#5E5D57] mt-2 leading-relaxed">{item.detail}</p>
+          <div key={item.title} className="bg-white p-7 rounded-xl border border-[#DCE5E8]">
+            <h2 className="font-display text-2xl font-semibold text-[#0F172A]">{item.title}</h2>
+            <p className="text-sm text-[#475569] mt-2 leading-relaxed">{item.detail}</p>
           </div>
         ))}
       </div>
 
-      <div className="pt-8 border-t border-[#E6E2DA]">
+      <div className="pt-8 border-t border-[#DCE5E8]">
         <Artisans showStoryLink={false} />
       </div>
     </div>
@@ -130,44 +130,44 @@ export function ContactPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 grid grid-cols-1 lg:grid-cols-12 gap-12">
       <div className="lg:col-span-5 space-y-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8F6B43]">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#00796B]">
           {ui.content.contactKicker}
         </p>
-        <h1 className="font-display text-4xl font-semibold tracking-tight text-[#1C1E1B]">
+        <h1 className="font-display text-4xl font-semibold tracking-tight text-[#0F172A]">
           {ui.content.contactTitle}
         </h1>
-        <p className="text-sm text-[#5E5D57] leading-relaxed">{ui.content.contactSubtitle}</p>
+        <p className="text-sm text-[#475569] leading-relaxed">{ui.content.contactSubtitle}</p>
 
         <div className="space-y-4 pt-2 text-sm">
           <div className="flex items-start gap-3">
-            <MapPin className="w-5 h-5 text-[#243D32] shrink-0 mt-0.5" />
+            <MapPin className="w-5 h-5 text-[#0F172A] shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-[#1C1E1B]">{ui.content.harvestCenter}</p>
-              <p className="text-[#5E5D57]">{settings.address}</p>
+              <p className="font-semibold text-[#0F172A]">{ui.content.harvestCenter}</p>
+              <p className="text-[#475569]">{settings.address}</p>
             </div>
           </div>
           <div className="flex items-start gap-3">
-            <Phone className="w-5 h-5 text-[#243D32] shrink-0 mt-0.5" />
+            <Phone className="w-5 h-5 text-[#0F172A] shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-[#1C1E1B]">{ui.content.phoneLabel}</p>
-              <p className="font-mono text-[#5E5D57]">{settings.phone}</p>
+              <p className="font-semibold text-[#0F172A]">{ui.content.phoneLabel}</p>
+              <p className="font-mono text-[#475569]">{settings.phone}</p>
             </div>
           </div>
           <div className="flex items-start gap-3">
-            <Mail className="w-5 h-5 text-[#243D32] shrink-0 mt-0.5" />
+            <Mail className="w-5 h-5 text-[#0F172A] shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-[#1C1E1B]">{ui.content.supportLabel}</p>
-              <p className="text-[#5E5D57]">{settings.supportEmail}</p>
+              <p className="font-semibold text-[#0F172A]">{ui.content.supportLabel}</p>
+              <p className="text-[#475569]">{settings.supportEmail}</p>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="lg:col-span-7 bg-white border border-[#E6E2DA] rounded-xl p-6 sm:p-8">
+      <div className="lg:col-span-7 bg-white border border-[#DCE5E8] rounded-xl p-6 sm:p-8">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#5E5D57] mb-1">
+              <label className="block text-xs font-medium text-[#475569] mb-1">
                 {ui.content.fullName}
               </label>
               <input
@@ -175,11 +175,11 @@ export function ContactPage() {
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5E5D57] mb-1">
+              <label className="block text-xs font-medium text-[#475569] mb-1">
                 {ui.content.email}
               </label>
               <input
@@ -187,24 +187,24 @@ export function ContactPage() {
                 required
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
               />
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#5E5D57] mb-1">
+              <label className="block text-xs font-medium text-[#475569] mb-1">
                 {ui.content.phone}
               </label>
               <input
                 type="tel"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5E5D57] mb-1">
+              <label className="block text-xs font-medium text-[#475569] mb-1">
                 {ui.content.subject}
               </label>
               <input
@@ -212,12 +212,12 @@ export function ContactPage() {
                 required
                 value={form.subject}
                 onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
               />
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#5E5D57] mb-1">
+            <label className="block text-xs font-medium text-[#475569] mb-1">
               {ui.content.message}
             </label>
             <textarea
@@ -225,11 +225,11 @@ export function ContactPage() {
               required
               value={form.message}
               onChange={(e) => setForm({ ...form, message: e.target.value })}
-              className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
             />
           </div>
           {needsGoogle && !user && (
-            <div className="p-3 rounded-lg bg-[#FAF9F6] border border-[#E6E2DA] text-xs text-[#1C1E1B] flex flex-wrap items-center justify-between gap-2">
+            <div className="p-3 rounded-lg bg-[#F6F8F9] border border-[#DCE5E8] text-xs text-[#0F172A] flex flex-wrap items-center justify-between gap-2">
               <span>Sign in with Google to submit your contact enquiry directly.</span>
               <button
                 type="button"
@@ -242,7 +242,7 @@ export function ContactPage() {
                     notify(err instanceof Error ? err.message : 'Google sign-in failed', 'error');
                   }
                 }}
-                className="px-3 py-1.5 rounded-lg bg-[#243D32] text-[#FAF9F6] font-medium cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-[#00796B] text-[#F6F8F9] font-medium cursor-pointer"
               >
                 Continue with Google
               </button>
@@ -251,7 +251,7 @@ export function ContactPage() {
           <button
             type="submit"
             disabled={sending}
-            className="w-full py-3 bg-[#243D32] text-[#FAF9F6] text-sm font-medium rounded-lg hover:bg-[#182922] cursor-pointer"
+            className="w-full py-3 bg-[#00796B] text-[#F6F8F9] text-sm font-medium rounded-lg hover:bg-[#005B4F] cursor-pointer"
           >
             {sending ? ui.content.sendingBtn : ui.content.sendBtn}
           </button>
@@ -271,28 +271,28 @@ export function BlogPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-      <div className="border-b border-[#E6E2DA] pb-6 mb-10">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8F6B43]">
+      <div className="border-b border-[#DCE5E8] pb-6 mb-10">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#00796B]">
           {ui.content.blogKicker}
         </p>
-        <h1 className="font-display text-4xl font-semibold tracking-tight text-[#1C1E1B] mt-1">
+        <h1 className="font-display text-4xl font-semibold tracking-tight text-[#0F172A] mt-1">
           {ui.content.blogTitle}
         </h1>
       </div>
 
       {selected ? (
-        <article className="bg-white border border-[#E6E2DA] rounded-xl p-8 space-y-6 max-w-3xl mx-auto">
+        <article className="bg-white border border-[#DCE5E8] rounded-xl p-8 space-y-6 max-w-3xl mx-auto">
           <button
             type="button"
             onClick={() => setSelectedId(null)}
-            className="text-xs font-medium text-[#243D32] hover:underline cursor-pointer"
+            className="text-xs font-medium text-[#0F172A] hover:underline cursor-pointer"
           >
             ← {ui.content.backArticles}
           </button>
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#1C1E1B]">
+          <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#0F172A]">
             {selected.title}
           </h2>
-          <p className="text-xs text-[#8A877F]">
+          <p className="text-xs text-[#64748B]">
             {selected.author} ·{' '}
             {new Date(selected.publishedAt).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN')}
           </p>
@@ -300,9 +300,9 @@ export function BlogPage() {
             src={selected.imageUrl}
             alt={selected.title}
             referrerPolicy="no-referrer"
-            className="w-full aspect-[16/9] object-cover rounded-xl bg-[#F2EFE9]"
+            className="w-full aspect-[16/9] object-cover rounded-xl bg-[#EEF4F3]"
           />
-          <p className="text-base text-[#1C1E1B] leading-relaxed whitespace-pre-line">
+          <p className="text-base text-[#0F172A] leading-relaxed whitespace-pre-line">
             {selected.content}
           </p>
         </article>
@@ -312,9 +312,9 @@ export function BlogPage() {
             <article
               key={post.id}
               onClick={() => setSelectedId(post.id)}
-              className="bg-white border border-[#E6E2DA] rounded-xl overflow-hidden cursor-pointer hover:border-[#243D32] transition-colors"
+              className="bg-white border border-[#DCE5E8] rounded-xl overflow-hidden cursor-pointer hover:border-[#00796B] transition-colors"
             >
-              <div className="aspect-[4/3] bg-[#F2EFE9]">
+              <div className="aspect-[4/3] bg-[#EEF4F3]">
                 <img
                   src={post.imageUrl}
                   alt={post.title}
@@ -323,14 +323,14 @@ export function BlogPage() {
                 />
               </div>
               <div className="p-6 space-y-2">
-                <p className="text-xs text-[#8A877F]">
+                <p className="text-xs text-[#64748B]">
                   {new Date(post.publishedAt).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN')} ·{' '}
                   {post.author}
                 </p>
-                <h2 className="font-display text-2xl font-semibold text-[#1C1E1B]">
+                <h2 className="font-display text-2xl font-semibold text-[#0F172A]">
                   {post.title}
                 </h2>
-                <p className="text-sm text-[#5E5D57] line-clamp-3">{post.excerpt}</p>
+                <p className="text-sm text-[#475569] line-clamp-3">{post.excerpt}</p>
               </div>
             </article>
           ))}
@@ -347,26 +347,26 @@ export function FaqPage() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
-      <h1 className="font-display text-4xl font-semibold tracking-tight text-[#1C1E1B] mb-8">
+      <h1 className="font-display text-4xl font-semibold tracking-tight text-[#0F172A] mb-8">
         {ui.content.faqTitle}
       </h1>
       <div className="space-y-3">
         {faqs.map((item, idx) => (
-          <div key={item.q} className="bg-white border border-[#E6E2DA] rounded-xl overflow-hidden">
+          <div key={item.q} className="bg-white border border-[#DCE5E8] rounded-xl overflow-hidden">
             <button
               type="button"
               onClick={() => setOpenIdx(openIdx === idx ? null : idx)}
-              className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm text-[#1C1E1B] cursor-pointer"
+              className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm text-[#0F172A] cursor-pointer"
             >
               <span>{item.q}</span>
               <ChevronDown
-                className={`w-4 h-4 shrink-0 transition-transform text-[#5E5D57] ${
+                className={`w-4 h-4 shrink-0 transition-transform text-[#475569] ${
                   openIdx === idx ? 'rotate-180' : ''
                 }`}
               />
             </button>
             {openIdx === idx && (
-              <div className="px-6 pb-5 text-sm text-[#5E5D57] leading-relaxed border-t border-[#F2EFE9] pt-3">
+              <div className="px-6 pb-5 text-sm text-[#475569] leading-relaxed border-t border-[#EEF4F3] pt-3">
                 {item.a}
               </div>
             )}
@@ -388,17 +388,17 @@ export function PolicyPage({
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16 space-y-8">
-      <div className="pb-6 border-b border-[#E6E2DA]">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8F6B43]">
+      <div className="pb-6 border-b border-[#DCE5E8]">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#00796B]">
           {settings.brandName} · {ui.content.legalLabel}
         </p>
-        <h1 className="font-display text-4xl font-semibold tracking-tight text-[#1C1E1B] mt-1">{policy.title}</h1>
+        <h1 className="font-display text-4xl font-semibold tracking-tight text-[#0F172A] mt-1">{policy.title}</h1>
       </div>
-      <div className="space-y-6 bg-white p-8 rounded-xl border border-[#E6E2DA]">
+      <div className="space-y-6 bg-white p-8 rounded-xl border border-[#DCE5E8]">
         {policy.sections.map((s) => (
           <section key={s.heading} className="space-y-2">
-            <h2 className="font-display text-2xl font-semibold text-[#1C1E1B]">{s.heading}</h2>
-            <p className="text-sm text-[#5E5D57] leading-relaxed">{s.body}</p>
+            <h2 className="font-display text-2xl font-semibold text-[#0F172A]">{s.heading}</h2>
+            <p className="text-sm text-[#475569] leading-relaxed">{s.body}</p>
           </section>
         ))}
       </div>

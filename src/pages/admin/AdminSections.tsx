@@ -45,6 +45,7 @@ function formatOrderStage(status: string): string {
 // ==================== ORDERS SECTION ====================
 export function AdminOrdersSection({
   orders,
+  courierPartners,
   onReload,
   onOpenInvoice,
   notify,
@@ -53,6 +54,7 @@ export function AdminOrdersSection({
   lastSyncedAt,
 }: {
   orders: Order[];
+  courierPartners?: string[];
   onReload: () => Promise<void>;
   onOpenInvoice: (order: Order, mode: 'invoice' | 'label') => void;
   notify: (msg: string, type?: 'success' | 'error' | 'info') => void;
@@ -423,12 +425,19 @@ export function AdminOrdersSection({
                     className="px-2.5 py-1.5 text-xs bg-[#F6F9FB] border border-[#D2DEE6] rounded-lg w-40"
                   />
                   <datalist id="ka-courier-partners">
-                    <option value="Shiprocket" />
-                    <option value="DTDC Courier" />
-                    <option value="VRL Logistics" />
-                    <option value="Delhivery" />
-                    <option value="Blue Dart Express" />
-                    <option value="India Post Speed Post" />
+                    {Array.from(
+                      new Set([
+                        'Shiprocket',
+                        'DTDC Courier',
+                        'VRL Logistics',
+                        'Delhivery',
+                        'Blue Dart Express',
+                        'India Post Speed Post',
+                        ...(courierPartners || []),
+                      ])
+                    ).map((partner) => (
+                      <option key={partner} value={partner} />
+                    ))}
                   </datalist>
                   <input
                     type="text"

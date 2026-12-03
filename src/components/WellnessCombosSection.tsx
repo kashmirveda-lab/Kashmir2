@@ -168,8 +168,8 @@ function ComboImage({
   const [failed, setFailed] = useState(false);
   if (failed || !src) {
     return (
-      <div className="w-full h-full flex items-center justify-center p-6 text-center bg-gradient-to-br from-[#F7F8F5] to-[#E7F0EB]">
-        <span className="font-display text-lg font-semibold text-[#164A36]">{fallbackTitle}</span>
+      <div className="w-full h-full flex items-center justify-center p-6 text-center bg-gradient-to-br from-[#F6F8F9] to-[#E7F0EB]">
+        <span className="font-display text-lg font-semibold text-[#0F172A]">{fallbackTitle}</span>
       </div>
     );
   }
@@ -215,23 +215,23 @@ export function WellnessCombosSection() {
   return (
     <section
       id="wellness-combos"
-      className="bg-[#F2EFE9] border-y border-[#E6E2DA] py-20 sm:py-24 scroll-mt-24"
+      className="bg-[#EEF4F3] border-y border-[#DCE5E8] py-16 sm:py-20 scroll-mt-24"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2">
-            <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#8F6B43]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00796B]">
               {lang === 'hi'
                 ? 'वेलनेस कॉम्बोज़ · संपूर्ण दैनिक आयुर्वेदिक पैक'
                 : 'Wellness Combos · Curated Value Bundles'}
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-medium text-[#1C1E1B] [text-wrap:balance]">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0F172A] [text-wrap:balance]">
               {lang === 'hi'
                 ? 'कश्मीर आयुर्वेद विशेष वेलनेस कॉम्बो'
                 : 'Signature Kashmiri Wellness Combos'}
             </h2>
-            <p className="text-sm sm:text-base text-[#5E5D57] max-w-2xl leading-relaxed">
+            <p className="text-sm sm:text-base text-[#475569] max-w-2xl leading-relaxed">
               {lang === 'hi'
                 ? 'एक साथ चार शुद्ध हिमालयी उत्पाद — शिलाजीत, केसर, मिक्स ड्राई फ्रूट्स और सी बकथॉर्न जूस ₹2,500 के विशेष कॉम्बो मूल्य पर।'
                 : 'Four small-batch Himalayan essentials curated to work together from sunrise to rest — bundled at flat ₹2,500 with pan-India express shipping.'}
@@ -240,7 +240,7 @@ export function WellnessCombosSection() {
 
           <Link
             to="/shop?tag=offer"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#243D32] hover:text-[#1C1E1B] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0F172A] hover:underline transition-colors whitespace-nowrap shrink-0"
           >
             {lang === 'hi' ? 'सभी कॉम्बो देखें' : 'View All Special Bundles'}
             <ArrowRight className="w-4 h-4" />
@@ -248,9 +248,9 @@ export function WellnessCombosSection() {
         </div>
 
         {/* Main Flagship 4-in-1 Combo Split Module */}
-        <div className="bg-[#FFFFFF] border border-[#E6E2DA] rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
+        <div className="bg-white border border-[#DCE5E8] rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
           {/* Left: Interactive Studio Showcase (7 Cols) */}
-          <div className="lg:col-span-7 relative flex flex-col justify-between bg-[#FAF9F6] border-b lg:border-b-0 lg:border-r border-[#E6E2DA]">
+          <div className="lg:col-span-7 relative flex flex-col justify-between bg-[#F6F8F9] border-b lg:border-b-0 lg:border-r border-[#DCE5E8]">
             <div className="relative flex-1 min-h-[340px] sm:min-h-[440px] overflow-hidden">
               <ComboImage
                 key={activeView.id}
@@ -261,11 +261,11 @@ export function WellnessCombosSection() {
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#161916]/80 via-[#161916]/30 to-transparent"
+                className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#002B36]/85 via-[#002B36]/35 to-transparent"
               />
-              <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 flex flex-wrap items-end justify-between gap-4 text-[#FAF9F6]">
+              <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 flex flex-wrap items-end justify-between gap-4 text-white">
                 <div>
-                  <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#DFC69E]">
+                  <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#7DD3C0]">
                     {lang === 'hi'
                       ? 'पाम्पोर · लेह-लद्दाख · पुलवामा'
                       : 'Pampore · Leh-Ladakh · Pulwama'}
@@ -283,7 +283,7 @@ export function WellnessCombosSection() {
             </div>
 
             {/* Thumbnail Angle Switcher */}
-            <div className="bg-[#FFFFFF] px-5 py-3.5 border-t border-[#E6E2DA] flex items-center gap-3 overflow-x-auto">
+            <div className="bg-white px-5 py-3.5 border-t border-[#DCE5E8] flex items-center gap-3 overflow-x-auto">
               {COMBO_GALLERY.map((item, idx) => (
                 <button
                   key={item.id}
@@ -291,17 +291,17 @@ export function WellnessCombosSection() {
                   onClick={() => setActiveViewIdx(idx)}
                   className={`flex items-center gap-2.5 pr-3.5 pl-1.5 py-1.5 rounded-lg border text-left transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     idx === activeViewIdx
-                      ? 'border-[#243D32] bg-[#FAF9F6] text-[#1C1E1B]'
-                      : 'border-[#E6E2DA] bg-[#FFFFFF] text-[#5E5D57] hover:border-[#C5BFB4]'
+                      ? 'border-[#00796B] bg-[#F6F8F9] text-[#0F172A]'
+                      : 'border-[#DCE5E8] bg-white text-[#475569] hover:border-[#CBD5E1]'
                   }`}
                 >
                   <img
                     src={item.src}
                     alt={lang === 'hi' ? item.labelHi : item.labelEn}
                     referrerPolicy="no-referrer"
-                    className="w-10 h-8 rounded object-cover shrink-0 bg-[#F2EFE9]"
+                    className="w-10 h-8 rounded object-cover shrink-0 bg-[#EEF4F3]"
                   />
-                  <span className="text-xs font-medium">
+                  <span className="text-xs font-semibold">
                     {lang === 'hi' ? item.labelHi : item.labelEn}
                   </span>
                 </button>
@@ -310,10 +310,10 @@ export function WellnessCombosSection() {
           </div>
 
           {/* Right: Contiguous Bundle Curation & Purchase Module (5 Cols) */}
-          <div className="lg:col-span-5 p-8 sm:p-11 flex flex-col justify-between gap-7">
-            <div className="space-y-6">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#5E5D57]">
-                <span className="font-medium text-[#243D32]">
+          <div className="lg:col-span-5 p-8 sm:p-10 flex flex-col justify-between gap-6">
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#475569]">
+                <span className="font-semibold text-[#0F172A]">
                   {lang === 'hi' ? '4-इन-1 दैनिक रिचुअल पैक' : '4-in-1 Daily Vitality Pack'}
                 </span>
                 <span aria-hidden="true">·</span>
@@ -323,12 +323,12 @@ export function WellnessCombosSection() {
               </div>
 
               <div>
-                <h3 className="font-display text-2xl sm:text-[28px] font-medium text-[#1C1E1B] leading-snug [text-wrap:balance]">
+                <h3 className="font-display text-2xl sm:text-[26px] font-bold text-[#0F172A] leading-snug [text-wrap:balance]">
                   {lang === 'hi'
                     ? 'हिमालयी शिलाजीत, केसर, मिक्स ड्राई फ्रूट्स व सी बकथॉर्न कॉम्बो'
                     : 'Himalayan Shilajit, Saffron, Mixed Dry Fruits & Sea Buckthorn Combo'}
                 </h3>
-                <p className="text-sm text-[#5E5D57] mt-3 leading-relaxed">
+                <p className="text-sm text-[#475569] mt-2.5 leading-relaxed">
                   {lang === 'hi'
                     ? 'सुबह की ऊर्जा, इम्यूनिटी और त्वचा के निखार के लिए चार प्रमाणित कश्मीरी उत्पाद — एक आकर्षक वेलनेस बॉक्स में।'
                     : 'A synergistic morning-to-evening Kashmiri routine pairing fulvic-rich Shilajit resin and vitamin-rich Sea Buckthorn juice with Pampore saffron and orchard dry fruits.'}
@@ -336,17 +336,17 @@ export function WellnessCombosSection() {
               </div>
 
               {/* Clean Hairline-Separated Bundle Checklist */}
-              <div className="border-t border-[#E6E2DA] pt-5 space-y-2.5">
-                <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#8A877F]">
+              <div className="border-t border-[#DCE5E8] pt-4 space-y-2">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#64748B]">
                   {lang === 'hi' ? 'इस बॉक्स में शामिल 4 उत्पाद' : 'Included Inside This Box'}
                 </p>
-                <ul className="divide-y divide-[#F2EFE9] text-sm">
+                <ul className="divide-y divide-[#EEF4F3] text-sm">
                   {INCLUDED_ITEMS.map((item) => (
                     <li key={item.id} className="py-2.5 flex items-center justify-between gap-3">
-                      <span className="font-medium text-[#1C1E1B] truncate">
+                      <span className="font-semibold text-[#0F172A] truncate">
                         {lang === 'hi' ? item.titleHi : item.titleEn}
                       </span>
-                      <span className="text-xs font-mono text-[#5E5D57] tabular-nums whitespace-nowrap shrink-0">
+                      <span className="text-xs font-mono text-[#475569] tabular-nums whitespace-nowrap shrink-0">
                         {item.quantity}
                       </span>
                     </li>
@@ -356,17 +356,17 @@ export function WellnessCombosSection() {
             </div>
 
             {/* Pricing & Checkout Action */}
-            <div className="pt-5 border-t border-[#E6E2DA] space-y-4">
+            <div className="pt-5 border-t border-[#DCE5E8] space-y-4">
               <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <div className="flex items-baseline gap-3">
-                  <span className="font-display text-3xl font-semibold text-[#1C1E1B] tabular-nums">
+                  <span className="font-display text-3xl font-bold text-[#0F172A] tabular-nums">
                     {formatINR(liveComboProduct.sellingPrice)}
                   </span>
-                  <span className="text-base text-[#8A877F] line-through tabular-nums">
+                  <span className="text-base text-[#64748B] line-through tabular-nums">
                     {formatINR(liveComboProduct.mrp)}
                   </span>
                 </div>
-                <span className="text-xs font-medium text-[#243D32] tabular-nums">
+                <span className="text-xs font-semibold text-[#00796B] tabular-nums">
                   {lang === 'hi'
                     ? `₹${(liveComboProduct.mrp - liveComboProduct.sellingPrice).toLocaleString('en-IN')} की बचत · ${liveComboProduct.discountPercent}% छूट`
                     : `Save ${formatINR(liveComboProduct.mrp - liveComboProduct.sellingPrice)} (${liveComboProduct.discountPercent}% off)`}
@@ -377,7 +377,7 @@ export function WellnessCombosSection() {
                 <button
                   type="button"
                   onClick={handleAddBundle}
-                  className="flex-1 inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-lg bg-[#243D32] text-[#FAF9F6] text-sm font-medium hover:bg-[#182922] transition-colors cursor-pointer whitespace-nowrap"
+                  className="flex-1 inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-lg bg-[#00796B] text-white text-sm font-semibold hover:bg-[#005B4F] transition-colors cursor-pointer whitespace-nowrap shadow-xs"
                 >
                   {addedFeedback ? (
                     <>
@@ -395,21 +395,21 @@ export function WellnessCombosSection() {
                 </button>
                 <Link
                   to={`/product/${liveComboProduct.slug}`}
-                  className="inline-flex items-center justify-center gap-1.5 py-3.5 px-5 rounded-lg border border-[#E6E2DA] bg-[#FFFFFF] text-[#1C1E1B] text-sm font-medium hover:bg-[#FAF9F6] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 py-3.5 px-5 rounded-lg border border-[#DCE5E8] bg-white text-[#0F172A] text-sm font-semibold hover:bg-[#F6F8F9] transition-colors whitespace-nowrap"
                 >
                   {lang === 'hi' ? 'पूरा विवरण' : 'View Details'}
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#5E5D57]">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#475569]">
                 <span className="inline-flex items-center gap-1.5">
-                  <Truck className="w-3.5 h-3.5 text-[#243D32]" />
+                  <Truck className="w-3.5 h-3.5 text-[#0F172A]" />
                   {lang === 'hi' ? 'मुफ़्त एक्सप्रेस शिपिंग' : 'Free Express Pan-India Shipping'}
                 </span>
                 <span aria-hidden="true">·</span>
                 <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#243D32]" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#0F172A]" />
                   {lang === 'hi' ? 'कैश ऑन डिलीवरी उपलब्ध' : 'COD & Razorpay Active'}
                 </span>
               </div>
@@ -420,13 +420,13 @@ export function WellnessCombosSection() {
         {/* 4-Card Individual Ingredients Breakdown */}
         <div>
           <div className="flex items-center justify-between mb-6">
-            <h3 className="font-display text-xl sm:text-2xl font-medium text-[#1C1E1B]">
+            <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0F172A]">
               {lang === 'hi'
                 ? 'कॉम्बो बॉक्स के सभी 4 प्रीमियम घटक'
                 : 'What Goes Inside the ₹2,500 Wellness Combo'}
             </h3>
-            <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-[#5E5D57]">
-              <PackageCheck className="w-4 h-4 text-[#243D32]" />
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-[#475569]">
+              <PackageCheck className="w-4 h-4 text-[#0F172A]" />
               {lang === 'hi' ? 'ताज़ा छोटा-बैच पैकिंग' : 'Fresh Small-Batch Dispatch'}
             </span>
           </div>
@@ -436,9 +436,9 @@ export function WellnessCombosSection() {
               <Link
                 key={item.id}
                 to={item.to}
-                className="group bg-[#FFFFFF] border border-[#E6E2DA] rounded-xl overflow-hidden flex flex-col transition-colors duration-200 hover:border-[#C5BFB4]"
+                className="group bg-white border border-[#DCE5E8] rounded-xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CBD5E1] hover:shadow-md"
               >
-                <div className="aspect-[4/3] bg-[#FAF9F6] overflow-hidden border-b border-[#E6E2DA]">
+                <div className="aspect-[4/3] bg-[#F6F8F9] overflow-hidden border-b border-[#DCE5E8]">
                   <ComboImage
                     src={item.imageUrl}
                     alt={lang === 'hi' ? item.titleHi : item.titleEn}
@@ -448,21 +448,21 @@ export function WellnessCombosSection() {
                 </div>
                 <div className="p-5 flex-1 flex flex-col justify-between gap-3">
                   <div>
-                    <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#8F6B43]">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#00796B]">
                       {lang === 'hi' ? item.originHi : item.originEn}
                     </p>
-                    <h4 className="font-display text-base font-medium text-[#1C1E1B] mt-1 group-hover:text-[#243D32] leading-snug">
+                    <h4 className="font-display text-base font-semibold text-[#0F172A] mt-1 group-hover:text-[#00796B] leading-snug">
                       {lang === 'hi' ? item.titleHi : item.titleEn}
                     </h4>
-                    <p className="text-xs text-[#5E5D57] mt-1.5 leading-relaxed">
+                    <p className="text-xs text-[#475569] mt-1.5 leading-relaxed">
                       {lang === 'hi' ? item.benefitHi : item.benefitEn}
                     </p>
                   </div>
-                  <div className="pt-2.5 border-t border-[#F2EFE9] flex items-center justify-between text-xs">
-                    <span className="font-mono font-medium text-[#1C1E1B] tabular-nums">
+                  <div className="pt-2.5 border-t border-[#EEF4F3] flex items-center justify-between text-xs">
+                    <span className="font-mono font-semibold text-[#0F172A] tabular-nums">
                       {item.quantity}
                     </span>
-                    <span className="font-medium text-[#243D32] inline-flex items-center gap-1">
+                    <span className="font-semibold text-[#0F172A] inline-flex items-center gap-1">
                       {lang === 'hi' ? 'देखें' : 'Explore'}
                       <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
                     </span>
@@ -475,19 +475,19 @@ export function WellnessCombosSection() {
 
         {/* Companion Ritual Bundles (When Present in Storefront Catalog) */}
         {companionCombos.length > 0 && (
-          <div className="pt-6 border-t border-[#E6E2DA]">
-            <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#8A877F] mb-4">
+          <div className="pt-6 border-t border-[#DCE5E8]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#64748B] mb-4">
               {lang === 'hi' ? 'अन्य लोकप्रिय वेलनेस कॉम्बो' : 'More Curated Ritual Combos'}
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {companionCombos.map((combo) => (
                 <div
                   key={combo.id}
-                  className="bg-[#FFFFFF] border border-[#E6E2DA] rounded-xl p-4 sm:p-5 flex items-center gap-5 hover:border-[#C5BFB4] transition-colors"
+                  className="bg-white border border-[#DCE5E8] rounded-xl p-4 sm:p-5 flex items-center gap-5 hover:border-[#CBD5E1] transition-colors"
                 >
                   <Link
                     to={`/product/${combo.slug}`}
-                    className="w-28 h-24 rounded-lg overflow-hidden bg-[#F2EFE9] border border-[#E6E2DA] shrink-0"
+                    className="w-28 h-24 rounded-lg overflow-hidden bg-[#F6F8F9] border border-[#DCE5E8] shrink-0"
                   >
                     <ComboImage
                       src={combo.images[0] || ''}
@@ -497,22 +497,22 @@ export function WellnessCombosSection() {
                     />
                   </Link>
                   <div className="flex-1 min-w-0 space-y-1.5">
-                    <p className="text-[11px] font-mono text-[#8A877F] truncate">
+                    <p className="text-[11px] font-mono text-[#64748B] truncate">
                       {combo.weight} · {combo.sku}
                     </p>
                     <Link
                       to={`/product/${combo.slug}`}
-                      className="block font-display text-base font-medium text-[#1C1E1B] hover:text-[#243D32] truncate"
+                      className="block font-display text-base font-semibold text-[#0F172A] hover:text-[#00796B] truncate"
                     >
                       {combo.name}
                     </Link>
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                       <div className="flex items-baseline gap-2">
-                        <span className="text-base font-semibold text-[#1C1E1B] tabular-nums">
+                        <span className="text-base font-bold text-[#0F172A] tabular-nums">
                           {formatINR(combo.sellingPrice)}
                         </span>
                         {combo.mrp > combo.sellingPrice && (
-                          <span className="text-xs text-[#8A877F] line-through tabular-nums">
+                          <span className="text-xs text-[#64748B] line-through tabular-nums">
                             {formatINR(combo.mrp)}
                           </span>
                         )}
@@ -522,9 +522,10 @@ export function WellnessCombosSection() {
                         onClick={() => addToCart(combo, combo.variants[0]?.label, 1, false)}
                         aria-label={`Add ${combo.name} to cart`}
                         title={lang === 'hi' ? 'कार्ट में जोड़ें' : 'Add to cart'}
-                        className="w-10 h-10 rounded-lg bg-[#243D32] hover:bg-[#182922] text-[#FAF9F6] flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
+                        className="h-9 px-3 rounded-lg bg-[#00796B] hover:bg-[#005B4F] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer shrink-0"
                       >
-                        <Plus className="w-4 h-4 stroke-[2]" />
+                        <ShoppingCart className="w-3.5 h-3.5" />
+                        <span>{lang === 'hi' ? 'जोड़ें' : 'Add'}</span>
                       </button>
                     </div>
                   </div>

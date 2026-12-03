@@ -57,13 +57,13 @@ export function NewsletterSubscribe() {
       <div
         role="status"
         aria-live="polite"
-        className="rounded-lg bg-[#25312B] border border-[#36453E] p-3.5 text-xs text-[#F2EFE9] space-y-2"
+        className="rounded-lg bg-[#25312B] border border-[#36453E] p-3.5 text-xs text-[#EEF4F3] space-y-2"
       >
         <div className="flex items-start gap-2.5">
           <CheckCircle2 className="w-4 h-4 text-[#C2A073] shrink-0 mt-0.5" />
           <div className="space-y-1 min-w-0">
             <p className="font-semibold text-white">{ui.newsletter.successTitle}</p>
-            <p className="text-[#F2EFE9]/75 leading-relaxed">
+            <p className="text-[#EEF4F3]/75 leading-relaxed">
               {successMessage} {ui.newsletter.confirmFor}{' '}
               <span className="font-mono text-[#C2A073] break-all">{subscribedEmail}</span>.
             </p>
@@ -88,7 +88,7 @@ export function NewsletterSubscribe() {
     <form onSubmit={handleSubmit} noValidate className="space-y-2">
       <div className="flex gap-2">
         <div className="relative flex-1 min-w-0">
-          <Mail className="w-3.5 h-3.5 text-[#F2EFE9]/45 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Mail className="w-3.5 h-3.5 text-[#EEF4F3]/45 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="email"
             value={email}
@@ -99,7 +99,7 @@ export function NewsletterSubscribe() {
             placeholder={ui.newsletter.placeholder}
             aria-label="Email address for wellness updates and promotions"
             aria-invalid={Boolean(error)}
-            className={`w-full pl-8 pr-3.5 py-2.5 rounded-lg bg-[#25312B] border text-sm text-white placeholder:text-[#F2EFE9]/50 focus:outline-none transition-colors ${
+            className={`w-full pl-8 pr-3.5 py-2.5 rounded-lg bg-[#25312B] border text-sm text-white placeholder:text-[#EEF4F3]/50 focus:outline-none transition-colors ${
               error
                 ? 'border-red-400 focus:border-red-300'
                 : 'border-[#36453E] focus:border-[#C2A073]'
@@ -109,7 +109,7 @@ export function NewsletterSubscribe() {
         <button
           type="submit"
           disabled={submitting}
-          className="px-4 py-2.5 rounded-lg bg-[#FAF9F6] text-[#1C1E1B] text-xs font-semibold hover:bg-[#E6E2DA] disabled:opacity-60 transition-colors shrink-0 cursor-pointer"
+          className="px-4 py-2.5 rounded-lg bg-[#F6F8F9] text-[#0F172A] text-xs font-semibold hover:bg-[#DCE5E8] disabled:opacity-60 transition-colors shrink-0 cursor-pointer"
         >
           {submitting ? ui.newsletter.joining : ui.newsletter.join}
         </button>
@@ -137,7 +137,7 @@ export function NewsletterSubscribe() {
                   setError(err instanceof Error ? err.message : 'Google sign-in failed');
                 }
               }}
-              className="px-2.5 py-1 rounded bg-[#FAF9F6] text-[#1C1E1B] font-semibold cursor-pointer"
+              className="px-2.5 py-1 rounded bg-[#F6F8F9] text-[#0F172A] font-semibold cursor-pointer"
             >
               Continue with Google &amp; Subscribe
             </button>

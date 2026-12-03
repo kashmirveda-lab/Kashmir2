@@ -1,9 +1,25 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, CreditCard, Lock, ShieldCheck, Sparkles, Tag, Truck, X } from 'lucide-react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  CreditCard,
+  ExternalLink,
+  Lock,
+  ShieldCheck,
+  Sparkles,
+  Tag,
+  Truck,
+  X,
+} from 'lucide-react';
 import { api, formatINR } from '../lib/api';
 import { useStore } from '../context/StoreContext';
-import type { Address, PaymentMethod, ShippingAddress } from '../types';
+import type {
+  Address,
+  PaymentMethod,
+  PublicPaymentGatewayOption,
+  ShippingAddress,
+} from '../types';
 
 declare global {
   interface Window {
@@ -20,6 +36,18 @@ function loadRazorpayScript(): Promise<boolean> {
     s.onerror = () => resolve(false);
     document.body.appendChild(s);
   });
+}
+
+interface ActiveGatewaySession {
+  gatewayId: string;
+  gatewayName: string;
+  providerCode: string;
+  mode: 'test' | 'live';
+  gatewayOrderId: string;
+  amount: number;
+  sessionToken: string;
+  checkoutUrl?: string | null;
+  publicKey?: string | null;
 }
 
 export function CheckoutPage() {
@@ -62,6 +90,9 @@ export function CheckoutPage() {
     razorpayConfigured: boolean;
     razorpayMode?: 'test' | 'live';
     codEnabled?: boolean;
+    codLimitEnabled?: boolean;
+    codMinOrderAmount?: number;
+    codMaxOrderAmount?: number;
     enabledMethods?: {
       cod: boolean;
       upi: boolean;
@@ -69,6 +100,7 @@ export function CheckoutPage() {
       netbanking: boolean;
       wallet: boolean;
     };
+    activeGateways?: PublicPaymentGatewayOption[];
   } | null>(null);
   const [pincodeInfo, setPincodeInfo] = useState<{
     serviceable: boolean;
@@ -80,15 +112,17 @@ export function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
+  // Modal state for non-Razorpay gateways (Cashfree, PhonePe, Paytm, PayU, Stripe, Direct UPI, Custom)
+  const [gatewaySession, setGatewaySession] = useState<ActiveGatewaySession | null>(null);
+  const [gatewayTxRef, setGatewayTxRef] = useState('');
+  const [verifyingGateway, setVerifyingGateway] = useState(false);
+
   useEffect(() => {
     api
       .getPaymentConfig()
       .then((res) => {
         setRazorpayReady(res.razorpayConfigured);
         setPaymentConfig(res);
-        if (res.razorpayConfigured && res.enabledMethods?.cod === false) {
-          setPaymentMethod('upi');
-        }
       })
       .catch(() => {});
 
@@ -164,12 +198,121 @@ export function CheckoutPage() {
   const total = netSubtotal + shipping;
   const festival = activeFestivalCampaign?.festival;
 
+  const activeGateways = useMemo(
+    () =>
+      paymentConfig?.activeGateways ||
+      settings.publicPaymentConfig?.activeGateways ||
+      [],
+    [paymentConfig?.activeGateways, settings.publicPaymentConfig?.activeGateways]
+  );
+
+  const nonRazorpayGateways = useMemo(
+    () => activeGateways.filter((g) => g.kind !== 'razorpay'),
+    [activeGateways]
+  );
+
+  // Evaluate live COD eligibility against master toggle, min/max amount limits, and pincode
+  const codEligibility = useMemo(() => {
+    const codEnabled =
+      paymentConfig?.codEnabled ?? settings.publicPaymentConfig?.codEnabled ?? true;
+    const codLimitEnabled =
+      paymentConfig?.codLimitEnabled ??
+      settings.publicPaymentConfig?.codLimitEnabled ??
+      true;
+    const codMin =
+      paymentConfig?.codMinOrderAmount ??
+      settings.publicPaymentConfig?.codMinOrderAmount ??
+      0;
+    const codMax =
+      paymentConfig?.codMaxOrderAmount ??
+      settings.publicPaymentConfig?.codMaxOrderAmount ??
+      25000;
+
+    if (!codEnabled) {
+      return {
+        allowed: false,
+        reason: 'Cash on Delivery is currently disabled by store settings. Please pay online.',
+        rangeLabel: 'COD Disabled',
+      };
+    }
+
+    if (pincodeInfo && pincodeInfo.serviceable && !pincodeInfo.codAvailable) {
+      return {
+        allowed: false,
+        reason: `Cash on Delivery is not available for pincode ${address.pincode} (${pincodeInfo.regionName}). Please pay online.`,
+        rangeLabel: 'Unavailable for Pincode',
+      };
+    }
+
+    let rangeLabel = 'All order amounts eligible';
+    if (codLimitEnabled) {
+      if (codMin > 0 && codMax > 0) {
+        rangeLabel = `Allowed on orders ${formatINR(codMin)} – ${formatINR(codMax)}`;
+      } else if (codMin > 0) {
+        rangeLabel = `Minimum COD order: ${formatINR(codMin)}`;
+      } else if (codMax > 0) {
+        rangeLabel = `Maximum COD order: ${formatINR(codMax)}`;
+      }
+
+      if (codMin > 0 && total < codMin) {
+        return {
+          allowed: false,
+          reason: `COD requires a minimum order of ${formatINR(codMin)} (current payable total: ${formatINR(total)}). Add items or choose an online payment option.`,
+          rangeLabel,
+        };
+      }
+      if (codMax > 0 && total > codMax) {
+        return {
+          allowed: false,
+          reason: `COD is available only up to ${formatINR(codMax)} (current payable total: ${formatINR(total)}). Please pay online for higher-value orders.`,
+          rangeLabel,
+        };
+      }
+    }
+
+    return {
+      allowed: true,
+      reason: '',
+      rangeLabel,
+    };
+  }, [
+    paymentConfig,
+    settings.publicPaymentConfig,
+    pincodeInfo,
+    address.pincode,
+    total,
+  ]);
+
+  const firstOnlineOptionId = useMemo(() => {
+    if (razorpayReady) {
+      if (paymentConfig?.enabledMethods?.upi !== false) return 'upi';
+      if (paymentConfig?.enabledMethods?.card !== false) return 'card';
+      if (paymentConfig?.enabledMethods?.netbanking !== false) return 'netbanking';
+    }
+    if (nonRazorpayGateways.length > 0) {
+      return nonRazorpayGateways[0].id;
+    }
+    return null;
+  }, [razorpayReady, paymentConfig?.enabledMethods, nonRazorpayGateways]);
+
+  // Automatically switch off COD if COD becomes ineligible while an online option is active
+  useEffect(() => {
+    if (paymentMethod === 'cod' && !codEligibility.allowed && firstOnlineOptionId) {
+      setPaymentMethod(firstOnlineOptionId);
+    }
+  }, [paymentMethod, codEligibility.allowed, firstOnlineOptionId]);
+
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
 
     if (pincodeInfo && !pincodeInfo.serviceable) {
       setErrorMsg('Sorry, this pincode is currently outside our serviceable courier network.');
+      return;
+    }
+
+    if (paymentMethod === 'cod' && !codEligibility.allowed) {
+      setErrorMsg(codEligibility.reason);
       return;
     }
 
@@ -193,7 +336,22 @@ export function CheckoutPage() {
         return;
       }
 
-      // Online payment via Razorpay (UPI / Card / NetBanking)
+      // Check if selected method is a configured non-Razorpay gateway
+      const selectedCustomGateway = nonRazorpayGateways.find((g) => g.id === paymentMethod);
+      if (selectedCustomGateway) {
+        const session = await api.createGatewaySession({
+          gatewayId: selectedCustomGateway.id,
+          items: orderItems,
+          couponCode: effectiveCouponCode,
+          shippingAddress: address,
+        });
+        setGatewaySession(session);
+        setGatewayTxRef(`TXN-${Date.now().toString(36).toUpperCase()}`);
+        setSubmitting(false);
+        return;
+      }
+
+      // Standard Razorpay Checkout (UPI / Card / NetBanking)
       const rzpOrder = await api.createRazorpayOrder({
         items: orderItems,
         couponCode: effectiveCouponCode,
@@ -217,7 +375,7 @@ export function CheckoutPage() {
           email: address.email,
           contact: address.phone,
         },
-        theme: { color: '#243D32' },
+        theme: { color: '#00796B' },
         handler: async (response: {
           razorpay_order_id: string;
           razorpay_payment_id: string;
@@ -251,14 +409,49 @@ export function CheckoutPage() {
     }
   };
 
+  const handleConfirmGatewayPayment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!gatewaySession) return;
+    if (gatewayTxRef.trim().length < 4) {
+      notify('Enter a valid payment / UPI UTR transaction reference.', 'error');
+      return;
+    }
+
+    setVerifyingGateway(true);
+    try {
+      const orderItems = cart.map((c) => ({
+        productId: c.productId,
+        variantLabel: c.variantLabel,
+        quantity: c.quantity,
+      }));
+      const res = await api.verifyGatewayPayment({
+        sessionToken: gatewaySession.sessionToken,
+        gatewayOrderId: gatewaySession.gatewayOrderId,
+        gatewayTransactionId: gatewayTxRef.trim(),
+        shippingAddress: address,
+        items: orderItems,
+        couponCode: effectiveCouponCode,
+        sessionId,
+      });
+      setGatewaySession(null);
+      clearCart();
+      navigate(`/order-confirmed/${res.order.orderNumber}`, { state: { order: res.order } });
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Gateway verification failed');
+      setGatewaySession(null);
+    } finally {
+      setVerifyingGateway(false);
+    }
+  };
+
   if (cart.length === 0) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-20 text-center">
-        <h1 className="font-display text-4xl text-[#1C1E1B]">Your Cart is Empty</h1>
-        <p className="text-sm text-[#5E5D57] mt-2">Add products before proceeding to checkout.</p>
+        <h1 className="font-display text-4xl text-[#0F172A]">Your Cart is Empty</h1>
+        <p className="text-sm text-[#475569] mt-2">Add products before proceeding to checkout.</p>
         <Link
           to="/shop"
-          className="inline-block mt-6 px-6 py-3 bg-[#243D32] text-[#FAF9F6] text-sm font-medium rounded-lg hover:bg-[#182922]"
+          className="inline-block mt-6 px-6 py-3 bg-[#00796B] text-[#F6F8F9] text-sm font-medium rounded-lg hover:bg-[#005B4F]"
         >
           Shop Formulations
         </Link>
@@ -266,17 +459,21 @@ export function CheckoutPage() {
     );
   }
 
+  const hasAnyOnlineGateway = razorpayReady || nonRazorpayGateways.length > 0;
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E6E2DA] pb-6 mb-10">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#DCE5E8] pb-6 mb-10">
         <div>
-          <h1 className="font-display text-4xl font-semibold tracking-tight text-[#1C1E1B]">Secure Checkout</h1>
-          <p className="text-xs text-[#5E5D57] mt-1">
+          <h1 className="font-display text-4xl font-semibold tracking-tight text-[#0F172A]">
+            Secure Checkout
+          </h1>
+          <p className="text-xs text-[#475569] mt-1">
             {user ? `Signed in as ${user.email}` : 'Checking out as Guest · Express Checkout'}
           </p>
         </div>
-        <div className="flex items-center gap-2 text-xs text-[#243D32] font-medium">
-          <Lock className="w-4 h-4" /> Server-Verified Pricing &amp; Inventory
+        <div className="flex items-center gap-2 text-xs text-[#0F172A] font-medium">
+          <Lock className="w-4 h-4 text-[#00796B]" /> Server-Verified Pricing &amp; Inventory
         </div>
       </div>
 
@@ -284,8 +481,8 @@ export function CheckoutPage() {
         <div className="lg:col-span-7 space-y-6">
           {/* Saved Address Quick Picker */}
           {savedAddresses.length > 0 && (
-            <div className="bg-white border border-[#E6E2DA] rounded-xl p-5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#8A877F] mb-3">
+            <div className="bg-white border border-[#DCE5E8] rounded-xl p-5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B] mb-3">
                 Saved Addresses
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -305,10 +502,10 @@ export function CheckoutPage() {
                         pincode: sa.pincode,
                       })
                     }
-                    className="text-left p-3 rounded-lg border border-[#E6E2DA] hover:border-[#243D32] bg-[#FAF9F6] text-xs cursor-pointer"
+                    className="text-left p-3 rounded-lg border border-[#DCE5E8] hover:border-[#00796B] bg-[#F6F8F9] text-xs cursor-pointer"
                   >
-                    <p className="font-semibold text-[#1C1E1B]">{sa.label}</p>
-                    <p className="text-[#5E5D57] mt-0.5">
+                    <p className="font-semibold text-[#0F172A]">{sa.label}</p>
+                    <p className="text-[#475569] mt-0.5">
                       {sa.line1}, {sa.city} – {sa.pincode}
                     </p>
                   </button>
@@ -318,34 +515,34 @@ export function CheckoutPage() {
           )}
 
           {/* Shipping Details */}
-          <div className="bg-white border border-[#E6E2DA] rounded-xl p-6 sm:p-7 space-y-4">
-            <h2 className="font-display text-2xl font-semibold text-[#1C1E1B]">
+          <div className="bg-white border border-[#DCE5E8] rounded-xl p-6 sm:p-7 space-y-4">
+            <h2 className="font-display text-2xl font-semibold text-[#0F172A]">
               1. Contact &amp; Delivery Address
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-[#5E5D57] mb-1">Full Name *</label>
+                <label className="block text-xs font-medium text-[#475569] mb-1">Full Name *</label>
                 <input
                   type="text"
                   required
                   value={address.fullName}
                   onChange={(e) => setAddress({ ...address, fullName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#5E5D57] mb-1">Phone Number *</label>
+                <label className="block text-xs font-medium text-[#475569] mb-1">Phone Number *</label>
                 <input
                   type="tel"
                   required
                   value={address.phone}
                   onChange={(e) => setAddress({ ...address, phone: e.target.value })}
                   placeholder="+91 98..."
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-[#5E5D57] mb-1">
+                <label className="block text-xs font-medium text-[#475569] mb-1">
                   Email Address * (for order bill &amp; tracking)
                 </label>
                 <input
@@ -353,11 +550,11 @@ export function CheckoutPage() {
                   required
                   value={address.email}
                   onChange={(e) => setAddress({ ...address, email: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-[#5E5D57] mb-1">
+                <label className="block text-xs font-medium text-[#475569] mb-1">
                   House / Flat / Street Address *
                 </label>
                 <input
@@ -365,42 +562,42 @@ export function CheckoutPage() {
                   required
                   value={address.line1}
                   onChange={(e) => setAddress({ ...address, line1: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-[#5E5D57] mb-1">
+                <label className="block text-xs font-medium text-[#475569] mb-1">
                   Landmark / Locality (Optional)
                 </label>
                 <input
                   type="text"
                   value={address.line2 || ''}
                   onChange={(e) => setAddress({ ...address, line2: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#5E5D57] mb-1">City *</label>
+                <label className="block text-xs font-medium text-[#475569] mb-1">City *</label>
                 <input
                   type="text"
                   required
                   value={address.city}
                   onChange={(e) => setAddress({ ...address, city: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#5E5D57] mb-1">State *</label>
+                <label className="block text-xs font-medium text-[#475569] mb-1">State *</label>
                 <input
                   type="text"
                   required
                   value={address.state}
                   onChange={(e) => setAddress({ ...address, state: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#5E5D57] mb-1">Pincode *</label>
+                <label className="block text-xs font-medium text-[#475569] mb-1">Pincode *</label>
                 <input
                   type="text"
                   required
@@ -410,56 +607,106 @@ export function CheckoutPage() {
                     setAddress({ ...address, pincode: e.target.value.replace(/\D/g, '') })
                   }
                   placeholder="6 digits"
-                  className="w-full px-3.5 py-2.5 text-sm font-mono bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                  className="w-full px-3.5 py-2.5 text-sm font-mono bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
                 />
               </div>
             </div>
 
             {pincodeInfo && (
-              <div className="p-3 rounded-lg bg-[#F2EFE9] text-xs flex items-center gap-2 text-[#1C1E1B]">
-                <Truck className="w-4 h-4 text-[#243D32] shrink-0" />
-                <span>
-                  {pincodeInfo.serviceable
-                    ? `${pincodeInfo.regionName} · Estimated delivery in ${pincodeInfo.estimatedDays}`
-                    : 'Pincode currently unserviceable.'}
+              <div className="p-3 rounded-lg bg-[#E6F4F1] border border-[#B2DFDB] text-xs flex flex-wrap items-center justify-between gap-2 text-[#0F172A]">
+                <span className="inline-flex items-center gap-2">
+                  <Truck className="w-4 h-4 text-[#00796B] shrink-0" />
+                  <span>
+                    {pincodeInfo.serviceable
+                      ? `${pincodeInfo.regionName} · Estimated delivery in ${pincodeInfo.estimatedDays}`
+                      : 'Pincode currently unserviceable.'}
+                  </span>
                 </span>
+                {settings.defaultShippingPartner && (
+                  <span className="text-[11px] font-semibold text-[#00695C]">
+                    Dispatch: {settings.defaultShippingPartner}
+                  </span>
+                )}
               </div>
             )}
           </div>
 
           {/* Payment Method Selection */}
-          <div className="bg-white border border-[#E6E2DA] rounded-xl p-6 sm:p-7 space-y-4">
-            <h2 className="font-display text-2xl font-semibold text-[#1C1E1B]">
-              2. Payment Method
-            </h2>
+          <div className="bg-white border border-[#DCE5E8] rounded-xl p-6 sm:p-7 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-2xl font-semibold text-[#0F172A]">
+                2. Payment Method
+              </h2>
+              <span className="text-[11px] font-medium text-[#475569]">
+                COD Limit: {codEligibility.rangeLabel}
+              </span>
+            </div>
 
-            {!razorpayReady ? (
-              <div className="p-3.5 rounded-lg bg-[#FAF9F6] border border-[#E6E2DA] text-xs text-[#1C1E1B] flex items-start gap-2.5">
-                <AlertCircle className="w-4 h-4 text-[#8F6B43] shrink-0 mt-0.5" />
+            {!hasAnyOnlineGateway ? (
+              <div className="p-3.5 rounded-lg bg-[#F6F8F9] border border-[#DCE5E8] text-xs text-[#0F172A] flex items-start gap-2.5">
+                <AlertCircle className="w-4 h-4 text-[#00796B] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold">Online Payment Gateway Notice</p>
-                  <p className="text-[#5E5D57] mt-0.5">
-                    Configure Razorpay Key ID &amp; Key Secret in Admin Console &rarr; Payments &amp; Shipping to activate instant UPI, Cards, and NetBanking. Cash on Delivery (COD) is active below.
+                  <p className="text-[#475569] mt-0.5">
+                    Configure Razorpay, Cashfree, PhonePe, Paytm, or any custom payment gateway in Admin Console &rarr; Payments &amp; Shipping. Cash on Delivery (COD) is available when eligible below.
                   </p>
                 </div>
               </div>
             ) : (
-              <div className="p-3 rounded-lg bg-[#F2EFE9] border border-[#E6E2DA] text-xs text-[#1C1E1B] flex items-center justify-between gap-2">
-                <span className="font-semibold">
-                  Razorpay Checkout Active ({paymentConfig?.razorpayMode === 'live' ? 'Live Production' : 'Test Mode'})
+              <div className="p-3 rounded-lg bg-[#E6F4F1] border border-[#B2DFDB] text-xs text-[#0F172A] flex items-center justify-between gap-2">
+                <span className="font-semibold text-[#00695C]">
+                  {razorpayReady
+                    ? `Online Checkout Active (${paymentConfig?.razorpayMode === 'live' ? 'Live Production' : 'Test Mode'})`
+                    : `${nonRazorpayGateways.map((g) => g.name).join(', ')} Active`}
                 </span>
-                <span className="text-[11px] font-mono text-[#5E5D57]">256-bit HMAC Verified</span>
+                <span className="text-[11px] font-mono text-[#00695C]">256-bit HMAC Verified</span>
               </div>
             )}
 
             <div className="space-y-3">
+              {/* Cash on Delivery Card */}
+              <label
+                className={`flex items-start gap-3 p-4 rounded-xl border transition-colors ${
+                  paymentMethod === 'cod' && codEligibility.allowed
+                    ? 'border-[#00796B] bg-[#F6F8F9]'
+                    : 'border-[#DCE5E8] bg-white'
+                } ${!codEligibility.allowed ? 'opacity-70 bg-[#F8FAFC]' : 'cursor-pointer'}`}
+              >
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value="cod"
+                  disabled={!codEligibility.allowed}
+                  checked={paymentMethod === 'cod'}
+                  onChange={() => setPaymentMethod('cod')}
+                  className="mt-1 accent-[#00796B]"
+                />
+                <div className="flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-medium text-[#0F172A] flex items-center gap-2">
+                      <CreditCard className="w-4 h-4 text-[#00796B]" />
+                      Cash on Delivery (COD)
+                    </p>
+                    <span
+                      className={`text-[10px] font-semibold px-2 py-0.5 rounded border ${
+                        codEligibility.allowed
+                          ? 'bg-[#E6F4F1] text-[#00695C] border-[#B2DFDB]'
+                          : 'bg-red-50 text-red-700 border-red-200'
+                      }`}
+                    >
+                      {codEligibility.allowed ? codEligibility.rangeLabel : 'Unavailable'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#475569] mt-0.5">
+                    {codEligibility.allowed
+                      ? 'Pay via cash or UPI at your doorstep upon delivery.'
+                      : codEligibility.reason}
+                  </p>
+                </div>
+              </label>
+
+              {/* Razorpay Methods */}
               {[
-                {
-                  id: 'cod',
-                  title: 'Cash on Delivery (COD)',
-                  subtitle: 'Pay via cash or UPI at your doorstep upon delivery.',
-                  enabled: paymentConfig?.enabledMethods?.cod ?? true,
-                },
                 {
                   id: 'upi',
                   title: 'UPI (GPay, PhonePe, Paytm, BHIM)',
@@ -483,8 +730,8 @@ export function CheckoutPage() {
                   key={opt.id}
                   className={`flex items-start gap-3 p-4 rounded-xl border transition-colors ${
                     paymentMethod === opt.id
-                      ? 'border-[#243D32] bg-[#FAF9F6]'
-                      : 'border-[#E6E2DA] bg-white'
+                      ? 'border-[#00796B] bg-[#F6F8F9]'
+                      : 'border-[#DCE5E8] bg-white'
                   } ${!opt.enabled ? 'opacity-60' : 'cursor-pointer'}`}
                 >
                   <input
@@ -494,14 +741,47 @@ export function CheckoutPage() {
                     disabled={!opt.enabled}
                     checked={paymentMethod === opt.id}
                     onChange={() => setPaymentMethod(opt.id as PaymentMethod)}
-                    className="mt-1 accent-[#243D32]"
+                    className="mt-1 accent-[#00796B]"
                   />
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-[#1C1E1B] flex items-center gap-2">
-                      <CreditCard className="w-4 h-4 text-[#243D32]" />
+                    <p className="text-sm font-medium text-[#0F172A] flex items-center gap-2">
+                      <CreditCard className="w-4 h-4 text-[#00796B]" />
                       {opt.title}
                     </p>
-                    <p className="text-xs text-[#5E5D57] mt-0.5">{opt.subtitle}</p>
+                    <p className="text-xs text-[#475569] mt-0.5">{opt.subtitle}</p>
+                  </div>
+                </label>
+              ))}
+
+              {/* Any Active Built-in or Custom Gateways (Cashfree, PhonePe, Paytm, PayU, Stripe, Direct UPI, Custom) */}
+              {nonRazorpayGateways.map((gw) => (
+                <label
+                  key={gw.id}
+                  className={`flex items-start gap-3 p-4 rounded-xl border transition-colors cursor-pointer ${
+                    paymentMethod === gw.id
+                      ? 'border-[#00796B] bg-[#F6F8F9]'
+                      : 'border-[#DCE5E8] bg-white hover:border-[#00796B]/50'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value={gw.id}
+                    checked={paymentMethod === gw.id}
+                    onChange={() => setPaymentMethod(gw.id)}
+                    className="mt-1 accent-[#00796B]"
+                  />
+                  <div className="flex-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-sm font-medium text-[#0F172A] flex items-center gap-2">
+                        <CreditCard className="w-4 h-4 text-[#00796B]" />
+                        {gw.name}
+                      </p>
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#E6F4F1] text-[#00695C] border border-[#B2DFDB]">
+                        {gw.methods.join(' · ')}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#475569] mt-0.5">{gw.description}</p>
                   </div>
                 </label>
               ))}
@@ -510,21 +790,21 @@ export function CheckoutPage() {
         </div>
 
         {/* Right: Order Summary */}
-        <div className="lg:col-span-5 bg-white border border-[#E6E2DA] rounded-xl p-6 sm:p-7 space-y-5 lg:sticky lg:top-24">
-          <h2 className="font-display text-2xl font-semibold text-[#1C1E1B]">Order Summary</h2>
+        <div className="lg:col-span-5 bg-white border border-[#DCE5E8] rounded-xl p-6 sm:p-7 space-y-5 lg:sticky lg:top-24">
+          <h2 className="font-display text-2xl font-semibold text-[#0F172A]">Order Summary</h2>
 
-          <div className="divide-y divide-[#F2EFE9] max-h-72 overflow-y-auto pr-1">
+          <div className="divide-y divide-[#EEF4F3] max-h-72 overflow-y-auto pr-1">
             {cart.map((item) => (
               <div key={item.sku} className="py-3 flex items-center gap-3">
                 <img
                   src={item.image}
                   alt={item.name}
                   referrerPolicy="no-referrer"
-                  className="w-14 h-12 rounded-lg object-cover bg-[#F2EFE9] shrink-0"
+                  className="w-14 h-12 rounded-lg object-cover bg-[#EEF4F3] shrink-0"
                 />
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-medium text-[#1C1E1B] truncate">{item.name}</p>
-                  <p className="text-xs text-[#8A877F]">
+                  <p className="text-xs font-medium text-[#0F172A] truncate">{item.name}</p>
+                  <p className="text-xs text-[#64748B]">
                     {item.variantLabel} × {item.quantity}
                   </p>
                 </div>
@@ -536,21 +816,21 @@ export function CheckoutPage() {
           </div>
 
           {festival && (
-            <div className="p-3 rounded-lg bg-[#FAF9F6] border border-[#E6E2DA] text-xs space-y-1">
+            <div className="p-3 rounded-lg bg-[#F6F8F9] border border-[#DCE5E8] text-xs space-y-1">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-medium text-[#1C1E1B] inline-flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#8F6B43]" />
+                <span className="font-medium text-[#0F172A] inline-flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#00796B]" />
                   {festival.nameEn} Offer
                 </span>
-                <span className="font-mono font-semibold text-[#243D32]">{festival.code}</span>
+                <span className="font-mono font-semibold text-[#0F172A]">{festival.code}</span>
               </div>
               {activePromoCode === festival.code ? (
                 discount > 0 ? (
-                  <p className="text-[#243D32] font-medium">
+                  <p className="text-[#0F172A] font-medium">
                     Auto-applied {festival.discountPercent}% festival discount (-{formatINR(discount)})
                   </p>
                 ) : promoRemainingForMin > 0 ? (
-                  <p className="text-[#5E5D57]">
+                  <p className="text-[#475569]">
                     Add {formatINR(promoRemainingForMin)} more to automatically unlock {festival.discountPercent}% off
                   </p>
                 ) : null
@@ -558,7 +838,7 @@ export function CheckoutPage() {
                 <button
                   type="button"
                   onClick={restoreAutoFestivalPromo}
-                  className="text-[#243D32] font-semibold underline cursor-pointer"
+                  className="text-[#0F172A] font-semibold underline cursor-pointer"
                 >
                   Re-apply festival code {festival.code}
                 </button>
@@ -568,56 +848,56 @@ export function CheckoutPage() {
 
           <div className="flex gap-2 pt-1">
             <div className="relative flex-1">
-              <Tag className="w-3.5 h-3.5 text-[#8A877F] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Tag className="w-3.5 h-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={couponCode}
                 onChange={(e) => setCouponCode(e.target.value)}
                 placeholder={festival ? `Code (${festival.code}, PAMPORE10)` : 'Coupon code (PAMPORE10)'}
-                className="w-full pl-8 pr-3 py-2 text-xs font-mono uppercase bg-[#FAF9F6] border border-[#E6E2DA] rounded-lg focus:outline-none focus:border-[#243D32]"
+                className="w-full pl-8 pr-3 py-2 text-xs font-mono uppercase bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
               />
             </div>
             <button
               type="button"
               onClick={handleApplyCoupon}
-              className="px-4 py-2 text-xs font-medium border border-[#243D32] text-[#243D32] rounded-lg hover:bg-[#F2EFE9] cursor-pointer"
+              className="px-4 py-2 text-xs font-medium border border-[#00796B] text-[#0F172A] rounded-lg hover:bg-[#EEF4F3] cursor-pointer"
             >
               Apply
             </button>
           </div>
 
           {activePromoCode && (
-            <div className="flex items-center justify-between text-xs text-[#5E5D57]">
+            <div className="flex items-center justify-between text-xs text-[#475569]">
               <span>
-                Code: <strong className="font-mono text-[#243D32]">{activePromoCode}</strong>
+                Code: <strong className="font-mono text-[#0F172A]">{activePromoCode}</strong>
                 {promoIsAutoFestival ? ' (Auto Festival)' : ''}
               </span>
               <button
                 type="button"
                 onClick={clearPromoCode}
-                className="inline-flex items-center gap-1 text-[#8A877F] hover:text-red-700 cursor-pointer"
+                className="inline-flex items-center gap-1 text-[#64748B] hover:text-red-700 cursor-pointer"
               >
                 <X className="w-3 h-3" /> Remove
               </button>
             </div>
           )}
 
-          <div className="space-y-2 text-sm border-t border-[#E6E2DA] pt-4">
+          <div className="space-y-2 text-sm border-t border-[#DCE5E8] pt-4">
             <div className="flex justify-between">
-              <span className="text-[#5E5D57]">Subtotal</span>
+              <span className="text-[#475569]">Subtotal</span>
               <span className="tabular-nums">{formatINR(cartSubtotal)}</span>
             </div>
             {discount > 0 && (
-              <div className="flex justify-between text-[#243D32] font-medium">
+              <div className="flex justify-between text-[#0F172A] font-medium">
                 <span>Festival / Coupon Discount ({activePromoCode})</span>
                 <span className="tabular-nums">-{formatINR(discount)}</span>
               </div>
             )}
             <div className="flex justify-between">
-              <span className="text-[#5E5D57]">Shipping</span>
+              <span className="text-[#475569]">Shipping</span>
               <span className="tabular-nums">{shipping === 0 ? 'FREE' : formatINR(shipping)}</span>
             </div>
-            <div className="flex justify-between pt-3 border-t border-[#E6E2DA] text-base font-semibold">
+            <div className="flex justify-between pt-3 border-t border-[#DCE5E8] text-base font-semibold">
               <span>Payable Total</span>
               <span className="tabular-nums">{formatINR(total)}</span>
             </div>
@@ -638,7 +918,7 @@ export function CheckoutPage() {
                       setErrorMsg(err instanceof Error ? err.message : 'Google sign-in failed');
                     }
                   }}
-                  className="px-3 py-1.5 rounded-md bg-[#243D32] text-[#FAF9F6] font-medium hover:bg-[#182922] cursor-pointer"
+                  className="px-3 py-1.5 rounded-md bg-[#00796B] text-[#F6F8F9] font-medium hover:bg-[#005B4F] cursor-pointer"
                 >
                   Continue with Google to Place Order
                 </button>
@@ -648,8 +928,8 @@ export function CheckoutPage() {
 
           <button
             type="submit"
-            disabled={submitting}
-            className="w-full py-3.5 bg-[#243D32] text-[#FAF9F6] text-sm font-medium rounded-lg hover:bg-[#182922] disabled:opacity-60 inline-flex items-center justify-center gap-2 cursor-pointer"
+            disabled={submitting || (paymentMethod === 'cod' && !codEligibility.allowed)}
+            className="w-full py-3.5 bg-[#00796B] text-[#F6F8F9] text-sm font-medium rounded-lg hover:bg-[#005B4F] disabled:opacity-60 inline-flex items-center justify-center gap-2 cursor-pointer"
           >
             <CheckCircle2 className="w-4 h-4" />
             {submitting
@@ -659,12 +939,115 @@ export function CheckoutPage() {
               : `Pay ${formatINR(total)} Securely`}
           </button>
 
-          <p className="text-xs text-[#8A877F] flex items-center justify-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#243D32]" />
+          <p className="text-xs text-[#64748B] flex items-center justify-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#00796B]" />
             Order bill generated automatically upon confirmation.
           </p>
         </div>
       </form>
+
+      {/* Secure Payment Gateway Verification Modal for Built-in / Custom Gateways */}
+      {gatewaySession && (
+        <div
+          className="fixed inset-0 z-50 bg-[#002B36]/60 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Complete Gateway Payment"
+        >
+          <div className="bg-white border border-[#DCE5E8] rounded-2xl max-w-md w-full p-6 space-y-5 shadow-xl">
+            <div className="flex items-start justify-between gap-3 border-b border-[#DCE5E8] pb-3.5">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#00796B]">
+                  {gatewaySession.gatewayName} · {gatewaySession.mode.toUpperCase()}
+                </p>
+                <h3 className="font-display text-2xl font-bold text-[#0F172A] mt-0.5">
+                  Complete Online Payment
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setGatewaySession(null)}
+                aria-label="Close payment window"
+                className="p-1.5 rounded-lg text-[#64748B] hover:bg-[#F6F8F9] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-4 rounded-xl bg-[#F6F8F9] border border-[#DCE5E8] space-y-2 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-[#475569]">Order Reference</span>
+                <span className="font-mono font-semibold text-[#0F172A]">
+                  {gatewaySession.gatewayOrderId}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[#475569]">Payable Amount</span>
+                <span className="text-base font-bold text-[#00796B] tabular-nums">
+                  {formatINR(gatewaySession.amount)}
+                </span>
+              </div>
+              {gatewaySession.publicKey && (
+                <div className="flex items-center justify-between pt-1 border-t border-[#DCE5E8]">
+                  <span className="text-[#475569]">
+                    {gatewaySession.providerCode === 'upi_direct'
+                      ? 'Merchant UPI ID'
+                      : 'Merchant Key'}
+                  </span>
+                  <span className="font-mono font-semibold text-[#0F172A]">
+                    {gatewaySession.publicKey}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {gatewaySession.checkoutUrl && (
+              <a
+                href={gatewaySession.checkoutUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg border border-[#00796B] text-[#00796B] text-xs font-semibold hover:bg-[#E6F4F1]"
+              >
+                Open {gatewaySession.gatewayName} Checkout Page
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            )}
+
+            <form onSubmit={handleConfirmGatewayPayment} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-[#3E5360] mb-1">
+                  Payment Reference / UTR Number
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={gatewayTxRef}
+                  onChange={(e) => setGatewayTxRef(e.target.value)}
+                  placeholder="Enter gateway transaction ID or UPI UTR"
+                  className="w-full px-3.5 py-2.5 text-xs font-mono bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
+                />
+              </div>
+
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setGatewaySession(null)}
+                  className="flex-1 py-2.5 rounded-lg border border-[#DCE5E8] text-xs font-semibold text-[#475569] hover:bg-[#F6F8F9] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={verifyingGateway}
+                  className="flex-1 py-2.5 rounded-lg bg-[#00796B] hover:bg-[#005B4F] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  {verifyingGateway ? 'Verifying...' : 'Confirm & Place Order'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

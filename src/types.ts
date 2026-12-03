@@ -120,7 +120,16 @@ export interface ShippingAddress {
   pincode: string;
 }
 
-export type PaymentMethod = 'razorpay' | 'upi' | 'card' | 'netbanking' | 'cod';
+export type PaymentMethod =
+  | 'razorpay'
+  | 'upi'
+  | 'card'
+  | 'netbanking'
+  | 'cod'
+  | 'cashfree'
+  | 'phonepe'
+  | 'paytm'
+  | (string & {});
 export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';
 export type OrderStatus =
   | 'placed'
@@ -322,8 +331,72 @@ export interface NotificationSettings {
   events: Record<NotifiableOrderEvent, NotificationEventPreference>;
 }
 
+export interface CustomPaymentGateway {
+  id: string;
+  name: string;
+  providerCode: string;
+  mode: 'test' | 'live';
+  enabled: boolean;
+  isDefault?: boolean;
+  publicKey: string;
+  description?: string;
+  checkoutUrl?: string;
+  supportsUpi?: boolean;
+  supportsCard?: boolean;
+  supportsNetbanking?: boolean;
+  supportsWallet?: boolean;
+  hasSecretKey?: boolean;
+  secretKeyMasked?: string;
+  secretKey?: string;
+  clearSecretKey?: boolean;
+  hasWebhookSecret?: boolean;
+  webhookSecretMasked?: string;
+  webhookSecret?: string;
+  clearWebhookSecret?: boolean;
+}
+
+export interface CustomCourierPartner {
+  id: string;
+  name: string;
+  code: string;
+  coverage: string;
+  specialty?: string;
+  trackingUrlTemplate?: string;
+  estimatedDays?: string;
+  codSupported: boolean;
+  enabled: boolean;
+  hasApiKey?: boolean;
+  apiKeyMasked?: string;
+  apiKey?: string;
+  clearApiKey?: boolean;
+}
+
+export interface PublicPaymentGatewayOption {
+  id: string;
+  name: string;
+  providerCode: string;
+  mode: 'test' | 'live';
+  description: string;
+  isDefault: boolean;
+  kind: 'razorpay' | 'builtin' | 'custom';
+  methods: string[];
+  checkoutUrl?: string;
+}
+
+export interface PublicCourierPartnerDetail {
+  id: string;
+  name: string;
+  code: string;
+  coverage: string;
+  estimatedDays: string;
+  codSupported: boolean;
+  trackingUrlTemplate?: string;
+}
+
 export interface PaymentIntegrationsSettings {
   codEnabled: boolean;
+  codLimitEnabled: boolean;
+  codMinOrderAmount: number;
   codMaxOrderAmount: number;
   razorpay: {
     enabled: boolean;
@@ -369,6 +442,7 @@ export interface PaymentIntegrationsSettings {
     merchantKey?: string;
     clearMerchantKey?: boolean;
   };
+  customGateways?: CustomPaymentGateway[];
 }
 
 export interface ShippingIntegrationsSettings {
@@ -428,10 +502,13 @@ export interface ShippingIntegrationsSettings {
     customerId: string;
     contractNumber: string;
   };
+  customCouriers?: CustomCourierPartner[];
 }
 
 export interface PublicPaymentConfigSummary {
   codEnabled: boolean;
+  codLimitEnabled: boolean;
+  codMinOrderAmount: number;
   codMaxOrderAmount: number;
   razorpayReady: boolean;
   razorpayMode: 'test' | 'live';
@@ -442,6 +519,7 @@ export interface PublicPaymentConfigSummary {
   cashfreeEnabled: boolean;
   phonepeEnabled: boolean;
   paytmEnabled: boolean;
+  activeGateways?: PublicPaymentGatewayOption[];
 }
 
 export interface SiteSettings {
@@ -474,6 +552,7 @@ export interface SiteSettings {
   paymentIntegrations?: PaymentIntegrationsSettings;
   shippingIntegrations?: ShippingIntegrationsSettings;
   activeShippingPartners?: string[];
+  activeCourierDetails?: PublicCourierPartnerDetail[];
   publicPaymentConfig?: PublicPaymentConfigSummary;
 }
 

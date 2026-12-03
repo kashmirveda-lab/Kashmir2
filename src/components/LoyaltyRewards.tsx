@@ -140,12 +140,12 @@ export function LoyaltyRewards({ user, orders }: LoyaltyRewardsProps) {
   return (
     <section
       aria-labelledby="loyalty-rewards-heading"
-      className="bg-white border border-[#E6E2DA] rounded-xl overflow-hidden"
+      className="bg-white border border-[#DCE5E8] rounded-xl overflow-hidden"
     >
       {/* Top Active Balance & Tier Progression Banner */}
-      <div className="bg-[#1C2521] text-[#FAF9F6] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div className="bg-[#002B36] text-[#F6F8F9] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-7 space-y-4">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#DFC69E]">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#7DD3C0]">
             <Award className="w-4 h-4" />
             <span>Pampore Harvest Circle</span>
           </div>
@@ -157,19 +157,19 @@ export function LoyaltyRewards({ user, orders }: LoyaltyRewardsProps) {
             >
               {loyaltySummary.currentTier.name}
             </h2>
-            <p className="text-xs sm:text-sm text-[#FAF9F6]/75 mt-1">
+            <p className="text-xs sm:text-sm text-[#F6F8F9]/75 mt-1">
               {loyaltySummary.currentTier.tagline} · {loyaltySummary.currentTier.multiplier}
             </p>
           </div>
 
           <div className="space-y-2 pt-1 max-w-xl">
             <div className="flex items-center justify-between text-xs tabular-nums">
-              <span className="text-[#FAF9F6]/80 font-medium">
+              <span className="text-[#F6F8F9]/80 font-medium">
                 {loyaltySummary.nextTier
                   ? `Progress to ${loyaltySummary.nextTier.name}`
                   : 'Highest Apothecary Tier Unlocked'}
               </span>
-              <span className="font-mono text-[#DFC69E] font-semibold">
+              <span className="font-mono text-[#7DD3C0] font-semibold">
                 {loyaltySummary.nextTier
                   ? `${loyaltySummary.pointsToNext} pts remaining`
                   : `${loyaltySummary.totalPoints} pts`}
@@ -186,30 +186,30 @@ export function LoyaltyRewards({ user, orders }: LoyaltyRewardsProps) {
 
         <div className="lg:col-span-5 grid grid-cols-2 gap-4">
           <div className="bg-[#25312B] border border-[#36453E] rounded-xl p-4">
-            <p className="text-[11px] uppercase tracking-[0.12em] text-[#FAF9F6]/65">
+            <p className="text-[11px] uppercase tracking-[0.12em] text-[#F6F8F9]/65">
               Harvest Points
             </p>
             <p className="font-display text-4xl font-semibold text-white mt-1 tabular-nums">
               {loyaltySummary.totalPoints.toLocaleString('en-IN')}
             </p>
-            <p className="text-[11px] text-[#DFC69E] mt-1 tabular-nums">
+            <p className="text-[11px] text-[#7DD3C0] mt-1 tabular-nums">
               +{loyaltySummary.purchasePoints} from orders
             </p>
           </div>
 
           <div className="bg-[#25312B] border border-[#36453E] rounded-xl p-4 flex flex-col justify-between">
             <div>
-              <p className="text-[11px] uppercase tracking-[0.12em] text-[#FAF9F6]/65">
+              <p className="text-[11px] uppercase tracking-[0.12em] text-[#F6F8F9]/65">
                 Invite &amp; Earn
               </p>
-              <p className="font-mono text-base font-bold text-[#DFC69E] mt-1.5">
+              <p className="font-mono text-base font-bold text-[#7DD3C0] mt-1.5">
                 {user.referralCode}
               </p>
             </div>
             <button
               type="button"
               onClick={() => handleCopyCode(user.referralCode, 'referral code')}
-              className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-white hover:text-[#DFC69E] cursor-pointer"
+              className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-white hover:text-[#7DD3C0] cursor-pointer"
             >
               <Copy className="w-3.5 h-3.5" /> Copy Code
             </button>
@@ -221,16 +221,16 @@ export function LoyaltyRewards({ user, orders }: LoyaltyRewardsProps) {
       <div className="p-6 sm:p-8 space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8F6B43]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00796B]">
               Membership Privileges
             </p>
-            <h3 className="font-display text-2xl font-semibold text-[#1C1E1B] mt-0.5">
+            <h3 className="font-display text-2xl font-semibold text-[#0F172A] mt-0.5">
               Tiered Botanical Rewards
             </h3>
           </div>
           <Link
             to="/shop"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#243D32] hover:underline whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F172A] hover:underline whitespace-nowrap"
           >
             Earn More Points on Formulations <ArrowRight className="w-3.5 h-3.5" />
           </Link>
@@ -246,15 +246,15 @@ export function LoyaltyRewards({ user, orders }: LoyaltyRewardsProps) {
                 key={tier.id}
                 className={`rounded-xl p-5 border flex flex-col justify-between gap-5 ${
                   isCurrent
-                    ? 'bg-[#FAF9F6] border-[#243D32]'
+                    ? 'bg-[#F6F8F9] border-[#00796B]'
                     : isUnlocked
-                    ? 'bg-white border-[#E6E2DA]'
-                    : 'bg-[#FAF9F6]/60 border-[#E6E2DA] opacity-85'
+                    ? 'bg-white border-[#DCE5E8]'
+                    : 'bg-[#F6F8F9]/60 border-[#DCE5E8] opacity-85'
                 }`}
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-mono font-semibold text-[#8F6B43] tabular-nums">
+                    <span className="font-mono font-semibold text-[#00796B] tabular-nums">
                       {tier.maxPoints !== null
                         ? `${tier.minPoints}–${tier.maxPoints} pts`
                         : `${tier.minPoints}+ pts`}
@@ -262,10 +262,10 @@ export function LoyaltyRewards({ user, orders }: LoyaltyRewardsProps) {
                     <span
                       className={`font-semibold uppercase tracking-wider text-[10px] ${
                         isCurrent
-                          ? 'text-[#243D32]'
+                          ? 'text-[#0F172A]'
                           : isUnlocked
-                          ? 'text-[#5E5D57]'
-                          : 'text-[#8A877F]'
+                          ? 'text-[#475569]'
+                          : 'text-[#64748B]'
                       }`}
                     >
                       {isCurrent ? 'Current Tier' : isUnlocked ? 'Unlocked' : 'Locked'}
@@ -273,23 +273,23 @@ export function LoyaltyRewards({ user, orders }: LoyaltyRewardsProps) {
                   </div>
 
                   <div>
-                    <h4 className="font-display text-xl font-semibold text-[#1C1E1B] flex items-center gap-2">
+                    <h4 className="font-display text-xl font-semibold text-[#0F172A] flex items-center gap-2">
                       {idx === 2 ? (
-                        <Sparkles className="w-4 h-4 text-[#8F6B43] shrink-0" />
+                        <Sparkles className="w-4 h-4 text-[#00796B] shrink-0" />
                       ) : (
-                        <Leaf className="w-4 h-4 text-[#243D32] shrink-0" />
+                        <Leaf className="w-4 h-4 text-[#0F172A] shrink-0" />
                       )}
                       {tier.name}
                     </h4>
-                    <p className="text-xs text-[#8A877F] mt-0.5">{tier.multiplier}</p>
+                    <p className="text-xs text-[#64748B] mt-0.5">{tier.multiplier}</p>
                   </div>
 
-                  <ul className="space-y-2 pt-2 border-t border-[#E6E2DA]">
+                  <ul className="space-y-2 pt-2 border-t border-[#DCE5E8]">
                     {tier.perks.map((perk) => (
-                      <li key={perk} className="flex items-start gap-2 text-xs text-[#5E5D57] leading-relaxed">
+                      <li key={perk} className="flex items-start gap-2 text-xs text-[#475569] leading-relaxed">
                         <CheckCircle2
                           className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${
-                            isUnlocked ? 'text-[#243D32]' : 'text-[#E6E2DA]'
+                            isUnlocked ? 'text-[#0F172A]' : 'text-[#DCE5E8]'
                           }`}
                         />
                         <span>{perk}</span>
@@ -299,22 +299,22 @@ export function LoyaltyRewards({ user, orders }: LoyaltyRewardsProps) {
                 </div>
 
                 {tier.couponCode && (
-                  <div className="pt-3 border-t border-[#E6E2DA] flex items-center justify-between gap-2">
+                  <div className="pt-3 border-t border-[#DCE5E8] flex items-center justify-between gap-2">
                     <div className="text-xs">
-                      <p className="font-mono font-semibold text-[#1C1E1B]">{tier.couponCode}</p>
-                      <p className="text-[11px] text-[#8A877F]">{tier.couponHint}</p>
+                      <p className="font-mono font-semibold text-[#0F172A]">{tier.couponCode}</p>
+                      <p className="text-[11px] text-[#64748B]">{tier.couponHint}</p>
                     </div>
                     {isUnlocked ? (
                       <button
                         type="button"
                         onClick={() => handleCopyCode(tier.couponCode!, 'reward code')}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#243D32] text-[#FAF9F6] text-xs font-medium hover:bg-[#182922] cursor-pointer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#00796B] text-[#F6F8F9] text-xs font-medium hover:bg-[#005B4F] cursor-pointer"
                       >
-                        <Gift className="w-3.5 h-3.5 text-[#DFC69E]" />
+                        <Gift className="w-3.5 h-3.5 text-[#7DD3C0]" />
                         Copy
                       </button>
                     ) : (
-                      <span className="text-[11px] font-medium text-[#8A877F] tabular-nums">
+                      <span className="text-[11px] font-medium text-[#64748B] tabular-nums">
                         At {tier.minPoints} pts
                       </span>
                     )}
@@ -326,14 +326,14 @@ export function LoyaltyRewards({ user, orders }: LoyaltyRewardsProps) {
         </div>
 
         {/* Points Activity Summary */}
-        <div className="pt-6 border-t border-[#E6E2DA]">
+        <div className="pt-6 border-t border-[#DCE5E8]">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h4 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#8A877F]">
+            <h4 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#64748B]">
               Recent Harvest Points Activity
             </h4>
-            <p className="text-xs text-[#5E5D57] tabular-nums">
+            <p className="text-xs text-[#475569] tabular-nums">
               Lifetime qualifying spend:{' '}
-              <span className="font-semibold text-[#1C1E1B]">
+              <span className="font-semibold text-[#0F172A]">
                 {formatINR(loyaltySummary.totalSpent)}
               </span>{' '}
               across {loyaltySummary.eligibleOrderCount}{' '}
@@ -341,20 +341,20 @@ export function LoyaltyRewards({ user, orders }: LoyaltyRewardsProps) {
             </p>
           </div>
 
-          <div className="divide-y divide-[#F2EFE9] bg-[#FAF9F6] rounded-xl border border-[#E6E2DA] px-4">
+          <div className="divide-y divide-[#EEF4F3] bg-[#F6F8F9] rounded-xl border border-[#DCE5E8] px-4">
             <div className="py-2.5 flex items-center justify-between text-xs">
-              <span className="text-[#5E5D57]">Welcome Apothecary Registration Bonus</span>
-              <span className="font-mono font-semibold text-[#243D32] tabular-nums">
+              <span className="text-[#475569]">Welcome Apothecary Registration Bonus</span>
+              <span className="font-mono font-semibold text-[#0F172A] tabular-nums">
                 +{loyaltySummary.welcomeBonus} pts
               </span>
             </div>
             {loyaltySummary.orderLedger.slice(0, 4).map((entry) => (
               <div key={entry.id} className="py-2.5 flex items-center justify-between text-xs gap-4">
-                <span className="text-[#1C1E1B] truncate">
+                <span className="text-[#0F172A] truncate">
                   Order <span className="font-mono font-semibold">{entry.orderNumber}</span> ·{' '}
                   {new Date(entry.createdAt).toLocaleDateString('en-IN')} ({formatINR(entry.amount)})
                 </span>
-                <span className="font-mono font-semibold text-[#243D32] tabular-nums shrink-0">
+                <span className="font-mono font-semibold text-[#0F172A] tabular-nums shrink-0">
                   +{entry.points} pts
                 </span>
               </div>

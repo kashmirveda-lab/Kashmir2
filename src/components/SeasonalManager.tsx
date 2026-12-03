@@ -41,10 +41,10 @@ const SEASONAL_THEMES: Record<SeasonalVisualTheme['id'], SeasonalVisualTheme> = 
     accentThumb: '/src/assets/images/concern_calm_kahwa_1795108849354.jpg',
     imageAltEn: 'Snow-covered Himalayan peaks and winter valley in Kashmir',
     imageAltHi: 'कश्मीर की बर्फ से ढकी हिमालयी चोटियाँ और बर्फीली घाटी',
-    gradientScrim: 'from-[#14352C]/95 via-[#174136]/88 to-[#174136]/80',
+    gradientScrim: 'from-[#0F172A]/95 via-[#0F172A]/88 to-[#0F172A]/80',
     borderClass: 'border-[#215749]',
     accentTextClass: 'text-[#CFE8EE]',
-    ctaBgClass: 'bg-[#E4F0F4] text-[#14352C] hover:bg-white',
+    ctaBgClass: 'bg-[#E4F0F4] text-[#0F172A] hover:bg-white',
     themeLabelEn: 'Snowy Valley Winter',
     themeLabelHi: 'बर्फीला कश्मीरी शीत ऋतु',
     dailyDispatchesEn: [
@@ -64,10 +64,10 @@ const SEASONAL_THEMES: Record<SeasonalVisualTheme['id'], SeasonalVisualTheme> = 
     accentThumb: '/src/assets/images/cat_oils_1795009092912.jpg',
     imageAltEn: 'Blooming Chinar leaves and spring orchards across Kashmir valley',
     imageAltHi: 'कश्मीर घाटी में खिले चिनार के पत्ते और बसंत के बाग़ान',
-    gradientScrim: 'from-[#174136]/95 via-[#174136]/88 to-[#215749]/80',
+    gradientScrim: 'from-[#0F172A]/95 via-[#0F172A]/88 to-[#215749]/80',
     borderClass: 'border-[#215749]',
     accentTextClass: 'text-[#F7D7DF]',
-    ctaBgClass: 'bg-[#F6F9FB] text-[#174136] hover:bg-[#EBF1F5]',
+    ctaBgClass: 'bg-[#F6F9FB] text-[#0F172A] hover:bg-[#EBF1F5]',
     themeLabelEn: 'Blooming Chinar & Spring',
     themeLabelHi: 'खिला चिनार और बसंत बहार',
     dailyDispatchesEn: [
@@ -87,10 +87,10 @@ const SEASONAL_THEMES: Record<SeasonalVisualTheme['id'], SeasonalVisualTheme> = 
     accentThumb: '/src/assets/images/concern_immunity_elixir_1795108849330.jpg',
     imageAltEn: 'Sunlit Himalayan meadows and Ladakh mountain passes',
     imageAltHi: 'धूप से जगमगाती हिमालयी चरागाहें और लद्दाख की पहाड़ियाँ',
-    gradientScrim: 'from-[#174136]/94 via-[#174136]/86 to-[#215749]/78',
+    gradientScrim: 'from-[#0F172A]/94 via-[#0F172A]/86 to-[#215749]/78',
     borderClass: 'border-[#215749]',
     accentTextClass: 'text-[#F2C56D]',
-    ctaBgClass: 'bg-[#E6AA3A] text-[#14352C] hover:bg-[#E6AA3A]',
+    ctaBgClass: 'bg-[#F59E0B] text-[#0F172A] hover:bg-[#F59E0B]',
     themeLabelEn: 'Sunlit Alpine Summer',
     themeLabelHi: 'सुनहरी हिमालयी ग्रीष्म ऋतु',
     dailyDispatchesEn: [
@@ -110,10 +110,10 @@ const SEASONAL_THEMES: Record<SeasonalVisualTheme['id'], SeasonalVisualTheme> = 
     accentThumb: '/src/assets/images/concern_vitality_shilajit_1795108849060.jpg',
     imageAltEn: 'Rain-washed Himalayan herbs and misty conifer valleys',
     imageAltHi: 'बारिश में धुली हिमालयी जड़ी-बूटियाँ और धुंध भरी वादियाँ',
-    gradientScrim: 'from-[#14352C]/95 via-[#174136]/88 to-[#174136]/80',
+    gradientScrim: 'from-[#0F172A]/95 via-[#0F172A]/88 to-[#0F172A]/80',
     borderClass: 'border-[#215749]',
     accentTextClass: 'text-[#D7ECEF]',
-    ctaBgClass: 'bg-[#F6F9FB] text-[#174136] hover:bg-[#E4F0F4]',
+    ctaBgClass: 'bg-[#F6F9FB] text-[#0F172A] hover:bg-[#E4F0F4]',
     themeLabelEn: 'Misty Highland Monsoon',
     themeLabelHi: 'धुंध भरी पहाड़ी वर्षा ऋतु',
     dailyDispatchesEn: [
@@ -133,10 +133,10 @@ const SEASONAL_THEMES: Record<SeasonalVisualTheme['id'], SeasonalVisualTheme> = 
     accentThumb: '/src/assets/images/cat_saffron_1795009090608.jpg',
     imageAltEn: 'Golden autumn Chinar groves and violet saffron fields of Pampore',
     imageAltHi: 'पाम्पोर के केसर के खेत और सुनहरे चिनार वृक्षों की शरद ऋतु',
-    gradientScrim: 'from-[#102B38]/95 via-[#173848]/88 to-[#174136]/82',
+    gradientScrim: 'from-[#102B38]/95 via-[#173848]/88 to-[#0F172A]/82',
     borderClass: 'border-[#1D4456]',
-    accentTextClass: 'text-[#E6AA3A]',
-    ctaBgClass: 'bg-[#C97A16] text-[#14352C] hover:bg-[#E6AA3A]',
+    accentTextClass: 'text-[#F59E0B]',
+    ctaBgClass: 'bg-[#00796B] text-[#0F172A] hover:bg-[#F59E0B]',
     themeLabelEn: 'Golden Chinar & Saffron Harvest',
     themeLabelHi: 'सुनहरा चिनार व पाम्पोर केसर फसल',
     dailyDispatchesEn: [
@@ -284,7 +284,7 @@ export function SeasonalManager() {
       aria-label={lang === 'hi' ? 'दैनिक कश्मीर मौसम बैनर' : 'Daily Kashmir Seasonal Weather Banner'}
       data-season-theme={theme.id}
       data-season-month={season.monthName}
-      className={`relative overflow-hidden border-b ${theme.borderClass} bg-[#14352C] text-[#F6F9FB] no-print`}
+      className={`relative overflow-hidden border-b ${theme.borderClass} bg-[#00796B] text-[#F6F9FB] no-print`}
     >
       {/* Background seasonal Kashmir photograph + high-contrast gradient scrim */}
       <img
@@ -300,7 +300,7 @@ export function SeasonalManager() {
       <div className="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-2.5 flex items-center justify-between gap-2.5 sm:gap-4">
         {/* Left: Compact Weather Icon / Thumb + Concise Single-Line Kashmir Climate Status */}
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-          <div className="hidden md:block w-10 h-10 rounded-md overflow-hidden border border-white/20 shrink-0 bg-[#174136]">
+          <div className="hidden md:block w-10 h-10 rounded-md overflow-hidden border border-white/20 shrink-0 bg-[#00796B]">
             <img
               src={theme.accentThumb}
               alt={lang === 'hi' ? season.seasonNameHi : season.seasonName}
@@ -322,7 +322,7 @@ export function SeasonalManager() {
               <span className="text-white/35 shrink-0" aria-hidden="true">
                 ·
               </span>
-              <span className="inline-flex items-center gap-0.5 font-mono text-[#E6AA3A] tabular-nums shrink-0">
+              <span className="inline-flex items-center gap-0.5 font-mono text-[#F59E0B] tabular-nums shrink-0">
                 <Thermometer className="w-3 h-3 shrink-0" />
                 <span className="sm:hidden">{compactTemp}</span>
                 <span className="hidden sm:inline">{season.temperatureC}</span>
