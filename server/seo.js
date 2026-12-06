@@ -297,62 +297,86 @@ function resolveRouteSeoPayload(req) {
       canonicalUrl = `${origin}/product/${encodeURIComponent(product.slug)}`;
       keywords = `${product.name}, ${product.categoryName || 'Kashmir Ayurveda'}, ${DEFAULT_KEYWORDS}`;
 
-      const productSchema = {
-        '@context': 'https://schema.org',
-        '@type': 'Product',
-        name: product.name,
-        description,
-        sku: product.sku,
-        mpn: product.sku,
-        category: product.categoryName || 'Kashmiri Ayurveda',
-        image: imgs.length > 0 ? imgs : [defaultImg],
-        brand: {
-          '@type': 'Brand',
-          name: brandName,
-        },
-        offers: {
-          '@type': 'Offer',
-          url: canonicalUrl,
-          priceCurrency: 'INR',
-          price: String(product.sellingPrice),
-          priceValidUntil,
-          availability:
-            product.stockQuantity > 0
-              ? 'https://schema.org/InStock'
-              : 'https://schema.org/OutOfStock',
-          itemCondition: 'https://schema.org/NewCondition',
-          seller: {
-            '@type': 'Organization',
+      const isMongraFlagship =
+        product.id === 'prod_mongra_saffron' || product.slug === 'pampore-grade-a1-mongra-saffron';
+
+      if (isMongraFlagship) {
+        jsonLdBlocks.push({
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: 'kashmiri saffron',
+          description:
+            'Cultivated on the mineral-rich Karewa alluvial terraces of Gundbal, Pampore, Kashmir Ayurveda Premium Kashmiri Saffron — Organic Grade-A1 Pampore Mongra Kesar (प्रीमियम कश्मीरी केसर और ऑर्गेनिक मोंगरा केसर) contains strictly 100% deep crimson stigma tips with zero yellow style fillers—unlike Lacha saffron. Available across 0.5g trial vials (₹419), 1 gram saffron price (₹749), 2 gram saffron price (₹1,390 / ₹695 per g), 5 gram collector tins (₹3,250), and 10 gram family reserve tins (₹6,290), every jar delivers authentic GI-tagged ISO-3632 Grade-A1 quality (>240 crocin strength) direct from Kashmir Valley. Enjoy organic Kashmiri kesar in warm milk, biryani, Kahwa tea, or maternal nutrition.\n\nKey Ayurvedic & Wellness Benefits\n\nMood & Emotional Balance: Rich in natural crocin and safranal known to lift mood and reduce stress.\nRadiant Skin & Glow: Potent antioxidants support clear, luminous complexion from within.\nSupports Memory & Eye Health: Crocin carotenoids help protect cellular vitality and focus.\nRestorative Sleep & Vitality: A warm saffron-milk nightcap promotes calm restfulness.',
+          image: 'https://kashmirayurveda.in/product/pampore-grade-a1-mongra-saffron',
+          brand: {
+            '@type': 'Brand',
+            name: 'kashmir ayurveda',
+          },
+          offers: {
+            '@type': 'Offer',
+            price: '419',
+            priceCurrency: 'INR',
+            availability: 'https://schema.org/InStock',
+          },
+        });
+      } else {
+        const productSchema = {
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: product.name,
+          description,
+          sku: product.sku,
+          mpn: product.sku,
+          category: product.categoryName || 'Kashmiri Ayurveda',
+          image: imgs.length > 0 ? imgs : [defaultImg],
+          brand: {
+            '@type': 'Brand',
             name: brandName,
           },
-        },
-      };
-      if (product.reviewCount > 0 || reviews.length > 0) {
-        productSchema.aggregateRating = {
-          '@type': 'AggregateRating',
-          ratingValue: Number(product.ratingAvg.toFixed(1)),
-          reviewCount: Math.max(product.reviewCount, reviews.length),
+          offers: {
+            '@type': 'Offer',
+            url: canonicalUrl,
+            priceCurrency: 'INR',
+            price: String(product.sellingPrice),
+            priceValidUntil,
+            availability:
+              product.stockQuantity > 0
+                ? 'https://schema.org/InStock'
+                : 'https://schema.org/OutOfStock',
+            itemCondition: 'https://schema.org/NewCondition',
+            seller: {
+              '@type': 'Organization',
+              name: brandName,
+            },
+          },
         };
-      }
-      if (reviews.length > 0) {
-        productSchema.review = reviews.map((r) => ({
-          '@type': 'Review',
-          reviewRating: {
-            '@type': 'Rating',
-            ratingValue: Number(r.rating),
-            bestRating: 5,
-            worstRating: 1,
-          },
-          author: {
-            '@type': 'Person',
-            name: String(r.customer_name || 'Verified Customer'),
-          },
-          headline: String(r.title || ''),
-          reviewBody: String(r.comment || ''),
-        }));
-      }
+        if (product.reviewCount > 0 || reviews.length > 0) {
+          productSchema.aggregateRating = {
+            '@type': 'AggregateRating',
+            ratingValue: Number(product.ratingAvg.toFixed(1)),
+            reviewCount: Math.max(product.reviewCount, reviews.length),
+          };
+        }
+        if (reviews.length > 0) {
+          productSchema.review = reviews.map((r) => ({
+            '@type': 'Review',
+            reviewRating: {
+              '@type': 'Rating',
+              ratingValue: Number(r.rating),
+              bestRating: 5,
+              worstRating: 1,
+            },
+            author: {
+              '@type': 'Person',
+              name: String(r.customer_name || 'Verified Customer'),
+            },
+            headline: String(r.title || ''),
+            reviewBody: String(r.comment || ''),
+          }));
+        }
 
-      jsonLdBlocks.push(productSchema);
+        jsonLdBlocks.push(productSchema);
+      }
       jsonLdBlocks.push({
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
