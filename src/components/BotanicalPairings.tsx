@@ -126,6 +126,29 @@ function getPairingRules(current: Product): PairingRule[] {
     ];
   }
 
+  if (text.includes('lavender')) {
+    return [
+      {
+        categorySlug: 'natural-oils',
+        keywordHints: ['badam', 'almond', 'khubani', 'apricot'],
+        reasonEn: 'Pure cold-pressed Badam or Apricot oil base for safe skin & scalp dilution',
+        reasonHi: 'त्वचा व स्कैल्प पर सुरक्षित उपयोग के लिए शुद्ध बादाम या खुबानी कैरियर ऑयल',
+      },
+      {
+        categorySlug: 'herbs-botanicals',
+        keywordHints: ['lavender', 'ashwagandha'],
+        reasonEn: 'Whole sun-dried Kashmir Lavender buds & calming bedtime botanicals',
+        reasonHi: 'आरामदायक नींद व अरोमाथेरेपी के लिए शुद्ध लैवेंडर बड्स व अश्वगंधा',
+      },
+      {
+        categorySlug: 'natural-honey',
+        keywordHints: ['acacia', 'sulai'],
+        reasonEn: 'Stir raw Kashmiri honey into soothing evening lavender floral tisanes',
+        reasonHi: 'शाम की लैवेंडर हर्बल चाय में शुद्ध कश्मीरी शहद की हल्की मिठास',
+      },
+    ];
+  }
+
   if (cat.includes('oil') || text.includes('oil')) {
     return [
       {

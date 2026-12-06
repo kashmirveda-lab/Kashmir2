@@ -5,6 +5,7 @@ import { formatINR } from '../lib/api';
 import { useStore } from '../context/StoreContext';
 import { useLanguage } from '../context/LanguageContext';
 import { ProductCard } from '../components/ProductCard';
+import { NoIndexMeta } from '../components/SeoMetaManager';
 
 export function CartPage() {
   const {
@@ -48,6 +49,7 @@ export function CartPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+      <NoIndexMeta title="Shopping Cart" />
       <h1 className="font-display text-4xl font-medium text-[#0F172A] mb-8">Shopping Cart</h1>
 
       {cart.length === 0 ? (
@@ -252,6 +254,7 @@ export function WishlistPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+      <NoIndexMeta title="Wishlist" />
       <div className="border-b border-[#DCE5E8] pb-6 mb-10">
         <h1 className="font-display text-4xl font-medium text-[#0F172A]">Your Wishlist</h1>
         <p className="text-sm text-[#475569] mt-1.5">

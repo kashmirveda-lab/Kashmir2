@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Building2, CheckCircle2, FileCheck2, PackageCheck, Sparkles } from 'lucide-react';
 import { api } from '../lib/api';
 import { useStore } from '../context/StoreContext';
+import { ContentSeoMeta } from '../components/SeoMetaManager';
 
 const ENQUIRY_TYPES = [
   { id: 'wholesale', label: 'Wholesale Supply' },
@@ -58,6 +59,11 @@ export function WholesalePage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <ContentSeoMeta
+        title="Wholesale Kashmiri Saffron, Sea Buckthorn & Cold-Pressed Oils"
+        description="Partner directly with Kashmir Ayurveda in Pampore for B2B wholesale supply of ISO-3632 Mongra Saffron, Ladakh Sea Buckthorn Juice, Shilajit & Bulk Oils."
+        path="/wholesale"
+      />
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
         <div className="lg:col-span-5 space-y-6">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#00796B]">

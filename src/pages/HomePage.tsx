@@ -20,6 +20,7 @@ import { Artisans } from '../components/Artisans';
 import { ValleyVideoGallery } from '../components/ValleyVideoGallery';
 import { IndiaDeliveryMap } from '../components/IndiaDeliveryMap';
 import { WellnessCombosSection } from '../components/WellnessCombosSection';
+import { HomeSeoMeta } from '../components/SeoMetaManager';
 
 interface EditorialConcern {
   id: string;
@@ -235,6 +236,7 @@ export function HomePage() {
 
   return (
     <div className="bg-[#F6F8F9] text-[#0F172A]">
+      <HomeSeoMeta products={products} />
       {/* 1. Clinical-Botanical Hero Banner */}
       <section className="relative w-full min-h-[500px] lg:min-h-[580px] flex items-end lg:items-center overflow-hidden bg-[#002B36] text-white">
         <div className="absolute inset-0">
@@ -767,6 +769,79 @@ export function HomePage() {
               </Link>
             </div>
           </div>
+
+          {/* 10. Search-Indexable Botanical Harvest & Purity Index */}
+          <article className="pt-10 border-t border-[#DCE5E8]">
+            <div className="max-w-3xl mb-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00796B]">
+                {lang === 'hi'
+                  ? 'पाम्पोर व लेह-लद्दाख वनस्पति निर्देशिका'
+                  : 'Pampore & Leh-Ladakh Botanical Index'}
+              </p>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A] mt-1">
+                {lang === 'hi'
+                  ? 'शुद्ध कश्मीरी केसर, सीबकथॉर्न, कोल्ड-प्रेस्ड तेल और लैवेंडर'
+                  : 'Authentic Kashmiri Saffron, Ladakh Sea Buckthorn & Cold-Pressed Oils'}
+              </h2>
+              <p className="text-sm text-[#475569] mt-2 leading-relaxed">
+                {lang === 'hi'
+                  ? 'कश्मीर आयुर्वेद सीधे गुंदबल (पाम्पोर) के किसानों और लेह-लद्दाख की ऊँची पहाड़ियों से GI-टैग कश्मीरी मोंगरा केसर, शुद्ध सीबकथॉर्न जूस, लकड़ी के कोल्हू का बादाम तेल, कागज़ी अखरोट तेल, जंगली खुबानी तेल, भाप-आसुत लैवेंडर तेल और धूप में सुखाए लैवेंडर बड्स पूरे भारत में पहुँचाता है।'
+                  : 'Kashmir Ayurveda sources direct small-batch harvests from Gundbal, Pampore and high-altitude Leh-Ladakh valleys—delivering ISO-3632 Kashmiri Mongra Saffron (कश्मीरी केसर), zero-sugar Ladakh Sea Buckthorn Juice (सीबकथॉर्न), cold-pressed Kashmiri Badam Almond Oil, Kagzi Walnut Oil, Himalayan Apricot Kernel Oil, steam-distilled Lavender Essential Oil, and culinary Lavender Buds across India.'}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[
+                {
+                  title: lang === 'hi' ? 'GI-टैग कश्मीरी मोंगरा केसर' : 'Kashmiri Mongra Saffron (केसर)',
+                  desc:
+                    lang === 'hi'
+                      ? 'पाम्पोर की करेवा मिट्टी से >240 क्रोसिन शक्ति वाला शुद्ध ग्रेड-A1 केसर।'
+                      : 'Dawn-picked Pampore Grade-A1 crimson stigmas lab verified for >240 crocin potency.',
+                  to: '/product/pampore-grade-a1-mongra-saffron',
+                },
+                {
+                  title: lang === 'hi' ? 'लद्दाख सीबकथॉर्न जूस (500 ML)' : 'Ladakh Sea Buckthorn Juice (सीबकथॉर्न)',
+                  desc:
+                    lang === 'hi'
+                      ? 'दुर्लभ ओमेगा 3, 6, 7, 9 व विटामिन C से भरपूर 100% शुद्ध कोल्ड-प्रेस्ड जूस।'
+                      : 'Wild 11,500 ft Leh-Ladakh berry juice packed with natural Vitamin C & Omega-7.',
+                  to: '/product/kashmir-ayurveda-sea-buckthorn-juice-500ml',
+                },
+                {
+                  title: lang === 'hi' ? 'कोल्ड-प्रेस्ड बादाम व अखरोट तेल' : 'Badam, Walnut & Apricot Oils',
+                  desc:
+                    lang === 'hi'
+                      ? 'लकड़ी के कोल्हू से निकाले गए शुद्ध बादाम रोगन, कागज़ी अखरोट और खुबानी (चुल्ली) तेल।'
+                      : 'Unrefined wood-pressed Badam Rogan, Anantnag Kagzi Walnut & Himalayan Apricot oils.',
+                  to: '/category/natural-oils',
+                },
+                {
+                  title: lang === 'hi' ? 'कश्मीरी लैवेंडर तेल व बड्स' : 'Kashmir Lavender Oil & Buds (लैवेंडर)',
+                  desc:
+                    lang === 'hi'
+                      ? 'गहरी नींद, अरोमाथेरेपी व हर्बल चाय के लिए शुद्ध पाम्पोर लैवेंडर ऑयल व बड्स।'
+                      : 'Steam-distilled Pampore Lavender essential oil and aromatic sun-dried culinary buds.',
+                  to: '/product/kashmir-valley-pure-lavender-essential-oil',
+                },
+              ].map((guide) => (
+                <Link
+                  key={guide.to}
+                  to={guide.to}
+                  className="p-4 rounded-xl bg-[#F6F8F9] border border-[#DCE5E8] hover:border-[#00796B] transition-colors flex flex-col justify-between gap-2"
+                >
+                  <div>
+                    <h3 className="text-sm font-semibold text-[#0F172A]">{guide.title}</h3>
+                    <p className="text-xs text-[#475569] mt-1 leading-relaxed">{guide.desc}</p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#00796B] pt-1">
+                    {lang === 'hi' ? 'उत्पाद देखें' : 'Explore'}
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </article>
         </div>
       </section>
     </div>

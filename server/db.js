@@ -1137,8 +1137,462 @@ function ensureProductMediaEnriched() {
         comment: "Bought for my parents' daily energy and immunity routine. Arrived in 3 days with glass bottles completely intact.",
         daysAgo: 12
       }
+    ],
+    prod_badam_almond_oil: [
+      {
+        id: "rev_badam_01",
+        name: "Dr. Aparna Kulkarni · Pune",
+        rating: 5,
+        title: "Pure wood-pressed Badam Rogan aroma & fast absorption",
+        comment: "Unlike refined almond oils, you can smell authentic Kashmiri Mamra almonds right away. Ideal for infant massage, under-eye nourishment, and warm milk drops.",
+        daysAgo: 3
+      },
+      {
+        id: "rev_badam_02",
+        name: "Harshita Arora · New Delhi",
+        rating: 5,
+        title: "Zero mineral oil — leaves skin velvety soft",
+        comment: "Two drops pressed on damp skin at night cleared winter flakiness within a week. Thick amber bottle protects freshness.",
+        daysAgo: 9
+      }
+    ],
+    prod_akhrot_walnut_oil: [
+      {
+        id: "rev_akhrot_01",
+        name: "Raghavendra Menon · Kochi",
+        rating: 5,
+        title: "Genuine Kagzi walnut oil for scalp & joint massage",
+        comment: "Lightweight yet deeply warming. Weekly warm Akhrot Tel champi noticeably reduced winter dryness and brittle hair ends.",
+        daysAgo: 4
+      },
+      {
+        id: "rev_akhrot_02",
+        name: "Shweta Deshmukh · Nagpur",
+        rating: 5,
+        title: "Rich nutty scent and authentic cold-pressed clarity",
+        comment: "Pure golden walnut oil with no synthetic fragrance. Works equally well for hair roots and dry winter elbows.",
+        daysAgo: 11
+      }
+    ],
+    prod_khubani_apricot_oil: [
+      {
+        id: "rev_khubani_01",
+        name: "Neha Malhotra · Chandigarh",
+        rating: 5,
+        title: "Feather-light Himalayan apricot oil that absorbs instantly",
+        comment: "Authentic Ladakh/Kashmir Chulli oil texture—non-greasy glow serum feel for daytime hydration and soothing stiff knees.",
+        daysAgo: 2
+      },
+      {
+        id: "rev_khubani_02",
+        name: "Tsering Dolkar · Leh",
+        rating: 5,
+        title: "Just like traditional mountain cold-pressed Khubani tel",
+        comment: "Pure golden oil with a subtle marzipan-kernel aroma. Leaves skin supple in harsh dry weather.",
+        daysAgo: 8
+      }
+    ],
+    prod_lavender_essential_oil: [
+      {
+        id: "rev_lavoil_01",
+        name: "Meenakshi Nair · Bengaluru",
+        rating: 5,
+        title: "Authentic Pampore lavender — deeply calming at bedtime",
+        comment: "Just two drops on the pillowcase or mixed into sweet almond oil relaxes tension within minutes. Clean floral note with zero synthetic sharpness.",
+        daysAgo: 3
+      },
+      {
+        id: "rev_lavoil_02",
+        name: "Ankit Chawla · Mumbai",
+        rating: 5,
+        title: "Pure steam-distilled essential oil for diffuser & scalp",
+        comment: "Undiluted Kashmiri Lavandula angustifolia quality. Diluted 2 drops in coconut oil for dandruff-prone scalp and saw calm relief.",
+        daysAgo: 10
+      }
+    ],
+    prod_lavender_buds: [
+      {
+        id: "rev_lavbud_01",
+        name: "kavita Subramanian · Chennai",
+        rating: 5,
+        title: "Vibrant purple whole buds with fresh valley fragrance",
+        comment: "Steeping half a teaspoon of these Kashmiri lavender buds in warm chamomile or green tea before sleep smells heavenly.",
+        daysAgo: 4
+      },
+      {
+        id: "rev_lavbud_02",
+        name: "Zoya Khan · Srinagar",
+        rating: 5,
+        title: "Clean culinary-grade buds, zero twigs or dust",
+        comment: "Used them both for evening calming tisane and linen wardrobe sachets. Sealed nicely in glass to keep the essential oils intact.",
+        daysAgo: 9
+      }
     ]
   };
+
+  // Insert 5 New Authentic Kashmiri Oils & Lavender Botanicals (idempotent across existing DBs)
+  const newProductsToEnsure = [
+    {
+      id: "prod_badam_almond_oil",
+      name: "Kashmiri Cold-Pressed Badam Almond Oil (Badam Rogan)",
+      slug: "kashmiri-cold-pressed-badam-almond-oil",
+      shortDesc: "100% pure wood-pressed Kashmiri Mamra Badam Oil (Badam Rogan) rich in Vitamin E for skin, hair, baby massage & wellness.",
+      desc: "Extracted below 35°C in traditional wooden kolhus from oil-rich heirloom Kashmiri Mamra almonds grown in Pulwama orchards, Kashmir Ayurveda Badam Almond Oil (बादाम का तेल / Badam Rogan) retains its full spectrum of Vitamin E, phytosterols, and monounsaturated fatty acids. Unrefined, hexane-free, and free from mineral oil—gentle enough for infant abhyanga massage, overnight under-eye radiance, strong hair roots, and traditional warm-milk consumption.",
+      mrp: 690,
+      price: 549,
+      sku: "KA-BDM-100",
+      stock: 56,
+      catId: "cat_oils",
+      weight: "100ml Amber Glass Bottle",
+      variants: [
+        { label: "100ml Amber Glass Bottle", weight: "100ml", mrp: 690, sellingPrice: 549, sku: "KA-BDM-100", stock: 56 },
+        { label: "200ml Family Value Bottle", weight: "200ml", mrp: 1290, sellingPrice: 990, sku: "KA-BDM-200", stock: 32 }
+      ],
+      images: [
+        "/src/assets/images/product_badam_almond_oil_1796572535134.jpg",
+        "/assets/aistudio/IMG20250512161041_ed5842ee.jpg"
+      ],
+      ingredients: "100% Pure Cold Wood-Pressed Kashmiri Mamra Sweet Almond Kernels (Prunus amygdalus dulcis) — Zero Hexane, Zero Mineral Oil",
+      usage: "Skin & Hair: Warm 3–5 drops between palms and massage onto damp face, under-eyes, or scalp. Internal Nutrition: Stir 1 teaspoon into lukewarm saffron milk at bedtime.",
+      benefits: [
+        "100% Pure Wood-Pressed Kashmiri Badam Rogan: Zero mineral oil, paraffin, or chemical bleaching.",
+        "Deep Skin Glow & Under-Eye Care: Rich in natural Vitamin E to soften fine lines and lock in moisture.",
+        "Gentle Infant & Pregnancy Massage: Food-grade cold-pressed purity safe for sensitive skin.",
+        "Nourishes Hair Follicles: Strengthens dry strands and reduces flaky scalp breakage.",
+        "Supports Brain & Gut Vitality: Traditional Kashmiri Mamra almond oil for warm evening milk."
+      ],
+      specs: [
+        { key: "Extraction", value: "Cold Wood-Pressed (< 35°C) Kachi Ghani" },
+        { key: "Raw Kernel", value: "Pulwama Kashmiri Mamra Almonds" },
+        { key: "Purity Grade", value: "Edible & Therapeutic Grade · Unrefined" },
+        { key: "Shelf Life", value: "18 Months" }
+      ],
+      rating: 4.9,
+      reviews: 44,
+      seoTitle: "Buy Pure Kashmiri Badam Almond Oil (Badam Rogan) Online | Wood-Pressed",
+      seoDesc: "Shop 100% pure cold-pressed Kashmiri Mamra Badam Almond Oil (बादाम का तेल / Badam Rogan) for glowing skin, hair growth, baby massage & daily Ayurvedic wellness.",
+      related: ["prod_mamra_almonds", "prod_akhrot_walnut_oil", "prod_almond_saffron_oil", "prod_mongra_saffron"]
+    },
+    {
+      id: "prod_akhrot_walnut_oil",
+      name: "Kashmiri Cold-Pressed Kagzi Walnut Oil (Akhrot Ka Tel)",
+      slug: "kashmiri-cold-pressed-walnut-oil-akhrot-tel",
+      shortDesc: "Cold-pressed Anantnag Kagzi walnut kernel oil (अखरोट का तेल) packed with plant Omega-3, biotin & antioxidants.",
+      desc: "Pressed slowly in small batches from hand-shelled snow-white Kashmiri Kagzi walnuts harvested in Anantnag and Shopian, Kashmir Ayurveda Pure Walnut Oil (अखरोट का तेल) delivers bioavailable plant Omega-3 (ALA), polyphenols, and natural Vitamin E. Ideal for strengthening hair roots, easing stiff winter joints via warm Abhyanga massage, and restoring elasticity to dry skin.",
+      mrp: 790,
+      price: 629,
+      sku: "KA-AKH-100",
+      stock: 45,
+      catId: "cat_oils",
+      weight: "100ml Amber Glass Bottle",
+      variants: [
+        { label: "100ml Amber Glass Bottle", weight: "100ml", mrp: 790, sellingPrice: 629, sku: "KA-AKH-100", stock: 45 },
+        { label: "200ml Value Bottle", weight: "200ml", mrp: 1450, sellingPrice: 1150, sku: "KA-AKH-200", stock: 24 }
+      ],
+      images: [
+        "/src/assets/images/product_akhrot_walnut_oil_1796572535178.jpg",
+        "/assets/aistudio/IMG20260610183908_280cbbcb.jpg"
+      ],
+      ingredients: "100% Pure Cold-Pressed Kashmiri Kagzi Walnut Kernels (Juglans regia) — Unrefined & Solvent-Free",
+      usage: "Warm 1 tablespoon slightly and massage gently into hair roots & scalp or sore joints before bathing. Leave on hair for 45 minutes or overnight.",
+      benefits: [
+        "Rich in Plant Omega-3 & Vitamin B7 (Biotin): Deeply nourishes hair shafts and reduces seasonal hair fall.",
+        "Warming Vata Joint Relief: Soothes stiff knees, shoulders, and winter muscle tension.",
+        "Antioxidant Skin Barrier Repair: Protects against environmental dryness and dullness.",
+        "Single-Origin Kashmiri Kagzi Harvest: Pressed fresh without solvents or synthetic scents."
+      ],
+      specs: [
+        { key: "Extraction", value: "Cold Wood-Pressed · Unrefined" },
+        { key: "Origin", value: "Anantnag & Pulwama, Kashmir" },
+        { key: "Key Nutrients", value: "Omega-3 (ALA), Vitamin E & Ellagic Acid" },
+        { key: "Shelf Life", value: "18 Months" }
+      ],
+      rating: 4.8,
+      reviews: 29,
+      seoTitle: "Buy Pure Kashmiri Walnut Oil (Akhrot Ka Tel) | Omega-3 Cold-Pressed",
+      seoDesc: "Shop cold-pressed Kashmiri Kagzi Walnut Oil (अखरोट का तेल) rich in Omega-3 & Vitamin E for strong hair roots, joint massage & deep skin nourishment.",
+      related: ["prod_snow_walnuts", "prod_badam_almond_oil", "prod_khubani_apricot_oil"]
+    },
+    {
+      id: "prod_khubani_apricot_oil",
+      name: "Himalayan Wild Apricot Kernel Oil (Khubani Ka Tel)",
+      slug: "himalayan-wild-apricot-kernel-oil-khubani-tel",
+      shortDesc: "Feather-light cold-pressed Ladakh & Kashmir Chulli Apricot Oil (खुबानी का तेल) rich in Vitamin A & E.",
+      desc: "Cold-pressed from sun-dried wild Himalayan apricot kernels (locally prized as Chulli / Khubani Tel across Kargil, Leh & Kashmir), this golden oil absorbs rapidly without clogging pores. Naturally rich in oleic acid, linoleic acid, and Vitamins A & E, it restores supple radiance to sensitive facial skin, calms dry winter scalps, and relieves muscular stiffness in traditional Himalayan massage.",
+      mrp: 590,
+      price: 449,
+      sku: "KA-KHB-50",
+      stock: 52,
+      catId: "cat_oils",
+      weight: "50ml Amber Glass Dropper",
+      variants: [
+        { label: "50ml Amber Dropper Bottle", weight: "50ml", mrp: 590, sellingPrice: 449, sku: "KA-KHB-50", stock: 52 },
+        { label: "100ml Apothecary Bottle", weight: "100ml", mrp: 1050, sellingPrice: 799, sku: "KA-KHB-100", stock: 31 }
+      ],
+      images: [
+        "/src/assets/images/product_khubani_apricot_oil_1796572536327.jpg"
+      ],
+      ingredients: "100% Pure Cold-Pressed Himalayan Wild Apricot Kernels (Prunus armeniaca / Chulli Seed Oil)",
+      usage: "Face & Skin: Press 3 drops onto clean damp skin morning and night. Body & Joints: Warm gently and massage into stiff muscles or dry cuticles.",
+      benefits: [
+        "Non-Comedogenic Fast Absorption: Feather-light texture hydrates without greasy residue.",
+        "Natural Vitamin A & E Glow: Softens dry patches, fine lines, and sun-stressed skin.",
+        "Traditional Himalayan Chulli Joint Care: Warm massage eases cold-weather stiffness.",
+        "Tames Frizz & Split Ends: Smooths hair cuticles cleanly with a subtle nutty kernel aroma."
+      ],
+      specs: [
+        { key: "Extraction", value: "First-Press Cold Extraction (< 35°C)" },
+        { key: "Origin", value: "Kashmir & Ladakh Wild Apricot Orchards" },
+        { key: "Skin Compatibility", value: "Dry, Sensitive & Combination Skin" },
+        { key: "Shelf Life", value: "18 Months" }
+      ],
+      rating: 4.9,
+      reviews: 33,
+      seoTitle: "Buy Pure Himalayan Apricot Oil (Khubani Ka Tel) | Cold-Pressed Chulli",
+      seoDesc: "Shop 100% pure cold-pressed Himalayan Wild Apricot Kernel Oil (खुबानी का तेल / Chulli Oil) rich in Vitamin A & E for facial glow, joint relief & soft hair.",
+      related: ["prod_badam_almond_oil", "prod_akhrot_walnut_oil", "prod_sea_buckthorn_juice"]
+    },
+    {
+      id: "prod_lavender_essential_oil",
+      name: "Kashmir Valley Pure Lavender Essential Oil (Steam-Distilled)",
+      slug: "kashmir-valley-pure-lavender-essential-oil",
+      shortDesc: "100% pure undiluted steam-distilled Pampore & Bhaderwah Lavender Oil (लैवेंडर का तेल) for sleep, stress & hair care.",
+      desc: "Steam-distilled from fresh purple Lavandula angustifolia blossoms grown in Kashmir's famed Purple Revolution valleys (Pampore & Bhaderwah), this therapeutic-grade essential oil bursts with natural linalool and linalyl acetate esters. Ideal for ultrasonic aroma diffusers, restful sleep rituals, stress relief, acne spot blending, and nourishing scalp dilution.",
+      mrp: 550,
+      price: 420,
+      sku: "KA-LAV-15",
+      stock: 68,
+      catId: "cat_oils",
+      weight: "15ml Amber Glass Dropper",
+      variants: [
+        { label: "15ml Amber Dropper", weight: "15ml", mrp: 550, sellingPrice: 420, sku: "KA-LAV-15", stock: 68 },
+        { label: "30ml Apothecary Dropper", weight: "30ml", mrp: 980, sellingPrice: 749, sku: "KA-LAV-30", stock: 34 }
+      ],
+      images: [
+        "/src/assets/images/product_lavender_essential_oil_1796572536573.jpg",
+        "/assets/aistudio/WhatsApp_Image_2026-11-19_at_11.54.28_PM_1200b144.jpeg"
+      ],
+      ingredients: "100% Pure Steam-Distilled Kashmiri Lavender Flower Oil (Lavandula angustifolia) — Undiluted & Synthetic-Free",
+      usage: "Diffuser & Sleep: Add 3–4 drops to water diffuser or 1 drop on pillow corner. Skin & Scalp: Always dilute 2 drops in 1 tablespoon Kashmir Ayurveda Badam or Apricot Oil before applying.",
+      benefits: [
+        "Deep Sleep & Calm Mind: Natural linalool aroma eases evening restlessness and tension.",
+        "Pure Pampore & Bhaderwah Origin: Single-region purple harvest with zero synthetic perfume.",
+        "Scalp Comfort & Hair Balance: Blended with carrier oils, soothes itchy scalp and dandruff.",
+        "Gentle Skin Clarifier: Helps calm minor blemishes and post-sun redness when diluted."
+      ],
+      specs: [
+        { key: "Botanical Name", value: "Lavandula angustifolia (Highland Strain)" },
+        { key: "Extraction", value: "Copper-Vessel Steam Distillation" },
+        { key: "Origin", value: "Pampore & Bhaderwah, Jammu & Kashmir" },
+        { key: "Shelf Life", value: "24 Months" }
+      ],
+      rating: 4.9,
+      reviews: 41,
+      seoTitle: "Buy Pure Kashmiri Lavender Essential Oil Online | Pampore Steam-Distilled",
+      seoDesc: "Shop 100% pure steam-distilled Kashmir Valley Lavender Essential Oil (लैवेंडर का तेल) from Pampore & Bhaderwah for deep sleep, aromatherapy & hair care.",
+      related: ["prod_lavender_buds", "prod_badam_almond_oil", "prod_khubani_apricot_oil", "prod_ashwagandha_root"]
+    },
+    {
+      id: "prod_lavender_buds",
+      name: "Kashmir Sun-Dried Pure Lavender Buds (Lavandula Flowers)",
+      slug: "kashmir-sun-dried-lavender-buds",
+      shortDesc: "Culinary & wellness grade aromatic dried Kashmiri lavender buds (लैवेंडर बड्स) for calming tea, sleep sachets & skincare.",
+      desc: "Hand-harvested at peak floral bloom from high-altitude purple fields in Kashmir and shade-dried carefully to lock in vivid violet color and calming volatile oils. Cleanly sieved free of stems and dust—perfect for steeping soothing evening herbal tea (tisane), infusing Kashmiri honey or bath salts, aromatic sleep pillows, and artisanal baking.",
+      mrp: 490,
+      price: 369,
+      sku: "KA-LBD-50",
+      stock: 62,
+      catId: "cat_herbs",
+      weight: "50g Glass Apothecary Jar",
+      variants: [
+        { label: "50g Glass Apothecary Jar", weight: "50g", mrp: 490, sellingPrice: 369, sku: "KA-LBD-50", stock: 62 },
+        { label: "100g Value Refill Jar", weight: "100g", mrp: 890, sellingPrice: 679, sku: "KA-LBD-100", stock: 29 }
+      ],
+      images: [
+        "/src/assets/images/product_lavender_buds_1796572537222.jpg",
+        "/assets/aistudio/WhatsApp_Image_2026-11-19_at_11.54.28_PM_1200b144.jpeg"
+      ],
+      ingredients: "100% Pure Whole Sun-Dried Kashmir Lavender Buds (Lavandula angustifolia) — Culinary & Aromatherapy Grade",
+      usage: "Herbal Tea: Steep 1/2 teaspoon buds in 150ml hot water for 4 minutes with Chamomile or White Sulai Honey. Home & Sleep: Fill small cotton sachets for pillows and wardrobes.",
+      benefits: [
+        "Soothing Caffeine-Free Herbal Tisane: Naturally relaxes nerves and eases evening stress.",
+        "Clean Sieved Whole Purple Buds: High essential oil retention with zero twigs or artificial dyes.",
+        "Aromatic Sleep Sachets & Bath Soak: Transforms warm baths and bedrooms into a calming sanctuary.",
+        "Culinary Grade Purity: Pairs beautifully with Kashmiri Acacia honey, desserts, and green tea."
+      ],
+      specs: [
+        { key: "Grade", value: "Triple-Sieved Super Blue Culinary Buds" },
+        { key: "Origin", value: "Pampore & Pulwama Purple Farms, Kashmir" },
+        { key: "Caffeine", value: "100% Caffeine-Free Floral Tisane" },
+        { key: "Shelf Life", value: "24 Months (Airtight Jar)" }
+      ],
+      rating: 4.9,
+      reviews: 35,
+      seoTitle: "Buy Pure Kashmiri Dried Lavender Buds (लैवेंडर बड्स) | Herbal Tea Grade",
+      seoDesc: "Shop aromatic triple-sieved Kashmir Sun-Dried Lavender Buds (लैवेंडर बड्स) for calming lavender herbal tea, sleep sachets, facial steam & gourmet infusions.",
+      related: ["prod_lavender_essential_oil", "prod_ashwagandha_root", "prod_acacia_honey", "prod_royal_kahwa"]
+    }
+  ];
+
+  const insertNewProdStmt = db.prepare(`
+    INSERT INTO products (
+      id, name, slug, short_description, description, mrp, selling_price, discount_percent,
+      sku, stock_quantity, low_stock_threshold, category_id, weight, variants_json, images_json, videos_json,
+      ingredients, usage_instructions, benefits_json, specifications_json, rating_avg, review_count,
+      seo_title, seo_description, related_ids_json,
+      is_featured, is_best_seller, is_new_arrival, is_special_offer, is_active, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, 1, 1, 1, ?)
+  `);
+
+  for (const np of newProductsToEnsure) {
+    const exists = db.prepare("SELECT id FROM products WHERE id = ? OR slug = ?").get(np.id, np.slug);
+    if (!exists) {
+      const now = (/* @__PURE__ */ new Date()).toISOString();
+      const discount = Math.round(((np.mrp - np.price) / np.mrp) * 100);
+      insertNewProdStmt.run(
+        np.id,
+        np.name,
+        np.slug,
+        np.shortDesc,
+        np.desc,
+        np.mrp,
+        np.price,
+        discount,
+        np.sku,
+        np.stock,
+        10,
+        np.catId,
+        np.weight,
+        JSON.stringify(np.variants),
+        JSON.stringify(np.images),
+        JSON.stringify([]),
+        np.ingredients,
+        np.usage,
+        JSON.stringify(np.benefits),
+        JSON.stringify(np.specs),
+        np.rating,
+        np.reviews,
+        np.seoTitle,
+        np.seoDesc,
+        JSON.stringify(np.related),
+        now
+      );
+    }
+  }
+
+  // Enrich Search Engine Optimized titles & descriptions for flagship products & categories
+  const seoUpgrades = [
+    {
+      id: "prod_mongra_saffron",
+      seoTitle: "Buy Pure Kashmiri Mongra Saffron (केसर) Online | GI-Tagged Pampore",
+      seoDesc: "Shop GI-tagged Grade-A1 Kashmiri Mongra Saffron (कश्मीरी केसर) harvested at dawn in Pampore. ISO-3632 lab certified >240 crocin potency for milk, glow & wellness."
+    },
+    {
+      id: "prod_sea_buckthorn_juice",
+      seoTitle: "Buy Pure Ladakh Sea Buckthorn Juice 500ml (सीबकथॉर्न जूस) | Omega-7",
+      seoDesc: "100% pure cold-extracted Leh-Ladakh Sea Buckthorn Juice (सीबकथॉर्न जूस) 500ml with zero added sugar, rich in Vitamin C & rare plant Omega 3, 6, 7, 9."
+    },
+    {
+      id: "prod_sea_buckthorn_elixir",
+      seoTitle: "Ladakh Wild Sea Buckthorn Pulp Elixir | Pure Omega-7 Superfruit",
+      seoDesc: "Cold-pressed Leh-Ladakh Sea Buckthorn Pulp Elixir (सीबकथॉर्न पल्प) packed with bioavailable Vitamin C, carotenoids & plant Omega-7 for immunity & skin glow."
+    },
+    {
+      id: "prod_ladakh_dried_seabuckthorn",
+      seoTitle: "Buy Ladakh Sun-Dried Sea Buckthorn Berries | Natural Vitamin C",
+      seoDesc: "Whole solar-dried Leh-Ladakh wild Sea Buckthorn Berries (लद्दाख सीबकथॉर्न बेरी) rich in Vitamin C and Omega-7 for immunity teas & smoothies."
+    },
+    {
+      id: "prod_himalayan_shilajit",
+      seoTitle: "Buy Pure Himalayan Shilajit Resin (>72% Fulvic Acid) | NABL Tested",
+      seoDesc: "Gold-grade Himalayan Shilajit resin (शुद्ध हिमालयी शिलाजीत) from 16,000+ ft, Triphala-purified & NABL heavy-metal tested for stamina, energy & vitality."
+    },
+    {
+      id: "prod_white_sulai_honey",
+      seoTitle: "Buy Kashmiri White Sulai Raw Honey | Unheated NMR Tested Forest Honey",
+      seoDesc: "Pure unheated Kashmiri White Sulai Honey (कश्मीरी सफेद सुलई शहद) harvested from wild Himalayan blossoms. NMR tested raw forest nectar for immunity & Kahwa."
+    },
+    {
+      id: "prod_royal_kahwa",
+      seoTitle: "Buy Royal Pampore Saffron Kashmiri Kahwa Tea | Authentic Green Tea",
+      seoDesc: "Authentic Kashmiri Kahwa green tea infused with GI-tagged Pampore Mongra saffron, cardamom, cinnamon & rose petals for digestion and immunity."
+    },
+    {
+      id: "prod_mamra_almonds",
+      seoTitle: "Buy Authentic Kashmiri Mamra Almonds (मामरा बादाम) | High-Oil Pulwama",
+      seoDesc: "Unbleached heirloom Kashmiri Mamra Almonds with ~50% natural almond oil from Pulwama orchards for daily brain nutrition and clean energy."
+    },
+    {
+      id: "prod_snow_walnuts",
+      seoTitle: "Buy Snow-White Kashmiri Kagzi Walnuts (कश्मीरी अखरोट गिरी) | Omega-3",
+      seoDesc: "Hand-cracked extra-light Kashmiri Kagzi walnut kernels (कागज़ी अखरोट) from Anantnag, naturally unbleached and rich in plant-based Omega-3."
+    }
+  ];
+
+  const prodSeoStmt = db.prepare("SELECT seo_title FROM products WHERE id = ?");
+  const updateProdSeoStmt = db.prepare("UPDATE products SET seo_title = ?, seo_description = ? WHERE id = ?");
+  for (const s of seoUpgrades) {
+    const row = prodSeoStmt.get(s.id);
+    if (!row) continue;
+    const current = String(row.seo_title || "").trim();
+    if (!current || current.endsWith("| Kashmir Ayurveda") || s.id === "prod_sea_buckthorn_juice") {
+      updateProdSeoStmt.run(s.seoTitle, s.seoDesc, s.id);
+    }
+  }
+
+  const catSeoUpgrades = [
+    {
+      id: "cat_saffron",
+      seoTitle: "Pure Kashmiri Mongra Saffron (कश्मीरी केसर) | GI-Tagged Pampore Store",
+      seoDesc: "Buy GI-tagged Grade-A1 Kashmiri Mongra Saffron & Gift Sets direct from Pampore growers. ISO-3632 lab verified pure saffron strands across India."
+    },
+    {
+      id: "cat_seabuckthorn",
+      seoTitle: "Ladakh Sea Buckthorn Juice, Pulp & Dried Berries (सीबकथॉर्न) | Shop",
+      seoDesc: "Shop 100% pure cold-extracted Leh-Ladakh Sea Buckthorn Juice, Omega-7 Pulp Elixir & Sun-Dried Berries with zero added sugar."
+    },
+    {
+      id: "cat_oils",
+      seoTitle: "Kashmiri Cold-Pressed Oils: Badam, Walnut, Apricot & Lavender Oil",
+      seoDesc: "Buy pure wood-pressed Kashmiri Badam Almond Oil, Kagzi Walnut Oil (अखरोट तेल), Wild Apricot Oil (खुबानी तेल) & Pampore Lavender Essential Oil."
+    },
+    {
+      id: "cat_herbs",
+      seoTitle: "Kashmiri Herbs, Lavender Buds & Himalayan Ashwagandha Botanicals",
+      seoDesc: "Explore pure Kashmir Sun-Dried Lavender Buds (लैवेंडर बड्स), wild Himalayan Ashwagandha root & artisanal Ayurvedic botanicals."
+    },
+    {
+      id: "cat_shilajit",
+      seoTitle: "Pure Himalayan Gold-Grade Shilajit Resin (>72% Fulvic Acid) | Buy Online",
+      seoDesc: "NABL heavy-metal tested Himalayan Shilajit resin purified in Triphala kwath for daily stamina, strength, and athletic recovery."
+    },
+    {
+      id: "cat_honey",
+      seoTitle: "Raw Kashmiri White Sulai & Acacia Forest Honey | NMR Purity Tested",
+      seoDesc: "Shop unheated, single-origin Kashmiri White Sulai raw honey & Himalayan Acacia blossom honey harvested in Pulwama & Kupwara."
+    },
+    {
+      id: "cat_dryfruits",
+      seoTitle: "Kashmiri Mamra Almonds & Kagzi Walnut Kernels | Farm-Direct Dry Fruits",
+      seoDesc: "Buy unbleached high-oil Kashmiri Mamra almonds and snow-white Kagzi walnut butterfly halves direct from Pulwama & Anantnag."
+    },
+    {
+      id: "cat_kahwa",
+      seoTitle: "Authentic Kashmiri Kahwa & Sugar-Free Saffron Green Tea Collection",
+      seoDesc: "Shop Royal Pampore Saffron Kashmiri Kahwa and Sugar-Free Kashmiri Kehwa tins blended with green cardamom, cinnamon & almonds."
+    }
+  ];
+
+  const catSeoStmt = db.prepare("SELECT seo_title FROM categories WHERE id = ?");
+  const updateCatSeoStmt = db.prepare("UPDATE categories SET seo_title = ?, seo_description = ? WHERE id = ?");
+  for (const c of catSeoUpgrades) {
+    const row = catSeoStmt.get(c.id);
+    if (!row) continue;
+    const current = String(row.seo_title || "").trim();
+    if (!current || current.endsWith("| Kashmir Ayurveda")) {
+      updateCatSeoStmt.run(c.seoTitle, c.seoDesc, c.id);
+    }
+  }
 
   const countRevStmt = db.prepare("SELECT COUNT(*) as c FROM reviews WHERE product_id = ?");
   const insertSeedRevStmt = db.prepare(`
@@ -2080,8 +2534,8 @@ function seedIfEmpty() {
       { title: "Pan-India Insured Dispatch", detail: "Tamper-evident glass apothecary packaging dispatched within 24 hours from Kashmir." }
     ],
     instagramHandle: "@kashmirayurveda.in",
-    seoTitle: "Kashmir Ayurveda | Pure Himalayan Saffron, Shilajit & Wellness",
-    seoDescription: "Shop GI-tagged Kashmiri Mongra saffron, Himalayan Shilajit resin, raw Sulai honey, and wild botanical wellness sourced from Pampore, Kashmir.",
+    seoTitle: "Kashmir Ayurveda | Pure Kashmiri Saffron, Ladakh Sea Buckthorn & Oils",
+    seoDescription: "Buy GI-tagged Kashmiri Mongra Saffron (कश्मीरी केसर), Ladakh Sea Buckthorn Juice (सीबकथॉर्न), Shilajit, Badam Almond Oil, Walnut Oil, Apricot Oil & Lavender online.",
     googleAnalyticsId: "",
     metaPixelId: "",
     googleSearchConsoleTag: ""

@@ -1,0 +1,551 @@
+import { db } from './db.js';
+import { getPublicSiteSettings, mapCategory, mapProduct } from './helpers.js';
+
+function escapeHtmlAttr(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function escapeXml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function safeJsonLd(data) {
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+}
+
+function clipText(raw, maxLen = 160) {
+  const clean = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return '';
+  if (clean.length <= maxLen) return clean;
+  const slice = clean.slice(0, maxLen - 1);
+  const lastSpace = slice.lastIndexOf(' ');
+  const cutoff = lastSpace > 90 ? slice.slice(0, lastSpace) : slice;
+  return `${cutoff.replace(/[.,;:\-]+$/, '')}…`;
+}
+
+export function resolveSiteOrigin(req) {
+  const configured = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
+  if (configured) return configured;
+  const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'https')
+    .split(',')[0]
+    .trim();
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'kashmirayurveda.in')
+    .split(',')[0]
+    .trim();
+  return `${proto}://${host}`;
+}
+
+function toAbsoluteUrl(origin, pathOrUrl) {
+  if (!pathOrUrl) return `${origin}/src/assets/images/hero_kashmir_saffron_1795009089993.jpg`;
+  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
+  const cleanPath = pathOrUrl.startsWith('/') ? pathOrUrl : `/${pathOrUrl}`;
+  return `${origin}${cleanPath}`;
+}
+
+const HINDI_SEARCH_ALIAS_MAP = [
+  ['केसर', ['saffron', 'mongra', 'kesar']],
+  ['कश्मीरी केसर', ['saffron', 'mongra', 'pampore']],
+  ['मोंगरा', ['mongra', 'saffron']],
+  ['सीबकथॉर्न', ['buckthorn', 'sea buckthorn']],
+  ['सी बकथॉर्न', ['buckthorn', 'sea buckthorn']],
+  ['बादाम', ['badam', 'almond', 'mamra']],
+  ['बादाम का तेल', ['badam', 'almond', 'rogan']],
+  ['बादाम तेल', ['badam', 'almond', 'rogan']],
+  ['अखरोट', ['akhrot', 'walnut', 'kagzi']],
+  ['अखरोट का तेल', ['akhrot', 'walnut']],
+  ['अखरोट तेल', ['akhrot', 'walnut']],
+  ['खुबानी', ['khubani', 'apricot', 'chulli']],
+  ['खुबानी का तेल', ['khubani', 'apricot']],
+  ['खुबानी तेल', ['khubani', 'apricot']],
+  ['लैवेंडर', ['lavender']],
+  ['लैवेंडर का तेल', ['lavender', 'essential oil']],
+  ['लैवेंडर तेल', ['lavender', 'essential oil']],
+  ['लैवेंडर बड्स', ['lavender buds', 'lavender']],
+  ['शिलाजीत', ['shilajit']],
+  ['शहद', ['honey', 'sulai', 'acacia']],
+  ['कहवा', ['kahwa', 'kehwa']],
+  ['अश्वगंधा', ['ashwagandha']],
+  ['तेल', ['oil', 'rogan', 'tel']],
+  ['चाय', ['tea', 'kahwa', 'kehwa']],
+];
+
+export function expandSearchTerms(rawQuery) {
+  const normalized = String(rawQuery || '').trim().toLowerCase();
+  if (!normalized) return [];
+  const terms = new Set([normalized]);
+  for (const token of normalized.split(/\s+/)) {
+    if (token.length >= 2) terms.add(token);
+  }
+  for (const [aliasKey, targets] of HINDI_SEARCH_ALIAS_MAP) {
+    if (normalized.includes(aliasKey)) {
+      for (const target of targets) {
+        terms.add(target);
+      }
+    }
+  }
+  return Array.from(terms).slice(0, 8);
+}
+
+export function buildRobotsTxt(origin) {
+  return [
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /admin',
+    'Disallow: /checkout',
+    'Disallow: /cart',
+    'Disallow: /wishlist',
+    'Disallow: /account',
+    'Disallow: /order-confirmed',
+    'Disallow: /api/',
+    '',
+    `Sitemap: ${origin}/sitemap.xml`,
+    '',
+  ].join('\n');
+}
+
+export function buildSitemapXml(origin) {
+  const today = new Date().toISOString().slice(0, 10);
+  const categories = db
+    .prepare('SELECT slug, name, image_url FROM categories WHERE is_active = 1 ORDER BY sort_order ASC')
+    .all();
+  const products = db
+    .prepare('SELECT slug, name, images_json, created_at FROM products WHERE is_active = 1 ORDER BY is_best_seller DESC, created_at DESC')
+    .all();
+  const blogs = db
+    .prepare('SELECT slug, title, image_url, published_at FROM blog_posts WHERE is_published = 1 ORDER BY published_at DESC')
+    .all();
+
+  const staticRoutes = [
+    { path: '/', changefreq: 'daily', priority: '1.0' },
+    { path: '/shop', changefreq: 'daily', priority: '0.95' },
+    { path: '/about', changefreq: 'monthly', priority: '0.7' },
+    { path: '/blog', changefreq: 'weekly', priority: '0.75' },
+    { path: '/faq', changefreq: 'monthly', priority: '0.75' },
+    { path: '/wholesale', changefreq: 'monthly', priority: '0.7' },
+    { path: '/contact', changefreq: 'monthly', priority: '0.65' },
+    { path: '/track-order', changefreq: 'monthly', priority: '0.5' },
+  ];
+
+  const urls = [];
+
+  for (const route of staticRoutes) {
+    urls.push(
+      `  <url>\n` +
+        `    <loc>${escapeXml(`${origin}${route.path}`)}</loc>\n` +
+        `    <lastmod>${today}</lastmod>\n` +
+        `    <changefreq>${route.changefreq}</changefreq>\n` +
+        `    <priority>${route.priority}</priority>\n` +
+        `  </url>`
+    );
+  }
+
+  for (const cat of categories) {
+    const imgUrl = toAbsoluteUrl(origin, cat.image_url);
+    urls.push(
+      `  <url>\n` +
+        `    <loc>${escapeXml(`${origin}/category/${encodeURIComponent(cat.slug)}`)}</loc>\n` +
+        `    <lastmod>${today}</lastmod>\n` +
+        `    <changefreq>weekly</changefreq>\n` +
+        `    <priority>0.90</priority>\n` +
+        `    <image:image>\n` +
+        `      <image:loc>${escapeXml(imgUrl)}</image:loc>\n` +
+        `      <image:title>${escapeXml(cat.name)}</image:title>\n` +
+        `    </image:image>\n` +
+        `  </url>`
+    );
+  }
+
+  for (const prod of products) {
+    let firstImg = '';
+    try {
+      const parsed = JSON.parse(prod.images_json || '[]');
+      if (Array.isArray(parsed) && parsed[0]) firstImg = parsed[0];
+    } catch {
+      firstImg = '';
+    }
+    const lastMod = prod.created_at ? String(prod.created_at).slice(0, 10) : today;
+    const imgBlock = firstImg
+      ? `    <image:image>\n      <image:loc>${escapeXml(toAbsoluteUrl(origin, firstImg))}</image:loc>\n      <image:title>${escapeXml(prod.name)}</image:title>\n    </image:image>\n`
+      : '';
+    urls.push(
+      `  <url>\n` +
+        `    <loc>${escapeXml(`${origin}/product/${encodeURIComponent(prod.slug)}`)}</loc>\n` +
+        `    <lastmod>${lastMod}</lastmod>\n` +
+        `    <changefreq>weekly</changefreq>\n` +
+        `    <priority>0.92</priority>\n` +
+        imgBlock +
+        `  </url>`
+    );
+  }
+
+  for (const post of blogs) {
+    const lastMod = post.published_at ? String(post.published_at).slice(0, 10) : today;
+    urls.push(
+      `  <url>\n` +
+        `    <loc>${escapeXml(`${origin}/blog`)}</loc>\n` +
+        `    <lastmod>${lastMod}</lastmod>\n` +
+        `    <changefreq>monthly</changefreq>\n` +
+        `    <priority>0.65</priority>\n` +
+        `  </url>`
+    );
+  }
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+    ...urls,
+    '</urlset>',
+  ].join('\n');
+}
+
+const DEFAULT_KEYWORDS =
+  'Kashmiri Saffron, कश्मीरी केसर, Pampore Mongra Saffron, Ladakh Sea Buckthorn Juice, सीबकथॉर्न, Kashmiri Badam Oil, बादाम का तेल, Kashmiri Walnut Oil, अखरोट का तेल, Apricot Kernel Oil, खुबानी का तेल, Kashmir Lavender Oil, लैवेंडर का तेल, Lavender Buds, लैवेंडर बड्स, Himalayan Shilajit, Kashmiri Kahwa, White Sulai Honey, Kashmir Ayurveda';
+
+function resolveRouteSeoPayload(req) {
+  const origin = resolveSiteOrigin(req);
+  const rawPath = (req.path || '/').replace(/\/+$/, '') || '/';
+  const settings = getPublicSiteSettings();
+  const brandName = settings.brandName || 'Kashmir Ayurveda';
+  const defaultImg = toAbsoluteUrl(origin, settings.storyImageUrl);
+  const priceValidUntil = `${new Date().getFullYear() + 1}-12-31`;
+
+  let title =
+    settings.seoTitle ||
+    `${brandName} | Pure Kashmiri Saffron, Ladakh Sea Buckthorn & Oils`;
+  let description = clipText(
+    settings.seoDescription ||
+      'Buy GI-tagged Kashmiri Mongra Saffron, Ladakh Sea Buckthorn Juice, Himalayan Shilajit, Badam Almond Oil, Walnut Oil, Apricot Oil & Lavender online.',
+    160
+  );
+  let keywords = DEFAULT_KEYWORDS;
+  let canonicalUrl = `${origin}${rawPath === '/' ? '' : rawPath}`;
+  let ogType = 'website';
+  let ogImage = defaultImg;
+  let robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+  const jsonLdBlocks = [];
+
+  if (
+    rawPath.startsWith('/admin') ||
+    rawPath.startsWith('/cart') ||
+    rawPath.startsWith('/checkout') ||
+    rawPath.startsWith('/wishlist') ||
+    rawPath.startsWith('/account') ||
+    rawPath.startsWith('/order-confirmed')
+  ) {
+    robots = 'noindex, nofollow';
+  }
+
+  // Product detail route: /product/:slug
+  if (rawPath.startsWith('/product/')) {
+    const slug = decodeURIComponent(rawPath.slice('/product/'.length));
+    const row = db
+      .prepare(`
+        SELECT p.*, c.name as category_name, c.slug as category_slug
+        FROM products p
+        LEFT JOIN categories c ON c.id = p.category_id
+        WHERE (p.slug = ? OR p.id = ?) AND p.is_active = 1
+      `)
+      .get(slug, slug);
+
+    if (row) {
+      const product = mapProduct(row);
+      const reviews = db
+        .prepare('SELECT * FROM reviews WHERE product_id = ? AND is_approved = 1 ORDER BY created_at DESC LIMIT 5')
+        .all(product.id);
+
+      title = product.seoTitle?.trim() || `${product.name} | ${brandName}`;
+      description = clipText(product.seoDescription || product.shortDescription || product.description, 160);
+      ogType = 'product';
+      const imgs = (product.images || []).map((img) => toAbsoluteUrl(origin, img));
+      if (imgs[0]) ogImage = imgs[0];
+      canonicalUrl = `${origin}/product/${encodeURIComponent(product.slug)}`;
+      keywords = `${product.name}, ${product.categoryName || 'Kashmir Ayurveda'}, ${DEFAULT_KEYWORDS}`;
+
+      const productSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: product.name,
+        description,
+        sku: product.sku,
+        mpn: product.sku,
+        category: product.categoryName || 'Kashmiri Ayurveda',
+        image: imgs.length > 0 ? imgs : [defaultImg],
+        brand: {
+          '@type': 'Brand',
+          name: brandName,
+        },
+        offers: {
+          '@type': 'Offer',
+          url: canonicalUrl,
+          priceCurrency: 'INR',
+          price: String(product.sellingPrice),
+          priceValidUntil,
+          availability:
+            product.stockQuantity > 0
+              ? 'https://schema.org/InStock'
+              : 'https://schema.org/OutOfStock',
+          itemCondition: 'https://schema.org/NewCondition',
+          seller: {
+            '@type': 'Organization',
+            name: brandName,
+          },
+        },
+      };
+      if (product.reviewCount > 0 || reviews.length > 0) {
+        productSchema.aggregateRating = {
+          '@type': 'AggregateRating',
+          ratingValue: Number(product.ratingAvg.toFixed(1)),
+          reviewCount: Math.max(product.reviewCount, reviews.length),
+        };
+      }
+      if (reviews.length > 0) {
+        productSchema.review = reviews.map((r) => ({
+          '@type': 'Review',
+          reviewRating: {
+            '@type': 'Rating',
+            ratingValue: Number(r.rating),
+            bestRating: 5,
+            worstRating: 1,
+          },
+          author: {
+            '@type': 'Person',
+            name: String(r.customer_name || 'Verified Customer'),
+          },
+          headline: String(r.title || ''),
+          reviewBody: String(r.comment || ''),
+        }));
+      }
+
+      jsonLdBlocks.push(productSchema);
+      jsonLdBlocks.push({
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: origin },
+          ...(product.categorySlug
+            ? [
+                {
+                  '@type': 'ListItem',
+                  position: 2,
+                  name: product.categoryName || 'Shop',
+                  item: `${origin}/category/${encodeURIComponent(product.categorySlug)}`,
+                },
+              ]
+            : []),
+          {
+            '@type': 'ListItem',
+            position: product.categorySlug ? 3 : 2,
+            name: product.name,
+            item: canonicalUrl,
+          },
+        ],
+      });
+    } else {
+      robots = 'noindex, follow';
+      title = `Product Not Found | ${brandName}`;
+    }
+  } else if (rawPath.startsWith('/category/')) {
+    const slug = decodeURIComponent(rawPath.slice('/category/'.length));
+    const catRow = db.prepare('SELECT * FROM categories WHERE slug = ? AND is_active = 1').get(slug);
+    if (catRow) {
+      const cat = mapCategory(catRow);
+      title = cat.seoTitle || `${cat.name} | ${brandName}`;
+      description = clipText(cat.seoDescription || cat.description, 160);
+      ogImage = toAbsoluteUrl(origin, cat.imageUrl);
+      canonicalUrl = `${origin}/category/${encodeURIComponent(cat.slug)}`;
+      keywords = `${cat.name}, Kashmiri ${cat.name}, ${DEFAULT_KEYWORDS}`;
+
+      const prods = db
+        .prepare('SELECT id, name, slug, selling_price, images_json FROM products WHERE category_id = ? AND is_active = 1 ORDER BY is_best_seller DESC LIMIT 12')
+        .all(cat.id);
+      jsonLdBlocks.push({
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: title,
+        description,
+        url: canonicalUrl,
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: prods.map((p, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            url: `${origin}/product/${encodeURIComponent(p.slug)}`,
+            name: p.name,
+          })),
+        },
+      });
+      jsonLdBlocks.push({
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: origin },
+          { '@type': 'ListItem', position: 2, name: cat.name, item: canonicalUrl },
+        ],
+      });
+    }
+  } else if (rawPath === '/shop') {
+    title = `Shop All Kashmiri Saffron, Sea Buckthorn, Shilajit & Oils | ${brandName}`;
+    description =
+      'Explore all pure Kashmiri formulations: Pampore Mongra Saffron, Ladakh Sea Buckthorn Juice, Himalayan Shilajit, Badam Oil, Walnut Oil, Apricot Oil & Lavender.';
+    canonicalUrl = `${origin}/shop`;
+    const prods = db
+      .prepare('SELECT name, slug FROM products WHERE is_active = 1 ORDER BY is_best_seller DESC LIMIT 20')
+      .all();
+    jsonLdBlocks.push({
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: title,
+      description,
+      url: canonicalUrl,
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: prods.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          url: `${origin}/product/${encodeURIComponent(p.slug)}`,
+          name: p.name,
+        })),
+      },
+    });
+  } else if (rawPath === '/faq') {
+    title = `FAQs: Kashmiri Saffron, Sea Buckthorn & Pure Oils | ${brandName}`;
+    description =
+      'Answers on verifying Pampore Mongra saffron purity, Ladakh Sea Buckthorn Omega-7 benefits, NABL Shilajit lab testing, COD & Pan-India express shipping.';
+  } else if (rawPath === '/blog') {
+    title = `Ayurveda & Harvest Journal — Pampore Saffron & Ladakh Notes | ${brandName}`;
+    description =
+      'Read field notes from Gundbal, Pampore and Leh-Ladakh on GI-tagged Mongra Saffron, pure Himalayan Shilajit tests, Kashmiri Kahwa & cold-pressed oils.';
+  } else if (rawPath === '/about') {
+    title = `Our Heritage Story — Gundbal, Pampore & Leh-Ladakh | ${brandName}`;
+    description =
+      'Meet the saffron farmers, mountain honey beekeepers, and Ladakh sea buckthorn harvesters behind Kashmir Ayurveda in Gundbal, Pampore (191103).';
+  } else if (rawPath === '/wholesale') {
+    title = `Wholesale GI-Tagged Kashmiri Saffron, Sea Buckthorn & Bulk Oils | ${brandName}`;
+    description =
+      'Partner with Kashmir Ayurveda for B2B wholesale supply of ISO-3632 Mongra Saffron, Ladakh Sea Buckthorn Juice, Shilajit & Cold-Pressed Kashmiri Oils.';
+  } else if (rawPath === '/contact') {
+    title = `Contact Kashmir Ayurveda — Pampore, Jammu & Kashmir`;
+    description =
+      'Reach Kashmir Ayurveda in Gundbal, Pampore (+91 9055369177) for saffron dosage guidance, NABL lab reports, wholesale orders & customer support.';
+  }
+
+  // Always include Website + Store schema on root / fallback
+  if (jsonLdBlocks.length === 0) {
+    const featured = db
+      .prepare('SELECT name, slug FROM products WHERE is_active = 1 ORDER BY is_best_seller DESC, is_featured DESC LIMIT 12')
+      .all();
+    jsonLdBlocks.push({
+      '@context': 'https://schema.org',
+      '@type': 'Store',
+      name: brandName,
+      url: origin,
+      logo: toAbsoluteUrl(origin, '/assets/aistudio/WhatsApp_Image_2026-11-19_at_7.53.57_PM_a9ed166b.jpeg'),
+      image: defaultImg,
+      telephone: settings.phone || '+91 9055369177',
+      email: settings.supportEmail || 'care@kashmirayurveda.in',
+      description,
+      priceRange: '₹369 - ₹3,250',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: 'Gundbal, Pampore',
+        addressLocality: 'Pulwama',
+        addressRegion: 'Jammu & Kashmir',
+        postalCode: '191103',
+        addressCountry: 'IN',
+      },
+    });
+    jsonLdBlocks.push({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: brandName,
+      url: origin,
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${origin}/shop?search={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
+    });
+    if (featured.length > 0) {
+      jsonLdBlocks.push({
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: 'Kashmir Ayurveda Flagship Botanicals',
+        itemListElement: featured.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          url: `${origin}/product/${encodeURIComponent(p.slug)}`,
+          name: p.name,
+        })),
+      });
+    }
+  }
+
+  return {
+    title,
+    description,
+    keywords,
+    canonicalUrl,
+    ogType,
+    ogImage,
+    robots,
+    brandName,
+    origin,
+    jsonLdBlocks,
+    googleVerification: settings.googleSearchConsoleTag || '',
+  };
+}
+
+export function injectRouteSeoIntoHtml(html, req) {
+  try {
+    const seo = resolveRouteSeoPayload(req);
+    const metaTags = [
+      `<title data-rh="true">${escapeHtmlAttr(seo.title)}</title>`,
+      `<meta data-rh="true" name="description" content="${escapeHtmlAttr(seo.description)}" />`,
+      `<meta data-rh="true" name="keywords" content="${escapeHtmlAttr(seo.keywords)}" />`,
+      `<meta data-rh="true" name="robots" content="${escapeHtmlAttr(seo.robots)}" />`,
+      `<link data-rh="true" rel="canonical" href="${escapeHtmlAttr(seo.canonicalUrl)}" />`,
+      `<link data-rh="true" rel="alternate" hreflang="en-IN" href="${escapeHtmlAttr(seo.canonicalUrl)}" />`,
+      `<link data-rh="true" rel="alternate" hreflang="hi-IN" href="${escapeHtmlAttr(seo.canonicalUrl)}" />`,
+      `<link data-rh="true" rel="alternate" hreflang="x-default" href="${escapeHtmlAttr(seo.canonicalUrl)}" />`,
+      `<meta data-rh="true" property="og:type" content="${escapeHtmlAttr(seo.ogType)}" />`,
+      `<meta data-rh="true" property="og:site_name" content="${escapeHtmlAttr(seo.brandName)}" />`,
+      `<meta data-rh="true" property="og:locale" content="en_IN" />`,
+      `<meta data-rh="true" property="og:title" content="${escapeHtmlAttr(seo.title)}" />`,
+      `<meta data-rh="true" property="og:description" content="${escapeHtmlAttr(seo.description)}" />`,
+      `<meta data-rh="true" property="og:url" content="${escapeHtmlAttr(seo.canonicalUrl)}" />`,
+      `<meta data-rh="true" property="og:image" content="${escapeHtmlAttr(seo.ogImage)}" />`,
+      `<meta data-rh="true" name="twitter:card" content="summary_large_image" />`,
+      `<meta data-rh="true" name="twitter:title" content="${escapeHtmlAttr(seo.title)}" />`,
+      `<meta data-rh="true" name="twitter:description" content="${escapeHtmlAttr(seo.description)}" />`,
+      `<meta data-rh="true" name="twitter:image" content="${escapeHtmlAttr(seo.ogImage)}" />`,
+      ...(seo.googleVerification
+        ? [`<meta data-rh="true" name="google-site-verification" content="${escapeHtmlAttr(seo.googleVerification)}" />`]
+        : []),
+      ...seo.jsonLdBlocks.map(
+        (block) => `<script data-rh="true" type="application/ld+json">${safeJsonLd(block)}</script>`
+      ),
+    ].join('\n    ');
+
+    // Replace existing static head SEO block cleanly so there are never duplicate titles/tags
+    let output = html
+      .replace(/<title[\s\S]*?<\/title>/i, '')
+      .replace(/<meta[^>]*name=["'](?:description|keywords|robots)["'][^>]*>/gi, '')
+      .replace(/<meta[^>]*property=["']og:[^"']+["'][^>]*>/gi, '')
+      .replace(/<meta[^>]*name=["']twitter:[^"']+["'][^>]*>/gi, '')
+      .replace(/<link[^>]*rel=["']canonical["'][^>]*>/gi, '')
+      .replace(/<script[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi, '');
+
+    return output.replace('</head>', `    ${metaTags}\n  </head>`);
+  } catch {
+    return html;
+  }
+}

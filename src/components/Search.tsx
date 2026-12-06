@@ -16,6 +16,39 @@ interface SearchProps {
   onNavigate?: () => void;
 }
 
+const SEARCH_ALIASES: Array<[string, string[]]> = [
+  ['केसर', ['saffron', 'mongra', 'kesar']],
+  ['कश्मीरी केसर', ['saffron', 'mongra', 'pampore']],
+  ['सीबकथॉर्न', ['buckthorn', 'sea buckthorn']],
+  ['सी बकथॉर्न', ['buckthorn', 'sea buckthorn']],
+  ['बादाम', ['badam', 'almond', 'mamra', 'rogan']],
+  ['बादाम का तेल', ['badam', 'almond', 'rogan']],
+  ['अखरोट', ['akhrot', 'walnut', 'kagzi']],
+  ['अखरोट का तेल', ['akhrot', 'walnut']],
+  ['खुबानी', ['khubani', 'apricot', 'chulli']],
+  ['खुबानी का तेल', ['khubani', 'apricot']],
+  ['लैवेंडर', ['lavender']],
+  ['लैवेंडर का तेल', ['lavender']],
+  ['लैवेंडर बड्स', ['lavender buds', 'lavender']],
+  ['शिलाजीत', ['shilajit']],
+  ['शहद', ['honey', 'sulai', 'acacia']],
+  ['कहवा', ['kahwa', 'kehwa']],
+  ['अश्वगंधा', ['ashwagandha']],
+  ['तेल', ['oil', 'rogan']],
+];
+
+function expandSearchQueryTokens(raw: string): string[] {
+  const q = raw.trim().toLowerCase();
+  if (!q) return [];
+  const terms = new Set<string>([q]);
+  for (const [alias, targets] of SEARCH_ALIASES) {
+    if (q.includes(alias)) {
+      targets.forEach((t) => terms.add(t));
+    }
+  }
+  return Array.from(terms);
+}
+
 export function Search({ variant = 'header', onNavigate }: SearchProps) {
   const { products, categories } = useStore();
   const { lang, ui, tProduct, tCategory } = useLanguage();
@@ -104,19 +137,28 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
 
   const normalizedQuery = query.trim().toLowerCase();
 
+  const expandedTerms = useMemo(() => expandSearchQueryTokens(normalizedQuery), [normalizedQuery]);
+
   const matchingCategories = useMemo(() => {
     if (!normalizedQuery) {
       return localizedCategories.slice(0, 6);
     }
     return localizedCategories
       .filter(({ raw, localized }) => {
-        const haystack = [raw.name, raw.description, localized.name, localized.description]
+        const haystack = [
+          raw.name,
+          raw.description,
+          raw.seoTitle || '',
+          raw.seoDescription || '',
+          localized.name,
+          localized.description,
+        ]
           .join(' ')
           .toLowerCase();
-        return haystack.includes(normalizedQuery);
+        return expandedTerms.some((term) => haystack.includes(term));
       })
       .slice(0, 4);
-  }, [localizedCategories, normalizedQuery]);
+  }, [localizedCategories, normalizedQuery, expandedTerms]);
 
   const matchingProducts = useMemo(() => {
     const scoped =
@@ -133,20 +175,24 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
         const haystack = [
           raw.name,
           raw.shortDescription,
+          raw.description,
           raw.ingredients,
           raw.sku,
+          raw.seoTitle || '',
+          raw.seoDescription || '',
           raw.categoryName || '',
           localized.name,
           localized.shortDescription,
+          localized.description,
           localized.ingredients,
           categoryLocalized,
         ]
           .join(' ')
           .toLowerCase();
-        return haystack.includes(normalizedQuery);
+        return expandedTerms.some((term) => haystack.includes(term));
       })
       .slice(0, 6);
-  }, [localizedProducts, selectedCategorySlug, normalizedQuery]);
+  }, [localizedProducts, selectedCategorySlug, normalizedQuery, expandedTerms]);
 
   type NavItem = { kind: 'category' | 'product'; to: string };
   const selectableLinks: NavItem[] = useMemo(() => {
@@ -213,7 +259,7 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
           featuredProducts: 'चयनित उत्पाद',
           itemsSuffix: 'उत्पाद',
           noResults: 'कोई मिलता-जुलता उत्पाद या श्रेणी नहीं मिली।',
-          tryOther: 'केसर, शिलाजीत, सी बकथॉर्न या शहद खोजने का प्रयास करें।',
+          tryOther: 'कश्मीरी केसर, सीबकथॉर्न, बादाम तेल, अखरोट तेल, खुबानी तेल या लैवेंडर खोजें।',
           viewAllPrefix: 'सभी परिणाम देखें',
           clearLabel: 'खोज साफ़ करें',
           closeLabel: 'खोज बंद करें',
@@ -228,7 +274,7 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
           featuredProducts: 'Popular Formulations',
           itemsSuffix: 'items',
           noResults: 'No matching products or categories found.',
-          tryOther: 'Try searching for Saffron, Shilajit, Sea Buckthorn, or Honey.',
+          tryOther: 'Try Kashmiri Saffron, Sea Buckthorn, Badam Oil, Walnut Oil, Apricot Oil or Lavender.',
           viewAllPrefix: 'View all results in Shop',
           clearLabel: 'Clear search',
           closeLabel: 'Close search',

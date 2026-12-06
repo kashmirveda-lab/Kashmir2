@@ -6,6 +6,7 @@ import { useStore } from '../context/StoreContext';
 import { useLanguage } from '../context/LanguageContext';
 import { ProductCard } from '../components/ProductCard';
 import { ProductCompareBar, ProductCompareModal } from '../components/ProductCompareModal';
+import { ShopSeoMeta } from '../components/SeoMetaManager';
 import type { Product } from '../types';
 
 export function ShopPage() {
@@ -96,6 +97,7 @@ export function ShopPage() {
         compareProducts.length > 0 ? 'pb-32' : ''
       }`}
     >
+      <ShopSeoMeta category={activeCategoryObj} products={products} />
       <div className="pb-8 mb-8 border-b border-[#DCE5E8]">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F172A]">
           {ui.shop.kicker}

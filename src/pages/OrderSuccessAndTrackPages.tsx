@@ -26,6 +26,7 @@ import {
   resolveOrderInvoiceMeta,
 } from '../components/InvoiceAndLabel';
 import { IndiaDeliveryMap } from '../components/IndiaDeliveryMap';
+import { ContentSeoMeta, NoIndexMeta } from '../components/SeoMetaManager';
 import type { Order, OrderTrackingInfo } from '../types';
 
 export function OrderConfirmationPage() {
@@ -59,6 +60,7 @@ export function OrderConfirmationPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8">
+      <NoIndexMeta title={`Order Confirmed ${order.orderNumber}`} />
       {/* Order Success Summary Card */}
       <div className="relative bg-white border border-[#DCE5E8] rounded-2xl p-6 sm:p-8 space-y-6 overflow-hidden no-print">
         <div className="flex items-start gap-4 pb-6 border-b border-[#DCE5E8]">
@@ -308,6 +310,11 @@ export function TrackOrderPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <ContentSeoMeta
+        title="Track Your Kashmir Ayurveda Order — Live Courier Dispatch"
+        description="Track live dispatch and courier transit status for your Kashmir Ayurveda Kashmiri Saffron, Sea Buckthorn & Wellness orders from Pampore."
+        path="/track-order"
+      />
       <div className="max-w-4xl mx-auto">
       <div className="text-center max-w-xl mx-auto mb-10">
         <div className="flex justify-center mb-4">

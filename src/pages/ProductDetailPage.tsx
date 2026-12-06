@@ -150,6 +150,7 @@ export function ProductDetailPage() {
         selectedSku={displaySku}
         selectedStock={displayStock}
         reviewCount={reviews.length}
+        topReviews={reviews.slice(0, 5)}
       />
       {/* Breadcrumb */}
       <nav className="text-xs text-[#64748B] mb-8 flex items-center gap-2">

@@ -5,6 +5,7 @@ import { useStore } from '../context/StoreContext';
 import { useLanguage } from '../context/LanguageContext';
 import { FAQS_I18N, POLICY_TRANSLATIONS } from '../lib/translations';
 import { Artisans } from '../components/Artisans';
+import { ContentSeoMeta } from '../components/SeoMetaManager';
 import type { BlogPost } from '../types';
 
 export function AboutPage() {
@@ -12,6 +13,11 @@ export function AboutPage() {
   const { lang, ui } = useLanguage();
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16 space-y-14">
+      <ContentSeoMeta
+        title="Our Heritage Story — Gundbal, Pampore Saffron & Ladakh Origins"
+        description="Meet the saffron growers, wild Sea Buckthorn harvesters, and mountain honey beekeepers behind Kashmir Ayurveda in Gundbal, Pampore (191103)."
+        path="/about"
+      />
       <div className="space-y-4">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#00796B]">
           {ui.content.aboutKicker}
@@ -129,6 +135,11 @@ export function ContactPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 grid grid-cols-1 lg:grid-cols-12 gap-12">
+      <ContentSeoMeta
+        title="Contact Kashmir Ayurveda — Pampore Botanicals & Support"
+        description="Contact Kashmir Ayurveda in Gundbal, Pampore (+91 9055369177) for Kashmiri saffron dosage guidance, Sea Buckthorn info, NABL reports & support."
+        path="/contact"
+      />
       <div className="lg:col-span-5 space-y-6">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#00796B]">
           {ui.content.contactKicker}
@@ -271,6 +282,11 @@ export function BlogPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+      <ContentSeoMeta
+        title="Ayurveda & Harvest Journal — Pampore Saffron, Shilajit & Kahwa"
+        description="Read authentic harvest notes from Pampore, Kashmir and Leh-Ladakh on Grade-A1 Mongra Saffron, NABL-tested Shilajit, Sea Buckthorn & cold-pressed oils."
+        path="/blog"
+      />
       <div className="border-b border-[#DCE5E8] pb-6 mb-10">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#00796B]">
           {ui.content.blogKicker}
@@ -347,6 +363,12 @@ export function FaqPage() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
+      <ContentSeoMeta
+        title="FAQs: Kashmiri Saffron, Ladakh Sea Buckthorn & Cold-Pressed Oils"
+        description="Answers on verifying Pampore Mongra saffron purity, Ladakh Sea Buckthorn Omega-7 benefits, Badam/Walnut/Apricot oils, COD & Pan-India express shipping."
+        path="/faq"
+        faqs={faqs}
+      />
       <h1 className="font-display text-4xl font-semibold tracking-tight text-[#0F172A] mb-8">
         {ui.content.faqTitle}
       </h1>
@@ -386,8 +408,20 @@ export function PolicyPage({
   const { lang, ui } = useLanguage();
   const policy = POLICY_TRANSLATIONS[policyKey][lang];
 
+  const pathMap: Record<keyof typeof POLICY_TRANSLATIONS, string> = {
+    privacy: '/privacy-policy',
+    terms: '/terms',
+    shipping: '/shipping-policy',
+    returnPolicy: '/return-policy',
+  };
+
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16 space-y-8">
+      <ContentSeoMeta
+        title={`${policy.title} | Kashmir Ayurveda`}
+        description={`${policy.title} for Kashmir Ayurveda orders dispatched from Gundbal, Pampore, Jammu & Kashmir.`}
+        path={pathMap[policyKey]}
+      />
       <div className="pb-6 border-b border-[#DCE5E8]">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#00796B]">
           {settings.brandName} · {ui.content.legalLabel}

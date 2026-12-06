@@ -19,6 +19,7 @@ import { api, formatINR } from '../lib/api';
 import { useStore } from '../context/StoreContext';
 import { downloadGstInvoiceHtml, InvoiceModal, resolveOrderInvoiceMeta } from '../components/InvoiceAndLabel';
 import { LoyaltyRewards } from '../components/LoyaltyRewards';
+import { NoIndexMeta } from '../components/SeoMetaManager';
 import type { Address, Order, OrderTrackingInfo } from '../types';
 
 export function AccountPage() {
@@ -158,6 +159,7 @@ export function AccountPage() {
   if (!user) {
     return (
       <div className="max-w-md mx-auto px-4 py-16">
+        <NoIndexMeta title="Customer Account" />
         <div className="bg-white border border-[#DCE5E8] rounded-xl p-8 space-y-6">
           <div className="text-center">
             <h1 className="font-display text-3xl font-semibold text-[#0F172A]">
@@ -306,6 +308,7 @@ export function AccountPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-10">
+      <NoIndexMeta title="My Account" />
       <div className="bg-white border border-[#DCE5E8] rounded-xl p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-full bg-[#00796B] text-[#F6F8F9] flex items-center justify-center">

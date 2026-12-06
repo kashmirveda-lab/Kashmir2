@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { api, formatINR } from '../lib/api';
 import { useStore } from '../context/StoreContext';
+import { NoIndexMeta } from '../components/SeoMetaManager';
 import type {
   Address,
   PaymentMethod,
@@ -447,6 +448,7 @@ export function CheckoutPage() {
   if (cart.length === 0) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-20 text-center">
+        <NoIndexMeta title="Checkout" />
         <h1 className="font-display text-4xl text-[#0F172A]">Your Cart is Empty</h1>
         <p className="text-sm text-[#475569] mt-2">Add products before proceeding to checkout.</p>
         <Link
@@ -463,6 +465,7 @@ export function CheckoutPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <NoIndexMeta title="Secure Checkout" />
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#DCE5E8] pb-6 mb-10">
         <div>
           <h1 className="font-display text-4xl font-semibold tracking-tight text-[#0F172A]">

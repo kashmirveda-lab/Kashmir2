@@ -56,6 +56,13 @@ import {
   getSeasonalContextSnapshot,
   resolveAutoFestivalCoupon,
 } from './server/kashmirSeasons.js';
+import {
+  buildRobotsTxt,
+  buildSitemapXml,
+  expandSearchTerms,
+  injectRouteSeoIntoHtml,
+  resolveSiteOrigin,
+} from './server/seo.js';
 
 dotenv.config();
 initDatabase();
@@ -73,13 +80,32 @@ app.use(attachSession);
 app.use('/uploads', express.static(UPLOADS_DIR));
 app.use('/assets', express.static(path.resolve(process.cwd(), 'public', 'assets'), { dotfiles: 'allow', maxAge: '7d' }));
 
-// ==================== HEALTH ====================
+// ==================== HEALTH & SEO ====================
 app.get('/api/health', (_req, res) => {
   try {
     db.prepare('SELECT 1').get();
     res.json({ ok: true, service: 'kashmir-ayurveda-api' });
   } catch (err) {
     res.status(500).json({ ok: false, error: err instanceof Error ? err.message : 'Database error' });
+  }
+});
+
+app.get('/robots.txt', (req, res) => {
+  const origin = resolveSiteOrigin(req);
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.send(buildRobotsTxt(origin));
+});
+
+app.get('/sitemap.xml', (req, res) => {
+  try {
+    const origin = resolveSiteOrigin(req);
+    const xml = buildSitemapXml(origin);
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=1800');
+    res.send(xml);
+  } catch (err) {
+    res.status(500).send('Unable to generate sitemap');
   }
 });
 
@@ -405,11 +431,18 @@ app.get('/api/products', (req, res) => {
     params.push(category, category);
   }
   if (typeof search === 'string' && search.trim()) {
-    const q = `%${search.trim().toLowerCase()}%`;
-    clauses.push(
-      '(LOWER(p.name) LIKE ? OR LOWER(p.short_description) LIKE ? OR LOWER(p.ingredients) LIKE ? OR LOWER(c.name) LIKE ?)'
-    );
-    params.push(q, q, q, q);
+    const expanded = expandSearchTerms(search);
+    const termClauses = [];
+    for (const term of expanded) {
+      const q = `%${term}%`;
+      termClauses.push(
+        '(LOWER(p.name) LIKE ? OR LOWER(p.short_description) LIKE ? OR LOWER(p.description) LIKE ? OR LOWER(p.ingredients) LIKE ? OR LOWER(p.seo_title) LIKE ? OR LOWER(p.seo_description) LIKE ? OR LOWER(c.name) LIKE ?)'
+      );
+      params.push(q, q, q, q, q, q, q);
+    }
+    if (termClauses.length > 0) {
+      clauses.push(`(${termClauses.join(' OR ')})`);
+    }
   }
   if (minPrice && !Number.isNaN(Number(minPrice))) {
     clauses.push('p.selling_price >= ?');
@@ -2886,9 +2919,31 @@ async function startServer() {
         hmr: process.env.DISABLE_HMR !== 'true',
         ws: process.env.DISABLE_HMR === 'true' ? false : { server: httpServer },
       },
-      appType: 'spa',
+      appType: 'custom',
     });
     app.use(vite.middlewares);
+    app.get('*', async (req, res, next) => {
+      const reqPath = req.path || '/';
+      if (
+        reqPath.startsWith('/api') ||
+        reqPath.startsWith('/uploads') ||
+        reqPath.startsWith('/assets') ||
+        reqPath.startsWith('/src/') ||
+        reqPath.startsWith('/@') ||
+        /\.[a-z0-9]{2,6}$/i.test(reqPath)
+      ) {
+        return next();
+      }
+      try {
+        const indexPath = path.resolve(process.cwd(), 'index.html');
+        const template = fs.readFileSync(indexPath, 'utf-8');
+        const transformed = await vite.transformIndexHtml(req.originalUrl, template);
+        const enriched = injectRouteSeoIntoHtml(transformed, req);
+        res.status(200).setHeader('Content-Type', 'text/html; charset=utf-8').send(enriched);
+      } catch (err) {
+        next(err);
+      }
+    });
   } else {
     if (!hasDistBuild) {
       console.error(
@@ -2898,13 +2953,15 @@ async function startServer() {
     app.use(express.static(distDir, { index: false, maxAge: '7d', dotfiles: 'allow' }));
     app.use('/src/assets', express.static(path.join(distDir, 'src', 'assets'), { maxAge: '7d', dotfiles: 'allow' }));
     app.use('/src/assets', express.static(path.resolve(process.cwd(), 'src', 'assets'), { maxAge: '7d', dotfiles: 'allow' }));
-    app.get('*', (_req, res) => {
+    app.get('*', (req, res) => {
       if (!fs.existsSync(distIndex)) {
         res.status(503).send('Application build missing. Please run npm run build.');
         return;
       }
       res.setHeader('Cache-Control', 'no-cache');
-      res.sendFile(distIndex);
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      const rawHtml = fs.readFileSync(distIndex, 'utf-8');
+      res.send(injectRouteSeoIntoHtml(rawHtml, req));
     });
   }
 
