@@ -76,11 +76,13 @@ function SafeEditorialImage({
   alt,
   fallbackTitle,
   className = '',
+  eager = false,
 }: {
   src: string;
   alt: string;
   fallbackTitle: string;
   className?: string;
+  eager?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   if (failed || !src) {
@@ -94,7 +96,9 @@ function SafeEditorialImage({
     <img
       src={src}
       alt={alt}
-      loading="lazy"
+      loading={eager ? 'eager' : 'lazy'}
+      fetchPriority={eager ? 'high' : 'auto'}
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={className}
@@ -238,7 +242,7 @@ export function HomePage() {
     <div className="bg-[#F6F8F9] text-[#0F172A]">
       <HomeSeoMeta products={products} />
       {/* 1. Clinical-Botanical Hero Banner */}
-      <section className="relative w-full min-h-[500px] lg:min-h-[580px] flex items-end lg:items-center overflow-hidden bg-[#002B36] text-white">
+      <section className="relative w-full min-h-[430px] sm:min-h-[500px] lg:min-h-[580px] flex items-end lg:items-center overflow-hidden bg-[#002B36] text-white">
         <div className="absolute inset-0">
           {activeHero.videoUrl ? (
             <video
@@ -257,6 +261,7 @@ export function HomePage() {
               src={activeHero.imageUrl}
               alt={activeHero.title}
               fallbackTitle={settings.brandName}
+              eager
               className="w-full h-full object-cover object-center"
             />
           )}
@@ -270,8 +275,8 @@ export function HomePage() {
           />
         </div>
 
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12 sm:py-20 flex flex-col justify-between min-h-[500px] lg:min-h-[580px]">
-          <div className="my-auto max-w-2xl space-y-5">
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10 sm:py-20 flex flex-col justify-between min-h-[430px] sm:min-h-[500px] lg:min-h-[580px]">
+          <div className="my-auto max-w-2xl space-y-4 sm:space-y-5">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#7DD3C0]">
               {activeHero.eyebrow}
             </p>
@@ -284,10 +289,10 @@ export function HomePage() {
               {activeHero.subtitle}
             </p>
 
-            <div className="flex flex-wrap items-center gap-5 pt-2">
+            <div className="flex flex-wrap items-center gap-4 sm:gap-5 pt-2">
               <Link
                 to={activeHero.ctaLink}
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-lg bg-[#00796B] text-white text-sm font-semibold hover:bg-[#005B4F] transition-colors whitespace-nowrap shadow-md"
+                className="inline-flex items-center gap-2 min-h-[44px] px-7 py-3 rounded-lg bg-[#00796B] text-white text-sm font-semibold hover:bg-[#005B4F] transition-colors whitespace-nowrap shadow-md"
               >
                 {activeHero.ctaText}
                 <ArrowRight className="w-4 h-4" />
@@ -525,7 +530,7 @@ export function HomePage() {
       {/* 6. Shop By Health Concern */}
       <section
         id="shop-by-concern"
-        className="bg-white border-b border-[#DCE5E8] py-16 sm:py-20 scroll-mt-24"
+        className="cv-auto bg-white border-b border-[#DCE5E8] py-16 sm:py-20 scroll-mt-24"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
@@ -585,7 +590,7 @@ export function HomePage() {
       </section>
 
       {/* 7. Pampore Provenance & Purity Standards */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+      <section className="cv-auto max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
           <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="relative rounded-xl overflow-hidden border border-[#DCE5E8] min-h-[290px] bg-[#EEF4F3]">
@@ -673,7 +678,7 @@ export function HomePage() {
       </section>
 
       {/* 8. Verified Customer Reviews */}
-      <section className="bg-[#F6F8F9] border-y border-[#DCE5E8] py-16 sm:py-20">
+      <section className="cv-auto bg-[#F6F8F9] border-y border-[#DCE5E8] py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
@@ -719,7 +724,7 @@ export function HomePage() {
       </section>
 
       {/* 9. Artisans, Watch & Shop Video Reels, Pan-India Network & Clinical Guidance */}
-      <section className="bg-white py-14 sm:py-16">
+      <section className="cv-auto bg-white py-14 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
           <Artisans />
 
@@ -770,59 +775,71 @@ export function HomePage() {
             </div>
           </div>
 
-          {/* 10. Search-Indexable Botanical Harvest & Purity Index */}
-          <article className="pt-10 border-t border-[#DCE5E8]">
-            <div className="max-w-3xl mb-6">
+          {/* 10. Search-Indexable Botanical Harvest, Saffron Rate & Purity Index */}
+          <article className="pt-10 border-t border-[#DCE5E8] space-y-6">
+            <div className="max-w-4xl">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00796B]">
                 {lang === 'hi'
-                  ? 'पाम्पोर व लेह-लद्दाख वनस्पति निर्देशिका'
-                  : 'Pampore & Leh-Ladakh Botanical Index'}
+                  ? 'कश्मीर आयुर्वेद ऑनलाइन स्टोर · पंपोर का असली केसर व कश्मीरी केसर की कीमत'
+                  : 'Kashmir Ayurveda Online Store · Pampore Saffron Rate & Purity Index'}
               </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A] mt-1">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A] mt-1 [text-wrap:balance]">
                 {lang === 'hi'
-                  ? 'शुद्ध कश्मीरी केसर, सीबकथॉर्न, कोल्ड-प्रेस्ड तेल और लैवेंडर'
-                  : 'Authentic Kashmiri Saffron, Ladakh Sea Buckthorn & Cold-Pressed Oils'}
+                  ? 'असली कश्मीरी केसर, कश्मीरी मोंगरा केसर, प्योर शिलाजीत और ऑर्गेनिक एसेंशियल ऑयल्स'
+                  : 'Buy Pure Kashmiri Mongra Saffron Online, Pure Shilajit & Organic Oils'}
               </h2>
               <p className="text-sm text-[#475569] mt-2 leading-relaxed">
                 {lang === 'hi'
-                  ? 'कश्मीर आयुर्वेद सीधे गुंदबल (पाम्पोर) के किसानों और लेह-लद्दाख की ऊँची पहाड़ियों से GI-टैग कश्मीरी मोंगरा केसर, शुद्ध सीबकथॉर्न जूस, लकड़ी के कोल्हू का बादाम तेल, कागज़ी अखरोट तेल, जंगली खुबानी तेल, भाप-आसुत लैवेंडर तेल और धूप में सुखाए लैवेंडर बड्स पूरे भारत में पहुँचाता है।'
-                  : 'Kashmir Ayurveda sources direct small-batch harvests from Gundbal, Pampore and high-altitude Leh-Ladakh valleys—delivering ISO-3632 Kashmiri Mongra Saffron (कश्मीरी केसर), zero-sugar Ladakh Sea Buckthorn Juice (सीबकथॉर्न), cold-pressed Kashmiri Badam Almond Oil, Kagzi Walnut Oil, Himalayan Apricot Kernel Oil, steam-distilled Lavender Essential Oil, and culinary Lavender Buds across India.'}
+                  ? 'कश्मीर आयुर्वेद (Kashmir Ayurveda Saffron & Kesar) सीधे पंपोर, कश्मीर से सबसे अच्छा कश्मीरी केसर (प्रीमियम कश्मीरी केसर व शुद्ध कश्मीरी केसर) लाता है। मोंगरा केसर ऑनलाइन और 1 ग्राम केसर की कीमत (₹749), 2g (₹1,390 — ₹695/g शुद्ध केसर की कीमत) व 5g (₹3,250) के साथ कश्मीरी केसर खरीदें, असली केसर की पहचान जानें, और NABL-परीक्षित शिलाजीत, लद्दाख सीबकथॉर्न व बादाम, अखरोट, खुबानी और लैवेंडर के तेल ऑनलाइन मंगवाएं।'
+                  : 'Kashmir Ayurveda Online Store delivers authentic Kashmiri saffron direct from Kashmir (GI-tagged Pampore Mongra Saffron & Kashmir Valley Kesar) across India. If you are wondering where to buy original Kashmiri saffron online, check our transparent saffron price in India: 1 gram saffron price is ₹749, 2 gram saffron price is ₹1,390 (₹695 pure saffron price per gram), and 5 gram collector tins are ₹3,250—alongside NABL-tested Pure Shilajit, Ladakh Sea Buckthorn Juice, and cold-pressed Badam Almond, Walnut, Apricot & Kashmir Lavender oils.'}
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
                 {
-                  title: lang === 'hi' ? 'GI-टैग कश्मीरी मोंगरा केसर' : 'Kashmiri Mongra Saffron (केसर)',
+                  title:
+                    lang === 'hi'
+                      ? 'ऑथेंटिक पम्पोर व प्रीमियम कश्मीरी केसर'
+                      : 'Authentic Pampore & Premium Kashmiri Saffron',
                   desc:
                     lang === 'hi'
-                      ? 'पाम्पोर की करेवा मिट्टी से >240 क्रोसिन शक्ति वाला शुद्ध ग्रेड-A1 केसर।'
-                      : 'Dawn-picked Pampore Grade-A1 crimson stigmas lab verified for >240 crocin potency.',
-                  to: '/product/pampore-grade-a1-mongra-saffron',
+                      ? 'मोंगरा केसर (0.5g ₹419 से 10g), साबुत लच्छा केसर, रॉयल गोल्ड टिन व मातृ देखभाल केसर — पम्पोर से सीधे।'
+                      : 'Shop Grade-A1 Mongra (0.5g ₹419–10g), Whole Culinary Lacha, Royal Reserve Gold Tin & Maternal Care Kesar direct from Pampore.',
+                  to: '/category/kashmiri-saffron',
                 },
                 {
-                  title: lang === 'hi' ? 'लद्दाख सीबकथॉर्न जूस (500 ML)' : 'Ladakh Sea Buckthorn Juice (सीबकथॉर्न)',
+                  title:
+                    lang === 'hi'
+                      ? 'प्योर हिमालयी शिलाजीत रेज़िन'
+                      : 'Pure Himalayan Shilajit Resin',
                   desc:
                     lang === 'hi'
-                      ? 'दुर्लभ ओमेगा 3, 6, 7, 9 व विटामिन C से भरपूर 100% शुद्ध कोल्ड-प्रेस्ड जूस।'
-                      : 'Wild 11,500 ft Leh-Ladakh berry juice packed with natural Vitamin C & Omega-7.',
-                  to: '/product/kashmir-ayurveda-sea-buckthorn-juice-500ml',
+                      ? '16,000+ फीट ऊँचाई का त्रिफला-शोधित व NABL लैब परीक्षित (>72% फुल्विक) शिलाजीत।'
+                      : 'NABL heavy-metal tested resin (>72% fulvic acid) purified cleanly in Triphala kwath.',
+                  to: '/product/pure-himalayan-gold-grade-shilajit-resin',
                 },
                 {
-                  title: lang === 'hi' ? 'कोल्ड-प्रेस्ड बादाम व अखरोट तेल' : 'Badam, Walnut & Apricot Oils',
+                  title:
+                    lang === 'hi'
+                      ? 'ऑर्गेनिक एसेंशियल व बादाम तेल'
+                      : 'Organic Essential & Nut Oils',
                   desc:
                     lang === 'hi'
-                      ? 'लकड़ी के कोल्हू से निकाले गए शुद्ध बादाम रोगन, कागज़ी अखरोट और खुबानी (चुल्ली) तेल।'
-                      : 'Unrefined wood-pressed Badam Rogan, Anantnag Kagzi Walnut & Himalayan Apricot oils.',
+                      ? 'लैवेंडर एसेंशियल ऑयल व कोल्ड-प्रेस्ड बादाम, कागज़ी अखरोट व खुबानी के तेल।'
+                      : 'Steam-distilled Kashmir Lavender Essential Oil, Badam Rogan, Walnut & Apricot oils.',
                   to: '/category/natural-oils',
                 },
                 {
-                  title: lang === 'hi' ? 'कश्मीरी लैवेंडर तेल व बड्स' : 'Kashmir Lavender Oil & Buds (लैवेंडर)',
+                  title:
+                    lang === 'hi'
+                      ? 'लद्दाख सीबकथॉर्न जूस (500 ML)'
+                      : 'Ladakh Sea Buckthorn Juice',
                   desc:
                     lang === 'hi'
-                      ? 'गहरी नींद, अरोमाथेरेपी व हर्बल चाय के लिए शुद्ध पाम्पोर लैवेंडर ऑयल व बड्स।'
-                      : 'Steam-distilled Pampore Lavender essential oil and aromatic sun-dried culinary buds.',
-                  to: '/product/kashmir-valley-pure-lavender-essential-oil',
+                      ? 'ओमेगा 3, 6, 7, 9 व विटामिन C से भरपूर 100% शुद्ध कोल्ड-एक्सट्रैक्टेड जूस।'
+                      : 'Wild 11,500 ft Leh-Ladakh berry juice packed with natural Vitamin C & Omega-7.',
+                  to: '/product/kashmir-ayurveda-sea-buckthorn-juice-500ml',
                 },
               ].map((guide) => (
                 <Link
@@ -835,11 +852,91 @@ export function HomePage() {
                     <p className="text-xs text-[#475569] mt-1 leading-relaxed">{guide.desc}</p>
                   </div>
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#00796B] pt-1">
-                    {lang === 'hi' ? 'उत्पाद देखें' : 'Explore'}
+                    {lang === 'hi' ? 'केसर व उत्पाद देखें' : 'Explore'}
                     <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </Link>
               ))}
+            </div>
+
+            {/* Saffron Grades, Purity Check & Everyday Usage Reference Strip */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-5 rounded-xl bg-[#F6F8F9] border border-[#DCE5E8]">
+              <div>
+                <h3 className="text-sm font-semibold text-[#0F172A]">
+                  {lang === 'hi'
+                    ? 'असली केसर की पहचान और मोंगरा बनाम लच्छा'
+                    : 'Mongra vs Lacha & How to Identify Pure Saffron'}
+                </h3>
+                <p className="text-xs text-[#475569] mt-1 leading-relaxed">
+                  {lang === 'hi'
+                    ? 'कश्मीर का असली केसर (मोंगरा) केवल गहरे लाल सिरे से बनता है जिसमें पीला डंठल नहीं होता। शुद्धता जांचने के लिए 2 रेशे गुनगुने पानी या दूध में भिगोएं—असली कश्मीरी केसर धीरे-धीरे सुनहरा पीला रंग छोड़ता है और रेशे लाल बने रहते हैं।'
+                    : 'Among types of Kashmiri saffron, Mongra is top-grade pure crimson stigmas with zero yellow style (unlike Lacha). To check saffron purity (original vs fake saffron), steep 2 strands in warm water or milk: real Pampore kesar releases a luminous golden hue slowly while strands stay deep red.'}
+                </p>
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-[#0F172A]">
+                  {lang === 'hi'
+                    ? 'दूध, खाना और कश्मीरी केसर के फायदे व उपयोग'
+                    : 'Kashmiri Saffron Benefits & Saffron in Milk / Cooking'}
+                </h3>
+                <p className="text-xs text-[#475569] mt-1 leading-relaxed">
+                  {lang === 'hi'
+                    ? 'केसर के उपयोग: रात को गर्म दूध में 3–4 रेशे, बिरयानी, खीर व कहवा में भिगोकर लें। शुद्ध केसर मूड, नींद, त्वचा की चमक और इम्यूनिटी बढ़ाने में मदद करता है। नमी से बचाने के लिए एयरटाइट कांच के जार में ठंडी व अंधेरी जगह रखें।'
+                    : 'How to use saffron: crush 3–4 strands of pure kesar in warm milk, dessert, biryani, or Kashmiri Kahwa for 15 minutes before serving. Benefits of pure saffron include mood balance, restful sleep, radiant skin, and antioxidant vitality. Store in an airtight glass jar away from light.'}
+                </p>
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-[#0F172A]">
+                  {lang === 'hi'
+                    ? 'पारदर्शी कश्मीरी केसर की कीमत (1g, 2g, 5g)'
+                    : 'Kashmir Saffron Rate & Direct Online Delivery'}
+                </h3>
+                <p className="text-xs text-[#475569] mt-1 leading-relaxed">
+                  {lang === 'hi'
+                    ? 'असली केसर ऑनलाइन खरीदें और प्रीमियम कश्मीरी केसर रेट की तुलना करें: 1 ग्राम ₹749 · 2 ग्राम ₹1,390 (₹695/g) · 5 ग्राम ₹3,250 (₹650/g)। पूरे भारत में प्रीमियम डिलीवरी उपलब्ध।'
+                    : 'Compare original kesar price & saffron cost per gram at Kashmir Ayurveda: 1g Kashmiri Saffron ₹749 · 2g Mongra Kesar ₹1,390 (₹695/g) · 5g Collector Tin ₹3,250 (₹650/g) with Pan-India dispatch.'}
+                </p>
+                <Link
+                  to="/category/kashmiri-saffron"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#00796B] hover:underline mt-2"
+                >
+                  {lang === 'hi' ? 'कश्मीरी मोंगरा केसर संग्रह देखें' : 'Shop Kashmiri Saffron Collection'}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Research & Editorial Backlink Guides Strip */}
+            <div className="pt-4 border-t border-[#EEF4F3] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#64748B]">
+                {lang === 'hi' ? 'प्रामाणिक शोध लेख और गाइड:' : 'Authentic Research Guides:'}
+              </span>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-[#00796B]">
+                <Link
+                  to="/blog/health-benefits-of-kashmiri-mongra-saffron-and-price-per-gram"
+                  className="hover:underline"
+                >
+                  {lang === 'hi'
+                    ? 'ऑर्गेनिक केसर के फायदे व प्राइस पर ग्राम →'
+                    : 'Benefits of Kashmiri Saffron & 1g–5g Price →'}
+                </Link>
+                <Link
+                  to="/blog/pampore-kesar-vs-imported-saffron-purity-guide"
+                  className="hover:underline"
+                >
+                  {lang === 'hi'
+                    ? 'असली बनाम नकली केसर पहचान गाइड →'
+                    : 'How to Identify Original vs Fake Saffron →'}
+                </Link>
+                <Link
+                  to="/blog/organic-kashmiri-essential-oils-lavender-badam-walnut-guide"
+                  className="hover:underline"
+                >
+                  {lang === 'hi'
+                    ? 'ऑर्गेनिक एसेंशियल ऑयल्स गाइड →'
+                    : 'Organic Kashmiri Essential Oils Guide →'}
+                </Link>
+              </div>
             </div>
           </article>
         </div>

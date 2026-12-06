@@ -117,6 +117,7 @@ export default function App() {
                     <Route path="/about" element={<AboutPage />} />
                     <Route path="/contact" element={<ContactPage />} />
                     <Route path="/blog" element={<BlogPage />} />
+                    <Route path="/blog/:slug" element={<BlogPage />} />
                     <Route path="/faq" element={<FaqPage />} />
                     <Route
                       path="/privacy-policy"

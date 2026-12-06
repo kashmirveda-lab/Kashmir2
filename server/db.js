@@ -1227,6 +1227,60 @@ function ensureProductMediaEnriched() {
         comment: "Used them both for evening calming tisane and linen wardrobe sachets. Sealed nicely in glass to keep the essential oils intact.",
         daysAgo: 9
       }
+    ],
+    prod_pampore_lacha_saffron: [
+      {
+        id: "rev_lacha_01",
+        name: "Suhail Ahmad Mir · Srinagar",
+        rating: 5,
+        title: "True uncut Gundbal Lacha saffron with rich culinary aroma",
+        comment: "Long whole crimson strands with natural golden style tips—exactly what Kashmiri families use in wazwan, yakhni, biryani, and daily kehwa.",
+        daysAgo: 3
+      },
+      {
+        id: "rev_lacha_02",
+        name: "Radhika Nair · Bengaluru",
+        rating: 5,
+        title: "Great value 5g kitchen tin for festive cooking & milk",
+        comment: "A pinch steeped in warm milk colors the whole kheer golden yellow with unmistakable floral sweetness.",
+        daysAgo: 9
+      }
+    ],
+    prod_royal_reserve_mongra_saffron: [
+      {
+        id: "rev_rreserve_01",
+        name: "Vikramaditya Singhania · Jaipur",
+        rating: 5,
+        title: "Extra-bold crimson filaments in a stunning gold collector tin",
+        comment: "Bought the 5g Heritage Reserve tin for family gifting and puja. Thick deep ruby threads and intense safranal fragrance right when opened.",
+        daysAgo: 2
+      },
+      {
+        id: "rev_rreserve_02",
+        name: "Dr. Nandini Chatterjee · Kolkata",
+        rating: 5,
+        title: "Tested in water — textbook slow golden release",
+        comment: "Verified at home: strands stayed rich crimson for 20+ minutes while tinting warm water luminous amber-gold.",
+        daysAgo: 7
+      }
+    ],
+    prod_maternal_kesar_wellness: [
+      {
+        id: "rev_matkesar_01",
+        name: "Dr. Pooja Deshmukh · Pune",
+        rating: 5,
+        title: "Peace-of-mind purity with handy brass dosing spoon",
+        comment: "Recommended to expecting family members who wanted clean, pesticide-free Pampore kesar. The brass spoon measures 3–4 strands cleanly without waste.",
+        daysAgo: 4
+      },
+      {
+        id: "rev_matkesar_02",
+        name: "Aarti Sharma · Gurugram",
+        rating: 5,
+        title: "Delicious in warm almond milk every evening",
+        comment: "Zero bitterness or artificial dye—turns bedtime badam milk naturally fragrant and soothing.",
+        daysAgo: 10
+      }
     ]
   };
 
@@ -1431,6 +1485,133 @@ function ensureProductMediaEnriched() {
       seoTitle: "Buy Pure Kashmiri Dried Lavender Buds (लैवेंडर बड्स) | Herbal Tea Grade",
       seoDesc: "Shop aromatic triple-sieved Kashmir Sun-Dried Lavender Buds (लैवेंडर बड्स) for calming lavender herbal tea, sleep sachets, facial steam & gourmet infusions.",
       related: ["prod_lavender_essential_oil", "prod_ashwagandha_root", "prod_acacia_honey", "prod_royal_kahwa"]
+    },
+    {
+      id: "prod_pampore_lacha_saffron",
+      name: "Organic Kesar — Premium Kashmiri Whole Pampore Lacha Saffron",
+      slug: "authentic-pampore-lacha-kashmiri-saffron",
+      shortDesc: "Uncut whole Pampore Lacha saffron (crimson stigma + golden style) crafted for daily milk, biryani, kheer & Kashmiri Kahwa.",
+      desc: "Harvested by hand in the karewa orchards of Gundbal, Pampore, Authentic Pampore Lacha Kashmiri Saffron preserves the complete uncut Crocus sativus filament—deep crimson stigma crowned on its natural golden-amber style. Prized by culinary chefs and traditional Kashmiri kitchens for saffron rice, wazwan, festive mithai, and daily bedtime milk, delivering rich aroma and pure valley value in generous 2g, 5g, and 10g packs.",
+      mrp: 1390,
+      price: 1149,
+      sku: "KA-LAC-2G",
+      stock: 48,
+      catId: "cat_saffron",
+      weight: "2g Glass Jar",
+      variants: [
+        { label: "2g Apothecary Jar", weight: "2g", mrp: 1390, sellingPrice: 1149, sku: "KA-LAC-2G", stock: 48 },
+        { label: "5g Culinary Tin", weight: "5g", mrp: 3290, sellingPrice: 2750, sku: "KA-LAC-5G", stock: 34 },
+        { label: "10g Family Feast Pack", weight: "10g", mrp: 6200, sellingPrice: 5190, sku: "KA-LAC-10G", stock: 18 }
+      ],
+      images: [
+        "/src/assets/images/pampore_lacha_saffron_1796579526362.jpg",
+        "/src/assets/images/cat_saffron_1795009090608.jpg"
+      ],
+      videos: [saffronPickingVideo, saffronSievingVideo],
+      ingredients: "100% Pure Uncut Kashmiri Lacha Saffron Strands (Crocus sativus L. — Gundbal, Pampore)",
+      usage: "Crush 4–5 whole Lacha strands lightly in a mortar, steep in 2 tbsp warm milk or stock for 15 minutes, and fold into biryani, kheer, or Kahwa.",
+      benefits: [
+        "Authentic Uncut Pampore Lacha Grade: Whole natural flower filaments with rich culinary aroma and color.",
+        "Ideal for Biryani, Kheer & Mithai: Generous 2g, 5g & 10g kitchen jars built for regular cooking.",
+        "Zero Artificial Dyes or Added Weight: Unadulterated single-origin GI-tagged Kashmir harvest.",
+        "Rich Safranal Fragrance: Infuses slow golden hue and sweet floral warmth into milk and desserts."
+      ],
+      specs: [
+        { key: "Saffron Grade", value: "GI-Tagged Pampore Whole Lacha (Uncut)" },
+        { key: "Origin", value: "Gundbal, Pampore, Jammu & Kashmir" },
+        { key: "Best For", value: "Cooking, Biryani, Sweets, Kahwa & Daily Milk" },
+        { key: "Shelf Life", value: "24 Months (Airtight Glass / Tin)" }
+      ],
+      rating: 4.9,
+      reviews: 28,
+      seoTitle: "Organic Kesar (2g–10g) | Premium Kashmiri Whole Pampore Lacha Saffron",
+      seoDesc: "Buy Organic Kesar & Premium Kashmiri Whole Pampore Lacha Saffron online (ऑर्गेनिक लच्छा केसर). Uncut crimson & golden filaments for cooking, biryani & warm milk.",
+      related: ["prod_mongra_saffron", "prod_royal_reserve_mongra_saffron", "prod_royal_kahwa"]
+    },
+    {
+      id: "prod_royal_reserve_mongra_saffron",
+      name: "Premium Kashmiri Royal Reserve Saffron — Organic Mongra Kesar Gold Tin",
+      slug: "premium-kashmiri-royal-reserve-mongra-saffron",
+      shortDesc: "Extra-bold >260 crocin GI-tagged Authentic Pampore Mongra stigmas sealed in brushed gold collector tins for gifting & rituals.",
+      desc: "Reserved from the very first autumn dawn pickings in Gundbal, Pampore, Premium Kashmiri Royal Reserve Mongra Saffron showcases the longest, thickest deep-ruby stigma tips (>260 crocin colouring strength under ISO-3632). Bottled inside a brushed gold airtight collector tin to shield volatile safranal oils from UV light—crafted for festive gifting, auspicious pujas, wedding hampers, and discerning saffron connoisseurs.",
+      mrp: 1850,
+      price: 1549,
+      sku: "KA-RRS-2G",
+      stock: 38,
+      catId: "cat_saffron",
+      weight: "2g Brushed Gold Tin",
+      variants: [
+        { label: "1g Gold Gift Tin", weight: "1g", mrp: 990, sellingPrice: 849, sku: "KA-RRS-1G", stock: 42 },
+        { label: "2g Collector Gold Tin", weight: "2g", mrp: 1850, sellingPrice: 1549, sku: "KA-RRS-2G", stock: 38 },
+        { label: "5g Heritage Reserve Tin", weight: "5g", mrp: 4350, sellingPrice: 3590, sku: "KA-RRS-5G", stock: 21 },
+        { label: "10g Shahi Wedding Box", weight: "10g", mrp: 8200, sellingPrice: 6790, sku: "KA-RRS-10G", stock: 12 }
+      ],
+      images: [
+        "/src/assets/images/royal_reserve_saffron_1796579527739.jpg",
+        "/src/assets/images/hero_kashmir_saffron_1795009089993.jpg"
+      ],
+      videos: [saffronSievingVideo, saffronPickingVideo],
+      ingredients: "100% First-Pick Extra-Bold Kashmiri Mongra Saffron Stigmas (>260 Crocin, ISO-3632 Grade I)",
+      usage: "Steep just 2–3 bold reserve strands in warm milk, water, or ceremonial sweets; reseal brushed gold lid tightly after use.",
+      benefits: [
+        "Extra-Bold >260 Crocin Strength: Top 5% first-dawn autumn harvest from Gundbal Karewa beds.",
+        "UV-Shielded Brushed Gold Tin: Locks in fresh safranal fragrance for up to 24 months.",
+        "Zero Yellow Style Fillers: 100% pure deep-crimson Grade-A1 Mongra tips.",
+        "Gift-Ready Heritage Presentation: Designed for weddings, Diwali, Eid & spiritual rituals."
+      ],
+      specs: [
+        { key: "Grade & Potency", value: "Royal Reserve Mongra (>260 Crocin · ISO 3632)" },
+        { key: "Origin", value: "Gundbal, Pampore, Kashmir Valley" },
+        { key: "Packaging", value: "Airtight Brushed Gold Collector Tin" },
+        { key: "Shelf Life", value: "24 Months" }
+      ],
+      rating: 5.0,
+      reviews: 34,
+      seoTitle: "Premium Kashmiri Royal Reserve Saffron Gold Tin | Organic Mongra Kesar",
+      seoDesc: "Shop Premium Kashmiri Royal Reserve Saffron & Organic Mongra Kesar in brushed gold tins (1g–10g). Over 260 crocin Grade-A1 Pampore harvest for gifting.",
+      related: ["prod_mongra_saffron", "prod_saffron_ritual_box", "prod_maternal_kesar_wellness"]
+    },
+    {
+      id: "prod_maternal_kesar_wellness",
+      name: "Organic Kashmiri Saffron for Milk & Maternal Care — Premium Pure Kesar",
+      slug: "premium-kashmiri-kesar-milk-maternal-wellness",
+      shortDesc: "Lab-tested Authentic Pampore Grade-A1 Mongra Kesar paired with a fine brass dosing spoon for warm saffron milk & pregnancy nutrition.",
+      desc: "Curated specifically for daily saffron milk, expecting mothers, elders, and clean bedtime wellness, Kashmir Ayurveda Premium Kashmiri Kesar for Milk & Maternal Wellness undergoes stringent batch-level ISO-3632 and heavy-metal/pesticide clearance. Packed in UV-shielded amber glass alongside a calibrated mini brass spoon so every glass of warm milk or almond milk receives an exact 3–4 strand ritual dose.",
+      mrp: 950,
+      price: 799,
+      sku: "KA-MAT-1G",
+      stock: 50,
+      catId: "cat_saffron",
+      weight: "1g Amber Jar + Brass Spoon",
+      variants: [
+        { label: "1g Amber Jar + Brass Spoon", weight: "1g", mrp: 950, sellingPrice: 799, sku: "KA-MAT-1G", stock: 50 },
+        { label: "2g Amber Jar + Brass Spoon", weight: "2g", mrp: 1750, sellingPrice: 1449, sku: "KA-MAT-2G", stock: 39 },
+        { label: "4g Family Care Jar + Brass Spoon", weight: "4g", mrp: 3250, sellingPrice: 2690, sku: "KA-MAT-4G", stock: 24 }
+      ],
+      images: [
+        "/src/assets/images/maternal_kesar_milk_1796579527643.jpg",
+        "/src/assets/images/cat_saffron_1795009090608.jpg"
+      ],
+      videos: [saffronPickingVideo],
+      ingredients: "100% Pure Lab-Tested Authentic Pampore Grade-A1 Mongra Saffron (Crocus sativus) + Brass Dosing Spoon",
+      usage: "Measure 3–4 crimson strands with the brass spoon, soak in 1 cup lukewarm milk (optionally with 1/2 tsp Badam Rogan) for 15 minutes before bedtime.",
+      benefits: [
+        "Batch-Tested Pure for Milk & Maternal Care: Free from artificial dyes, pesticides, and adulterants.",
+        "Calibrated Mini Brass Spoon Included: Effortless daily 3–4 strand dosing without finger moisture.",
+        "Supports Restful Sleep & Radiant Glow: Rich in natural crocin and soothing safranal.",
+        "UV-Protected Amber Apothecary Jar: Preserves delicate carotenoids and sweet floral aroma."
+      ],
+      specs: [
+        { key: "Purity Verification", value: "ISO-3632 Grade I · Dye & Pesticide Free" },
+        { key: "Origin", value: "Pampore Karewa Terraces, Kashmir" },
+        { key: "Included Accessory", value: "Handcrafted Brass Saffron Dosing Spoon" },
+        { key: "Shelf Life", value: "24 Months" }
+      ],
+      rating: 4.9,
+      reviews: 31,
+      seoTitle: "Organic Kashmiri Saffron for Milk & Pregnancy | Premium Pure Kesar",
+      seoDesc: "Buy lab-tested Organic Kashmiri Saffron & Premium Pure Kesar for warm milk and maternal nutrition. Pampore Grade-A1 jar with brass dosing spoon.",
+      related: ["prod_mongra_saffron", "prod_badam_almond_oil", "prod_mamra_almonds"]
     }
   ];
 
@@ -1465,7 +1646,7 @@ function ensureProductMediaEnriched() {
         np.weight,
         JSON.stringify(np.variants),
         JSON.stringify(np.images),
-        JSON.stringify([]),
+        JSON.stringify(np.videos || []),
         np.ingredients,
         np.usage,
         JSON.stringify(np.benefits),
@@ -1484,8 +1665,38 @@ function ensureProductMediaEnriched() {
   const seoUpgrades = [
     {
       id: "prod_mongra_saffron",
-      seoTitle: "Buy Pure Kashmiri Mongra Saffron (केसर) Online | GI-Tagged Pampore",
-      seoDesc: "Shop GI-tagged Grade-A1 Kashmiri Mongra Saffron (कश्मीरी केसर) harvested at dawn in Pampore. ISO-3632 lab certified >240 crocin potency for milk, glow & wellness."
+      seoTitle: "Premium Kashmiri Saffron (0.5g–10g) | Organic Grade-A1 Mongra Kesar",
+      seoDesc: "Order Premium Kashmiri Saffron & Organic Grade-A1 Mongra Kesar (प्रीमियम कश्मीरी ऑर्गेनिक केसर) direct from Pampore. Shop 0.5g, 1g, 2g, 5g & 10g jars."
+    },
+    {
+      id: "prod_pampore_lacha_saffron",
+      seoTitle: "Organic Kesar (2g–10g) | Premium Kashmiri Whole Pampore Lacha Saffron",
+      seoDesc: "Buy Organic Kesar & Premium Kashmiri Whole Pampore Lacha Saffron online (ऑर्गेनिक लच्छा केसर). Uncut crimson & golden filaments for cooking, biryani & milk."
+    },
+    {
+      id: "prod_royal_reserve_mongra_saffron",
+      seoTitle: "Premium Kashmiri Royal Reserve Saffron Gold Tin | Organic Mongra Kesar",
+      seoDesc: "Shop Premium Kashmiri Royal Reserve Saffron & Organic Mongra Kesar in brushed gold tins (1g–10g). Over 260 crocin Grade-A1 Pampore harvest for gifting."
+    },
+    {
+      id: "prod_maternal_kesar_wellness",
+      seoTitle: "Organic Kashmiri Saffron for Milk & Pregnancy | Premium Pure Kesar",
+      seoDesc: "Buy lab-tested Organic Kashmiri Saffron & Premium Pure Kesar for warm milk and maternal nutrition. Pampore Grade-A1 jar with brass dosing spoon."
+    },
+    {
+      id: "prod_saffron_ritual_box",
+      seoTitle: "Premium Kashmiri Saffron Gift Box | Organic Kesar, Kahwa & Sulai Honey",
+      seoDesc: "Shop Premium Kashmiri Saffron Harvest Gift Box featuring Organic Grade-A1 Mongra Kesar (2g), Royal Kashmiri Kahwa & Raw White Sulai Honey."
+    },
+    {
+      id: "prod_almond_saffron_oil",
+      seoTitle: "Premium Kashmiri Badam & Organic Saffron Facial Oil | Kumkumadi Glow",
+      seoDesc: "Wood-pressed Kashmiri Badam Rogan infused with Organic Kashmiri Saffron for overnight skin glow and natural hydration."
+    },
+    {
+      id: "prod_kumkumadi_oil",
+      seoTitle: "Organic Kesar & Cedarwood Abhyanga Oil | Premium Kashmiri Saffron Care",
+      seoDesc: "Warming Ayurvedic Abhyanga body massage oil infused with Organic Kesar, Premium Kashmiri Saffron, Deodar cedarwood & sweet almond oil."
     },
     {
       id: "prod_sea_buckthorn_juice",
@@ -1504,8 +1715,8 @@ function ensureProductMediaEnriched() {
     },
     {
       id: "prod_himalayan_shilajit",
-      seoTitle: "Buy Pure Himalayan Shilajit Resin (>72% Fulvic Acid) | NABL Tested",
-      seoDesc: "Gold-grade Himalayan Shilajit resin (शुद्ध हिमालयी शिलाजीत) from 16,000+ ft, Triphala-purified & NABL heavy-metal tested for stamina, energy & vitality."
+      seoTitle: "Pure Himalayan Shilajit Resin (प्योर शिलाजीत) | NABL Tested >72% Fulvic",
+      seoDesc: "Buy original pure Shilajit resin from 16,000+ ft Himalayas. NABL heavy-metal tested & Triphala purified for daily energy, stamina & vitality."
     },
     {
       id: "prod_white_sulai_honey",
@@ -1514,8 +1725,8 @@ function ensureProductMediaEnriched() {
     },
     {
       id: "prod_royal_kahwa",
-      seoTitle: "Buy Royal Pampore Saffron Kashmiri Kahwa Tea | Authentic Green Tea",
-      seoDesc: "Authentic Kashmiri Kahwa green tea infused with GI-tagged Pampore Mongra saffron, cardamom, cinnamon & rose petals for digestion and immunity."
+      seoTitle: "Organic Kesar Kashmiri Kahwa Tea | Premium Kashmiri Saffron Green Tea",
+      seoDesc: "Authentic Organic Kesar Kashmiri Kahwa green tea blended with Premium Kashmiri Saffron threads, green cardamom, cinnamon & rose petals."
     },
     {
       id: "prod_mamra_almonds",
@@ -1526,25 +1737,87 @@ function ensureProductMediaEnriched() {
       id: "prod_snow_walnuts",
       seoTitle: "Buy Snow-White Kashmiri Kagzi Walnuts (कश्मीरी अखरोट गिरी) | Omega-3",
       seoDesc: "Hand-cracked extra-light Kashmiri Kagzi walnut kernels (कागज़ी अखरोट) from Anantnag, naturally unbleached and rich in plant-based Omega-3."
+    },
+    {
+      id: "prod_lavender_essential_oil",
+      seoTitle: "Organic Kashmir Lavender Essential Oil (ऑर्गेनिक एसेंशियल ऑयल्स) | Pampore",
+      seoDesc: "Buy 100% pure steam-distilled organic Kashmir lavender essential oil from Pampore & Bhaderwah for deep sleep, aromatherapy stress relief & hair care."
+    },
+    {
+      id: "prod_badam_almond_oil",
+      seoTitle: "Pure Kashmiri Badam Almond Oil (Badam Rogan) | Organic Wood-Pressed Oil",
+      seoDesc: "Shop cold wood-pressed organic Kashmiri Badam Almond Oil (बादाम का तेल) rich in Vitamin E for skin glow, infant massage, hair strength & bedtime milk."
     }
   ];
 
-  const prodSeoStmt = db.prepare("SELECT seo_title FROM products WHERE id = ?");
   const updateProdSeoStmt = db.prepare("UPDATE products SET seo_title = ?, seo_description = ? WHERE id = ?");
   for (const s of seoUpgrades) {
-    const row = prodSeoStmt.get(s.id);
-    if (!row) continue;
-    const current = String(row.seo_title || "").trim();
-    if (!current || current.endsWith("| Kashmir Ayurveda") || s.id === "prod_sea_buckthorn_juice") {
-      updateProdSeoStmt.run(s.seoTitle, s.seoDesc, s.id);
+    updateProdSeoStmt.run(s.seoTitle, s.seoDesc, s.id);
+  }
+
+  // Upgrade distinct titles & pack variants for all 8 saffron-related products
+  const saffronProductTitleUpgrades = [
+    {
+      id: "prod_mongra_saffron",
+      name: "Premium Kashmiri Saffron — Organic Grade-A1 Pampore Mongra Kesar",
+      variants: [
+        { label: "0.5g Trial Glass Vial", weight: "0.5g", mrp: 490, sellingPrice: 419, sku: "KA-SAF-05G", stock: 54 },
+        { label: "1g Apothecary Jar", weight: "1g", mrp: 890, sellingPrice: 749, sku: "KA-SAF-1G", stock: 45 },
+        { label: "2g Apothecary Jar", weight: "2g", mrp: 1650, sellingPrice: 1390, sku: "KA-SAF-2G", stock: 64 },
+        { label: "5g Collector Tin", weight: "5g", mrp: 3900, sellingPrice: 3250, sku: "KA-SAF-5G", stock: 22 },
+        { label: "10g Family Reserve Tin", weight: "10g", mrp: 7500, sellingPrice: 6290, sku: "KA-SAF-10G", stock: 14 }
+      ]
+    },
+    {
+      id: "prod_pampore_lacha_saffron",
+      name: "Organic Kesar — Premium Kashmiri Whole Pampore Lacha Saffron"
+    },
+    {
+      id: "prod_royal_reserve_mongra_saffron",
+      name: "Premium Kashmiri Royal Reserve Saffron — Organic Mongra Kesar Gold Tin"
+    },
+    {
+      id: "prod_maternal_kesar_wellness",
+      name: "Organic Kashmiri Saffron for Milk & Maternal Care — Premium Pure Kesar"
+    },
+    {
+      id: "prod_saffron_ritual_box",
+      name: "Premium Kashmiri Saffron Gift Box — Organic Kesar, Kahwa & Honey Set"
+    },
+    {
+      id: "prod_royal_kahwa",
+      name: "Organic Kesar Kashmiri Kahwa Tea — Premium Kashmiri Saffron Spice Blend"
+    },
+    {
+      id: "prod_almond_saffron_oil",
+      name: "Premium Kashmiri Sweet Almond & Organic Saffron Facial Glow Oil"
+    },
+    {
+      id: "prod_kumkumadi_oil",
+      name: "Organic Kesar & Deodar Cedarwood Oil — Premium Kashmiri Saffron Abhyanga"
+    }
+  ];
+
+  const updateSaffronNameStmt = db.prepare("UPDATE products SET name = ? WHERE id = ?");
+  const updateSaffronNameVariantsStmt = db.prepare("UPDATE products SET name = ?, variants_json = ? WHERE id = ?");
+  for (const item of saffronProductTitleUpgrades) {
+    if (item.variants) {
+      updateSaffronNameVariantsStmt.run(item.name, JSON.stringify(item.variants), item.id);
+    } else {
+      updateSaffronNameStmt.run(item.name, item.id);
     }
   }
+
+  // Enrich Mongra Saffron visible description so PDP includes 0.5g/1g/2g/5g/10g rate, Mongra vs Lacha & uses
+  db.prepare("UPDATE products SET description = ? WHERE id = 'prod_mongra_saffron'").run(
+    "Cultivated on the mineral-rich Karewa alluvial terraces of Gundbal, Pampore, Kashmir Ayurveda Premium Kashmiri Saffron — Organic Grade-A1 Pampore Mongra Kesar (प्रीमियम कश्मीरी केसर और ऑर्गेनिक मोंगरा केसर) contains strictly 100% deep crimson stigma tips with zero yellow style fillers—unlike Lacha saffron. Available across 0.5g trial vials (₹419), 1 gram saffron price (₹749), 2 gram saffron price (₹1,390 / ₹695 per g), 5 gram collector tins (₹3,250), and 10 gram family reserve tins (₹6,290), every jar delivers authentic GI-tagged ISO-3632 Grade-A1 quality (>240 crocin strength) direct from Kashmir Valley. Enjoy organic Kashmiri kesar in warm milk, biryani, Kahwa tea, or maternal nutrition."
+  );
 
   const catSeoUpgrades = [
     {
       id: "cat_saffron",
-      seoTitle: "Pure Kashmiri Mongra Saffron (कश्मीरी केसर) | GI-Tagged Pampore Store",
-      seoDesc: "Buy GI-tagged Grade-A1 Kashmiri Mongra Saffron & Gift Sets direct from Pampore growers. ISO-3632 lab verified pure saffron strands across India."
+      seoTitle: "Buy Original Kashmiri Mongra Saffron Online | 1g, 2g & 5g Pampore Kesar Price",
+      seoDesc: "Shop authentic Pampore Kashmiri Mongra Saffron (शुद्ध कश्मीरी केसर) direct from Kashmir. Compare 1g, 2g, 5g saffron price per gram, purity test & benefits."
     },
     {
       id: "cat_seabuckthorn",
@@ -1553,8 +1826,8 @@ function ensureProductMediaEnriched() {
     },
     {
       id: "cat_oils",
-      seoTitle: "Kashmiri Cold-Pressed Oils: Badam, Walnut, Apricot & Lavender Oil",
-      seoDesc: "Buy pure wood-pressed Kashmiri Badam Almond Oil, Kagzi Walnut Oil (अखरोट तेल), Wild Apricot Oil (खुबानी तेल) & Pampore Lavender Essential Oil."
+      seoTitle: "Organic Essential Oils & Cold-Pressed Kashmiri Oils (Badam, Walnut, Apricot, Lavender)",
+      seoDesc: "Buy 100% pure organic essential oils & wood-pressed Kashmiri oils: Badam Almond Oil, Kagzi Walnut Oil, Himalayan Apricot Oil & Pampore Lavender Essential Oil."
     },
     {
       id: "cat_herbs",
@@ -1563,8 +1836,8 @@ function ensureProductMediaEnriched() {
     },
     {
       id: "cat_shilajit",
-      seoTitle: "Pure Himalayan Gold-Grade Shilajit Resin (>72% Fulvic Acid) | Buy Online",
-      seoDesc: "NABL heavy-metal tested Himalayan Shilajit resin purified in Triphala kwath for daily stamina, strength, and athletic recovery."
+      seoTitle: "Pure Himalayan Shilajit Resin (प्योर शिलाजीत) | NABL Tested >72% Fulvic",
+      seoDesc: "Shop original pure Shilajit resin purified in Triphala kwath & NABL heavy-metal tested for stamina, muscle strength & athletic recovery."
     },
     {
       id: "cat_honey",
@@ -1578,20 +1851,74 @@ function ensureProductMediaEnriched() {
     },
     {
       id: "cat_kahwa",
-      seoTitle: "Authentic Kashmiri Kahwa & Sugar-Free Saffron Green Tea Collection",
-      seoDesc: "Shop Royal Pampore Saffron Kashmiri Kahwa and Sugar-Free Kashmiri Kehwa tins blended with green cardamom, cinnamon & almonds."
+      seoTitle: "Authentic Kashmiri Kahwa & Organic Saffron Green Tea Collection",
+      seoDesc: "Shop Royal Pampore Kesar Kashmiri Kahwa and Sugar-Free Kashmiri Kehwa tins blended with green cardamom, cinnamon & almonds."
     }
   ];
 
-  const catSeoStmt = db.prepare("SELECT seo_title FROM categories WHERE id = ?");
   const updateCatSeoStmt = db.prepare("UPDATE categories SET seo_title = ?, seo_description = ? WHERE id = ?");
   for (const c of catSeoUpgrades) {
-    const row = catSeoStmt.get(c.id);
-    if (!row) continue;
-    const current = String(row.seo_title || "").trim();
-    if (!current || current.endsWith("| Kashmir Ayurveda")) {
-      updateCatSeoStmt.run(c.seoTitle, c.seoDesc, c.id);
+    updateCatSeoStmt.run(c.seoTitle, c.seoDesc, c.id);
+  }
+
+  // Upgrade home page SEO title/description cleanly in existing SQLite site_settings
+  const siteRow = db.prepare("SELECT value FROM site_settings WHERE key = 'main'").get();
+  if (siteRow && siteRow.value) {
+    try {
+      const parsedSettings = JSON.parse(siteRow.value);
+      const nextTitle = "Kashmir Ayurveda | Pure Kashmiri Mongra Saffron, Pampore Kesar, Shilajit & Oils";
+      const nextDesc = "Buy original Kashmiri Mongra Saffron (असली कश्मीरी केसर) direct from Pampore, Kashmir. Check 1g/2g/5g saffron price in India, purity guide, Shilajit & organic oils.";
+      if (parsedSettings.seoTitle !== nextTitle || parsedSettings.seoDescription !== nextDesc) {
+        parsedSettings.seoTitle = nextTitle;
+        parsedSettings.seoDescription = nextDesc;
+        db.prepare("UPDATE site_settings SET value = ? WHERE key = 'main'").run(JSON.stringify(parsedSettings));
+      }
+    } catch {
+      // Ignore malformed settings JSON
     }
+  }
+
+  // Seed comprehensive informational & backlink-worthy SEO guides in blog_posts
+  const seoBlogs = [
+    {
+      id: "blg_saffron_guide_2026",
+      title: "Health Benefits of Organic Kashmiri Mongra Saffron & Price Per Gram Guide",
+      slug: "health-benefits-of-kashmiri-mongra-saffron-and-price-per-gram",
+      excerpt: "Explore the clinically studied health benefits of saffron (केसर के फायदे), why Pampore kesar commands a GI tag, and how to compare authentic Indian saffron price per gram online.",
+      content: "Why Kashmiri Mongra Saffron Is Prized Worldwide\nCultivated exclusively in the mineral-rich Karewa alluvial soil of Pampore, Pulwama, original Kashmiri saffron (कश्मीरी केसर) contains strictly deep crimson stigma tips without yellow style fillers. Independent ISO-3632 laboratory testing confirms crocin levels exceeding 240 units, natural safranal aroma, and potent picrocrocin flavor.\n\nTrue Indian Saffron Price Per Gram (कश्मीरी मोंगरा सैफरन प्राइस पर ग्राम)\nBecause harvesting 1 kilogram of pure Mongra saffron requires hand-picking over 150,000 purple Crocus sativus flowers before dawn, genuine GI-tagged Pampore kesar typically ranges between ₹650 and ₹800 per gram in retail apothecary jars. Suspiciously cheap saffron priced below ₹300 per gram is frequently dyed safflower, corn silk, or depleted old harvest.\n\nKey Health Benefits of Organic Saffron (बेनिफिट्स ऑफ ऑर्गेनिक सैफरन)\n1. Mood, Sleep & Emotional Balance: Natural crocin and safranal neurotransmitters support stress resilience and deeper rest.\n2. Natural Skin Glow & Radiance: Rich carotenoid antioxidants brighten complexion when steeped in warm milk or Badam Rogan.\n3. Vision, Memory & Vitality: Daily intake of 3–4 soaked strands nourishes cellular retina and cognitive focus.\n4. Maternal & Digestive Wellness: Gentle warming digestive aid treasured across Indian households.",
+      imageUrl: "/src/assets/images/hero_kashmir_saffron_1795009089993.jpg",
+      author: "Dr. Farooq Ahmad · Pampore Botanical Research Desk",
+      daysAgo: 4
+    },
+    {
+      id: "blg_pampore_purity_2026",
+      title: "Pampore Kesar vs Imported Saffron: How to Verify Pure Mongra Kesar Online",
+      slug: "pampore-kesar-vs-imported-saffron-purity-guide",
+      excerpt: "Before buying pure saffron online, compare Pampore Grade-A1 Mongra kesar against Iranian and Spanish strands using water infusion, aroma, and ISO-3632 lab benchmarks.",
+      content: "How to Choose the Best Quality Kesar Online\nWhen shoppers search for best kesar online, labels often blur the difference between Kashmiri Mongra, Lacha, and imported Pushal saffron. Unlike multi-part strands containing yellow floral stems, true Grade-A1 Pampore Mongra consists of 100% pure red stigma tips.\n\n3-Minute Home Purity Checklist\n1. Slow Golden Diffusion: Drop 3 strands into lukewarm milk or water. Pure Kashmiri saffron turns water golden-yellow slowly over 10–15 minutes while keeping its crimson color. Fake dyed strands bleed bright neon red instantly and turn white.\n2. Trumpet-Shaped Crimson Strands: Each strand flares naturally like a tiny fluted trumpet at one end.\n3. Floral Honey-Earth Aroma: Pampore kesar emits an unmistakable sweet, earthy safranal aroma—never a medicinal chemical smell.\n\nTransparent Traceability\nEvery Kashmir Ayurveda jar is bottled in tinted glass directly from Gundbal, Pampore (191103) with full batch numbers and lab verification.",
+      imageUrl: "/src/assets/images/cat_saffron_1795009090608.jpg",
+      author: "Vaidya Sunita Raina · Quality & Pharmacognosy",
+      daysAgo: 2
+    },
+    {
+      id: "blg_essential_oils_2026",
+      title: "Organic Essential & Wood-Pressed Kashmiri Oils: Lavender, Badam, Walnut & Apricot",
+      slug: "organic-kashmiri-essential-oils-lavender-badam-walnut-guide",
+      excerpt: "Complete Ayurvedic guide to steam-distilled Bhaderwah Lavender Essential Oil and cold wood-pressed Kashmiri Badam Rogan, Kagzi Walnut, and Himalayan Apricot kernel oils.",
+      content: "Why Wood-Pressed & Steam-Distilled Oils Preserve Potency\nRefined supermarket oils use high heat and hexane solvents that strip away delicate Vitamin E, plant Omega-3, and soothing volatile esters. At Kashmir Ayurveda, nuts are cold-pressed below 35°C in traditional kolhus while Kashmiri Lavender (Lavandula angustifolia) is copper steam-distilled in Pampore and Bhaderwah.\n\nDaily Ritual Guide by Oil\n• Kashmiri Badam Almond Oil (बादाम का तेल / Badam Rogan): Unrefined Pulwama Mamra almond oil for infant massage, under-eye radiance, hair roots, and 1 tsp in warm saffron milk.\n• Kagzi Walnut Oil (अखरोट का तेल): Rich in plant Omega-3 and biotin to nourish dry hair follicles and warm stiff winter joints.\n• Himalayan Wild Apricot Oil (खुबानी का तेल / Chulli): Feather-light non-comedogenic oil rich in Vitamins A & E for facial hydration.\n• Kashmir Lavender Essential Oil & Buds: Undiluted calming linalool aroma for sleep diffusers, pillow sachets, and caffeine-free herbal teas.",
+      imageUrl: "/src/assets/images/product_lavender_essential_oil_1796572536573.jpg",
+      author: "Kashmir Ayurveda Apothecary Editorial",
+      daysAgo: 1
+    }
+  ];
+
+  const insertBlogGuideStmt = db.prepare(`
+    INSERT OR IGNORE INTO blog_posts (id, title, slug, excerpt, content, image_url, author, published_at, is_published)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
+  `);
+  for (const bg of seoBlogs) {
+    const pubIso = new Date(Date.now() - bg.daysAgo * 86400 * 1000).toISOString();
+    insertBlogGuideStmt.run(bg.id, bg.title, bg.slug, bg.excerpt, bg.content, bg.imageUrl, bg.author, pubIso);
   }
 
   const countRevStmt = db.prepare("SELECT COUNT(*) as c FROM reviews WHERE product_id = ?");
@@ -1745,10 +2072,10 @@ function seedIfEmpty() {
   const products = [
     {
       id: "prod_mongra_saffron",
-      name: "Pampore Grade-A1 Mongra Saffron",
+      name: "Premium Kashmiri Saffron — Organic Grade-A1 Pampore Mongra Kesar",
       slug: "pampore-grade-a1-mongra-saffron",
       shortDesc: "GI-tagged pure crimson saffron stigmas harvested at dawn in Gundbal, Pampore.",
-      desc: "Cultivated on the mineral-rich karewa alluvial terraces of Pampore, our Grade-A1 Mongra Saffron contains exclusively the deep crimson stigma tips without yellow style fillers. Each batch is ISO-3632 certified for exceptional crocin (colouring strength > 240), picrocrocin (bitterness), and safranal (aroma).",
+      desc: "Cultivated on the mineral-rich karewa alluvial terraces of Pampore, our Premium Kashmiri Saffron — Organic Grade-A1 Pampore Mongra Kesar contains exclusively the deep crimson stigma tips without yellow style fillers. Each batch is ISO-3632 certified for exceptional crocin (colouring strength > 240), picrocrocin (bitterness), and safranal (aroma).",
       mrp: 1650,
       price: 1390,
       sku: "KA-SAF-2G",
@@ -1756,9 +2083,11 @@ function seedIfEmpty() {
       catId: "cat_saffron",
       weight: "2g Glass Jar",
       variants: [
+        { label: "0.5g Trial Glass Vial", weight: "0.5g", mrp: 490, sellingPrice: 419, sku: "KA-SAF-05G", stock: 54 },
         { label: "1g Apothecary Jar", weight: "1g", mrp: 890, sellingPrice: 749, sku: "KA-SAF-1G", stock: 45 },
         { label: "2g Apothecary Jar", weight: "2g", mrp: 1650, sellingPrice: 1390, sku: "KA-SAF-2G", stock: 64 },
-        { label: "5g Collector Tin", weight: "5g", mrp: 3900, sellingPrice: 3250, sku: "KA-SAF-5G", stock: 22 }
+        { label: "5g Collector Tin", weight: "5g", mrp: 3900, sellingPrice: 3250, sku: "KA-SAF-5G", stock: 22 },
+        { label: "10g Family Reserve Tin", weight: "10g", mrp: 7500, sellingPrice: 6290, sku: "KA-SAF-10G", stock: 14 }
       ],
       images: ["/src/assets/images/cat_saffron_1795009090608.jpg", "/src/assets/images/hero_kashmir_saffron_1795009089993.jpg"],
       ingredients: "100% Pure Crocus sativus L. (Grade-A1 Kashmiri Mongra Stigmas)",
@@ -1877,7 +2206,7 @@ function seedIfEmpty() {
     },
     {
       id: "prod_royal_kahwa",
-      name: "Royal Pampore Saffron Kashmiri Kahwa",
+      name: "Organic Kesar Kashmiri Kahwa Tea — Premium Kashmiri Saffron Spice Blend",
       slug: "royal-pampore-saffron-kashmiri-kahwa",
       shortDesc: "Artisanal green tea blended with Mongra saffron, green cardamom, cinnamon & rose petals.",
       desc: "Our signature winter-warming wellness infusion crafted with hand-rolled Himalayan green tea leaves, Pampore Mongra saffron threads, Malabar green cardamom, Ceylon cinnamon bark, crushed almonds, and sun-dried Damask rose petals.",
@@ -2046,7 +2375,7 @@ function seedIfEmpty() {
     },
     {
       id: "prod_almond_saffron_oil",
-      name: "Kashmiri Sweet Almond & Saffron Facial Oil",
+      name: "Premium Kashmiri Sweet Almond & Organic Saffron Facial Glow Oil",
       slug: "kashmiri-sweet-almond-saffron-facial-oil",
       shortDesc: "Wood-pressed Badam Rogan infused slowly with 40 strands of Pampore Mongra saffron.",
       desc: "A deeply nourishing Kumkumadi-inspired daily facial elixir crafted by cold-pressing Kashmiri sweet almonds in traditional wooden kolhus and solar-macerating Pampore saffron stigmas, vetiver, and wild sandalwood for 21 days.",
@@ -2138,7 +2467,7 @@ function seedIfEmpty() {
     },
     {
       id: "prod_kumkumadi_oil",
-      name: "Saffron & Cedarwood Abhyanga Body Oil",
+      name: "Organic Kesar & Deodar Cedarwood Oil — Premium Kashmiri Saffron Abhyanga",
       slug: "saffron-cedarwood-abhyanga-body-oil",
       shortDesc: "Warming Ayurvedic daily self-massage oil with Himalayan Deodar cedar & saffron.",
       desc: "Crafted for daily Abhyanga ritual. Cold-pressed sesame and sweet almond base infused with Himalayan Deodar cedarwood, ashwagandha root, and Pampore saffron to ground Vata dosha and deeply hydrate winter skin.",
@@ -2168,7 +2497,7 @@ function seedIfEmpty() {
     },
     {
       id: "prod_saffron_ritual_box",
-      name: "The Pampore Harvest Ritual Gift Box",
+      name: "Premium Kashmiri Saffron Gift Box — Organic Kesar, Kahwa & Honey Set",
       slug: "pampore-harvest-ritual-gift-box",
       shortDesc: "Curated set of 2g Mongra Saffron, 100g Royal Kahwa, and 250g White Sulai Honey.",
       desc: "An heirloom wellness gift box celebrating the autumn harvest of Pampore. Includes Grade-A1 Mongra Saffron (2g), Royal Saffron Kahwa Loose Leaf (100g), and Kashmiri White Sulai Raw Honey (250g) in rigid linen-textured presentation packaging.",

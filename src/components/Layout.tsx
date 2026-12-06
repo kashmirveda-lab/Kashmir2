@@ -4,6 +4,7 @@ import {
   FlaskConical,
   Heart,
   Menu,
+  Search as SearchIcon,
   ShieldCheck,
   ShoppingCart,
   Truck,
@@ -25,6 +26,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const { lang, ui, tCategory } = useLanguage();
   const [announcementVisible, setAnnouncementVisible] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [cartPreviewOpen, setCartPreviewOpen] = useState(false);
   const [logoError, setLogoError] = useState(false);
   const location = useLocation();
@@ -67,14 +69,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Crisp 3-Zone Clinical Storefront Header */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#DCE5E8] no-print">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[68px] sm:h-[78px] flex items-center justify-between gap-4 sm:gap-6">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[76px] flex items-center justify-between gap-2 sm:gap-6">
           {/* Zone 1: Brand Logo */}
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 shrink-0">
             <button
               type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              onClick={() => {
+                setMobileSearchOpen(false);
+                setMobileMenuOpen(!mobileMenuOpen);
+              }}
               aria-label="Toggle menu"
-              className="lg:hidden p-2 -ml-1 text-[#0F172A] hover:bg-[#EEF4F3] rounded-lg cursor-pointer shrink-0"
+              className="lg:hidden w-10 h-10 -ml-1 flex items-center justify-center text-[#0F172A] hover:bg-[#EEF4F3] rounded-lg cursor-pointer shrink-0"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -87,11 +92,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <img
                   src="/assets/aistudio/WhatsApp_Image_2026-11-19_at_7.53.57_PM_a9ed166b.jpeg"
                   alt={settings.brandName}
+                  decoding="async"
                   onError={() => setLogoError(true)}
-                  className="h-11 sm:h-12 lg:h-[52px] max-w-[170px] sm:max-w-[215px] w-auto object-contain mix-blend-multiply contrast-[1.04]"
+                  className="h-10 sm:h-12 lg:h-[52px] max-w-[148px] sm:max-w-[215px] w-auto object-contain mix-blend-multiply contrast-[1.04]"
                 />
               ) : (
-                <span className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A] truncate">
+                <span className="font-display text-xl sm:text-3xl font-bold tracking-tight text-[#0F172A] truncate">
                   {settings.brandName}
                 </span>
               )}
@@ -119,7 +125,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </nav>
 
           {/* Zone 3: Search, Language, Wishlist, Account & Trolley Cart */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setMobileSearchOpen((prev) => !prev);
+              }}
+              aria-label={lang === 'hi' ? 'खोज खोलें' : 'Search products'}
+              className="md:hidden w-10 h-10 rounded-lg flex items-center justify-center text-[#374151] hover:bg-[#EEF4F3] hover:text-[#00796B] transition-colors cursor-pointer"
+            >
+              {mobileSearchOpen ? <X className="w-4 h-4" /> : <SearchIcon className="w-4 h-4" />}
+            </button>
             <div className="hidden md:block">
               <Search variant="header" />
             </div>
@@ -129,7 +146,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <Link
               to="/wishlist"
               aria-label="Wishlist"
-              className="hidden sm:flex relative w-9 h-9 rounded-lg items-center justify-center text-[#374151] hover:bg-[#EEF4F3] hover:text-[#00796B] transition-colors"
+              className="hidden sm:flex relative w-10 h-10 rounded-lg items-center justify-center text-[#374151] hover:bg-[#EEF4F3] hover:text-[#00796B] transition-colors"
             >
               <Heart className="w-4 h-4" />
               {wishlistIds.length > 0 && (
@@ -141,7 +158,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <Link
               to={user?.role === 'admin' ? '/admin' : '/account'}
               aria-label="Account"
-              className="w-9 h-9 rounded-lg flex items-center justify-center text-[#374151] hover:bg-[#EEF4F3] hover:text-[#00796B] transition-colors"
+              className="w-10 h-10 rounded-lg flex items-center justify-center text-[#374151] hover:bg-[#EEF4F3] hover:text-[#00796B] transition-colors"
             >
               <UserIcon className="w-4 h-4" />
             </Link>
@@ -157,7 +174,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   setCartOpen(true);
                 }}
                 aria-label={`${ui.nav.bag} (${cartCount})`}
-                className="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-lg bg-[#00796B] text-white text-[11px] sm:text-xs font-semibold hover:bg-[#005B4F] transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1.5 sm:gap-2 min-h-[40px] px-3 py-2 sm:px-4 sm:py-2.5 rounded-lg bg-[#00796B] text-white text-[11px] sm:text-xs font-semibold hover:bg-[#005B4F] transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
               >
                 <ShoppingCart className="w-4 h-4 text-white shrink-0" />
                 {cart.length > 0 && (
@@ -296,12 +313,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
         )}
+        {/* Collapsible Mobile Search Panel Inside Sticky Header */}
+        {mobileSearchOpen && (
+          <div className="md:hidden border-t border-[#DCE5E8] px-3 py-2.5 bg-[#F6F8F9]">
+            <Search variant="header-mobile" onNavigate={() => setMobileSearchOpen(false)} />
+          </div>
+        )}
       </header>
-
-      {/* Non-Sticky Mobile Header Search Bar */}
-      <div className="md:hidden border-b border-[#DCE5E8] px-3 py-2 bg-[#F6F8F9] no-print">
-        <Search variant="header-mobile" />
-      </div>
 
       {/* Cureka-Style Quick Category Department Sub-Header Strip */}
       {localizedCategories.length > 0 && (

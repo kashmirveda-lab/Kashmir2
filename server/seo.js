@@ -53,7 +53,27 @@ function toAbsoluteUrl(origin, pathOrUrl) {
 
 const HINDI_SEARCH_ALIAS_MAP = [
   ['केसर', ['saffron', 'mongra', 'kesar']],
-  ['कश्मीरी केसर', ['saffron', 'mongra', 'pampore']],
+  ['कश्मीरी केसर', ['saffron', 'mongra', 'pampore', 'kesar']],
+  ['असली कश्मीरी केसर', ['saffron', 'mongra', 'pampore', 'kesar']],
+  ['शुद्ध कश्मीरी केसर', ['saffron', 'mongra', 'pampore', 'kesar']],
+  ['कश्मीरी मोंगरा केसर', ['saffron', 'mongra', 'pampore', 'kesar']],
+  ['असली केसर', ['saffron', 'mongra', 'pampore', 'kesar']],
+  ['शुद्ध केसर', ['saffron', 'mongra', 'pampore', 'kesar']],
+  ['प्रीमियम कश्मीरी केसर', ['saffron', 'mongra', 'pampore', 'lacha', 'organic']],
+  ['ऑर्गेनिक केसर', ['organic', 'saffron', 'kesar', 'mongra', 'lacha']],
+  ['ऑर्गेनिक कश्मीरी केसर', ['organic', 'saffron', 'kesar', 'pampore', 'mongra']],
+  ['पंपोर का असली केसर', ['pampore', 'saffron', 'mongra', 'lacha']],
+  ['ऑथेंटिक पम्पोर केसर', ['authentic pampore', 'pampore', 'saffron', 'mongra', 'lacha']],
+  ['पाम्पोर केसर', ['pampore', 'saffron', 'mongra', 'lacha']],
+  ['लच्छा केसर', ['lacha', 'pampore', 'saffron', 'kesar']],
+  ['पम्पोर लच्छा केसर', ['lacha', 'pampore', 'saffron']],
+  ['रॉयल रिज़र्व केसर', ['royal reserve', 'mongra', 'saffron', 'gold tin']],
+  ['गर्भावस्था केसर', ['maternal', 'milk', 'kesar', 'saffron']],
+  ['1 ग्राम केसर', ['saffron', 'mongra', '1g', 'kesar']],
+  ['सैफरन', ['saffron', 'mongra', 'kesar', 'lacha']],
+  ['कश्मीरी सैफरन', ['saffron', 'mongra', 'pampore', 'kesar']],
+  ['ओरिजिनल केसर', ['saffron', 'mongra', 'pampore']],
+  ['मोंगरा केसर', ['mongra', 'saffron', 'pampore']],
   ['मोंगरा', ['mongra', 'saffron']],
   ['सीबकथॉर्न', ['buckthorn', 'sea buckthorn']],
   ['सी बकथॉर्न', ['buckthorn', 'sea buckthorn']],
@@ -70,7 +90,10 @@ const HINDI_SEARCH_ALIAS_MAP = [
   ['लैवेंडर का तेल', ['lavender', 'essential oil']],
   ['लैवेंडर तेल', ['lavender', 'essential oil']],
   ['लैवेंडर बड्स', ['lavender buds', 'lavender']],
+  ['ऑर्गेनिक एसेंशियल ऑयल्स', ['essential oil', 'lavender', 'badam', 'apricot']],
+  ['एसेंशियल ऑयल', ['essential oil', 'lavender']],
   ['शिलाजीत', ['shilajit']],
+  ['प्योर शिलाजीत', ['shilajit', 'himalayan shilajit']],
   ['शहद', ['honey', 'sulai', 'acacia']],
   ['कहवा', ['kahwa', 'kehwa']],
   ['अश्वगंधा', ['ashwagandha']],
@@ -189,12 +212,16 @@ export function buildSitemapXml(origin) {
 
   for (const post of blogs) {
     const lastMod = post.published_at ? String(post.published_at).slice(0, 10) : today;
+    const imgBlock = post.image_url
+      ? `    <image:image>\n      <image:loc>${escapeXml(toAbsoluteUrl(origin, post.image_url))}</image:loc>\n      <image:title>${escapeXml(post.title)}</image:title>\n    </image:image>\n`
+      : '';
     urls.push(
       `  <url>\n` +
-        `    <loc>${escapeXml(`${origin}/blog`)}</loc>\n` +
+        `    <loc>${escapeXml(`${origin}/blog/${encodeURIComponent(post.slug)}`)}</loc>\n` +
         `    <lastmod>${lastMod}</lastmod>\n` +
         `    <changefreq>monthly</changefreq>\n` +
-        `    <priority>0.65</priority>\n` +
+        `    <priority>0.82</priority>\n` +
+        imgBlock +
         `  </url>`
     );
   }
@@ -208,7 +235,7 @@ export function buildSitemapXml(origin) {
 }
 
 const DEFAULT_KEYWORDS =
-  'Kashmiri Saffron, कश्मीरी केसर, Pampore Mongra Saffron, Ladakh Sea Buckthorn Juice, सीबकथॉर्न, Kashmiri Badam Oil, बादाम का तेल, Kashmiri Walnut Oil, अखरोट का तेल, Apricot Kernel Oil, खुबानी का तेल, Kashmir Lavender Oil, लैवेंडर का तेल, Lavender Buds, लैवेंडर बड्स, Himalayan Shilajit, Kashmiri Kahwa, White Sulai Honey, Kashmir Ayurveda';
+  'Kashmiri Saffron, Pure Kashmiri Saffron, Original Kashmiri Saffron, Kashmiri Mongra Saffron, Pure Kashmiri Kesar, Original Kashmiri Kesar, Premium Kashmiri Saffron, Authentic Kashmiri Saffron, Best Kashmiri Saffron, Kashmir Saffron, Kashmir Kesar, Pure Saffron, Original Saffron, Premium Saffron, Best Saffron in India, Buy Kashmiri Saffron Online, Buy Pure Kashmiri Saffron, Buy Original Kashmiri Kesar Online, Buy Mongra Saffron Online, Buy Pure Saffron Online, Buy Premium Saffron Online, Kashmiri Saffron Online Shopping, Kesar Online Shopping, Order Kashmiri Saffron, Online Saffron Store India, Best Place to Buy Saffron, Buy Authentic Kashmiri Kesar, Buy Pampore Saffron Online, Pure Kesar Online India, Pure Mongra Saffron, Original Mongra Kesar, Premium Mongra Saffron, Mongra Kesar Online, Buy Mongra Kesar, Mongra Saffron Price, Mongra Kesar Price, Mongra Saffron 1 Gram, Kashmiri Mongra Kesar, Best Mongra Saffron, Authentic Mongra Saffron, Mongra Saffron India, Kashmiri Saffron Price, Saffron Price in India, Kesar Price in India, 1 Gram Saffron Price, 1 Gram Kashmiri Saffron Price, 2 Gram Saffron Price, 5 Gram Saffron Price, Pure Saffron Price Per Gram, Original Kesar Price, Mongra Kesar Price in India, Kashmir Saffron Rate, Saffron Cost Per Gram, Pampore Saffron, Pampore Kashmiri Saffron, Pampore Mongra Saffron, Pampore Kesar, Kashmir Valley Saffron, Benefits of Kashmiri Saffron, Saffron Uses, How to Use Saffron, How to Identify Pure Saffron, How to Check Saffron Purity, Original vs Fake Saffron, Types of Kashmiri Saffron, Mongra vs Lacha Saffron, How to Store Saffron, Saffron for Cooking, Saffron in Milk, Kashmir Ayurveda, Kashmir Ayurveda Saffron, Kashmir Ayurveda 1g Saffron, Buy Kashmir Ayurveda Saffron, Kashmir Ayurveda Online Store, असली कश्मीरी केसर, शुद्ध कश्मीरी केसर, कश्मीरी मोंगरा केसर, असली केसर ऑनलाइन खरीदें, केसर ऑनलाइन खरीदें, कश्मीरी केसर की कीमत, 1 ग्राम केसर की कीमत, शुद्ध केसर की कीमत, असली केसर की पहचान, कश्मीर का असली केसर, प्रीमियम कश्मीरी केसर, मोंगरा केसर ऑनलाइन, पंपोर का असली केसर, कश्मीरी केसर खरीदें, सबसे अच्छा कश्मीरी केसर, Pure Shilajit, Organic Essential Oils, Ladakh Sea Buckthorn Juice';
 
 function resolveRouteSeoPayload(req) {
   const origin = resolveSiteOrigin(req);
@@ -393,9 +420,9 @@ function resolveRouteSeoPayload(req) {
       });
     }
   } else if (rawPath === '/shop') {
-    title = `Shop All Kashmiri Saffron, Sea Buckthorn, Shilajit & Oils | ${brandName}`;
+    title = `Buy Original Kashmiri Saffron Online | 1g, 2g & 5g Mongra Kesar Price | ${brandName}`;
     description =
-      'Explore all pure Kashmiri formulations: Pampore Mongra Saffron, Ladakh Sea Buckthorn Juice, Himalayan Shilajit, Badam Oil, Walnut Oil, Apricot Oil & Lavender.';
+      'Shop authentic Pampore Kashmiri Mongra Saffron (शुद्ध कश्मीरी केसर) direct from Kashmir. Compare 1g, 2g, 5g saffron price per gram, Shilajit, Sea Buckthorn & oils.';
     canonicalUrl = `${origin}/shop`;
     const prods = db
       .prepare('SELECT name, slug FROM products WHERE is_active = 1 ORDER BY is_best_seller DESC LIMIT 20')
@@ -420,10 +447,49 @@ function resolveRouteSeoPayload(req) {
     title = `FAQs: Kashmiri Saffron, Sea Buckthorn & Pure Oils | ${brandName}`;
     description =
       'Answers on verifying Pampore Mongra saffron purity, Ladakh Sea Buckthorn Omega-7 benefits, NABL Shilajit lab testing, COD & Pan-India express shipping.';
+  } else if (rawPath.startsWith('/blog/')) {
+    const blogSlug = decodeURIComponent(rawPath.slice('/blog/'.length));
+    const post = db
+      .prepare('SELECT * FROM blog_posts WHERE (slug = ? OR id = ?) AND is_published = 1')
+      .get(blogSlug, blogSlug);
+    if (post) {
+      title = `${post.title} | ${brandName}`;
+      description = clipText(post.excerpt || post.content, 160);
+      ogType = 'article';
+      ogImage = toAbsoluteUrl(origin, post.image_url);
+      canonicalUrl = `${origin}/blog/${encodeURIComponent(post.slug)}`;
+      keywords = `${post.title}, ${DEFAULT_KEYWORDS}`;
+      jsonLdBlocks.push({
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: post.title,
+        description,
+        image: ogImage,
+        datePublished: post.published_at,
+        author: {
+          '@type': 'Person',
+          name: post.author || 'Kashmir Ayurveda Editorial',
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: brandName,
+        },
+        mainEntityOfPage: canonicalUrl,
+      });
+      jsonLdBlocks.push({
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: origin },
+          { '@type': 'ListItem', position: 2, name: 'Ayurveda Journal', item: `${origin}/blog` },
+          { '@type': 'ListItem', position: 3, name: post.title, item: canonicalUrl },
+        ],
+      });
+    }
   } else if (rawPath === '/blog') {
-    title = `Ayurveda & Harvest Journal — Pampore Saffron & Ladakh Notes | ${brandName}`;
+    title = `Ayurveda & Harvest Journal — Pampore Saffron Price, Benefits & Essential Oils | ${brandName}`;
     description =
-      'Read field notes from Gundbal, Pampore and Leh-Ladakh on GI-tagged Mongra Saffron, pure Himalayan Shilajit tests, Kashmiri Kahwa & cold-pressed oils.';
+      'Authoritative guides on Kashmiri Mongra saffron price per gram, health benefits of organic saffron, pure Himalayan Shilajit tests & organic essential oils.';
   } else if (rawPath === '/about') {
     title = `Our Heritage Story — Gundbal, Pampore & Leh-Ladakh | ${brandName}`;
     description =

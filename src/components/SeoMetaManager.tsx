@@ -4,7 +4,7 @@ import { useStore } from '../context/StoreContext';
 import type { Category, Product, Review } from '../types';
 
 const DEFAULT_SEO_KEYWORDS =
-  'Kashmiri Saffron, कश्मीरी केसर, Pampore Mongra Saffron, Ladakh Sea Buckthorn Juice, सीबकथॉर्न, Kashmiri Badam Oil, बादाम का तेल, Kashmiri Walnut Oil, अखरोट का तेल, Apricot Kernel Oil, खुबानी का तेल, Kashmir Lavender Oil, लैवेंडर का तेल, Lavender Buds, लैवेंडर बड्स, Himalayan Shilajit, Kashmiri Kahwa, White Sulai Honey, Kashmir Ayurveda';
+  'Kashmiri Saffron, Pure Kashmiri Saffron, Original Kashmiri Saffron, Kashmiri Mongra Saffron, Pure Kashmiri Kesar, Original Kashmiri Kesar, Premium Kashmiri Saffron, Authentic Kashmiri Saffron, Best Kashmiri Saffron, Kashmir Saffron, Kashmir Kesar, Pure Saffron, Original Saffron, Premium Saffron, Best Saffron in India, Buy Kashmiri Saffron Online, Buy Pure Kashmiri Saffron, Buy Original Kashmiri Kesar Online, Buy Mongra Saffron Online, Buy Pure Saffron Online, Buy Premium Saffron Online, Kashmiri Saffron Online Shopping, Kesar Online Shopping, Order Kashmiri Saffron, Online Saffron Store India, Best Place to Buy Saffron, Buy Authentic Kashmiri Kesar, Buy Pampore Saffron Online, Pure Kesar Online India, Pure Mongra Saffron, Original Mongra Kesar, Premium Mongra Saffron, Mongra Kesar Online, Buy Mongra Kesar, Mongra Saffron Price, Mongra Kesar Price, Mongra Saffron 1 Gram, Kashmiri Mongra Kesar, Best Mongra Saffron, Authentic Mongra Saffron, Mongra Saffron India, Kashmiri Saffron Price, Saffron Price in India, Kesar Price in India, 1 Gram Saffron Price, 1 Gram Kashmiri Saffron Price, 2 Gram Saffron Price, 5 Gram Saffron Price, Pure Saffron Price Per Gram, Original Kesar Price, Mongra Kesar Price in India, Kashmir Saffron Rate, Saffron Cost Per Gram, Pampore Saffron, Pampore Kashmiri Saffron, Pampore Mongra Saffron, Pampore Kesar, Kashmir Valley Saffron, Benefits of Kashmiri Saffron, Saffron Uses, How to Use Saffron, How to Identify Pure Saffron, How to Check Saffron Purity, Original vs Fake Saffron, Types of Kashmiri Saffron, Mongra vs Lacha Saffron, How to Store Saffron, Saffron for Cooking, Saffron in Milk, Kashmir Ayurveda, Kashmir Ayurveda Saffron, Kashmir Ayurveda 1g Saffron, Buy Kashmir Ayurveda Saffron, Kashmir Ayurveda Online Store, असली कश्मीरी केसर, शुद्ध कश्मीरी केसर, कश्मीरी मोंगरा केसर, असली केसर ऑनलाइन खरीदें, केसर ऑनलाइन खरीदें, कश्मीरी केसर की कीमत, 1 ग्राम केसर की कीमत, शुद्ध केसर की कीमत, असली केसर की पहचान, कश्मीर का असली केसर, प्रीमियम कश्मीरी केसर, मोंगरा केसर ऑनलाइन, पंपोर का असली केसर, कश्मीरी केसर खरीदें, सबसे अच्छा कश्मीरी केसर, Pure Shilajit, Organic Essential Oils, Ladakh Sea Buckthorn Juice';
 
 function getOrigin(): string {
   if (typeof window === 'undefined') return 'https://kashmirayurveda.in';
@@ -62,10 +62,10 @@ export function DefaultSeoMeta() {
   const brandName = settings.brandName || 'Kashmir Ayurveda';
   const title =
     settings.seoTitle?.trim() ||
-    `${brandName} | Pure Kashmiri Saffron, Sea Buckthorn & Cold-Pressed Oils`;
+    'Kashmir Ayurveda | Pure Kashmiri Mongra Saffron, Pampore Kesar, Shilajit & Oils';
   const description = formatMetaDescription(
     settings.seoDescription?.trim() ||
-      'Buy GI-tagged Kashmiri Mongra Saffron (कश्मीरी केसर), Ladakh Sea Buckthorn Juice (सीबकथॉर्न), Shilajit, Badam Oil, Walnut Oil, Apricot Oil & Lavender online.',
+      'Buy original Kashmiri Mongra Saffron (असली कश्मीरी केसर) direct from Pampore, Kashmir. Check 1g/2g/5g saffron price in India, purity guide, Shilajit & organic oils.',
     160
   );
   const origin = getOrigin();
@@ -106,10 +106,10 @@ export function HomeSeoMeta({ products }: { products: Product[] }) {
   const origin = getOrigin();
   const title =
     settings.seoTitle?.trim() ||
-    `${brandName} | Pure Kashmiri Saffron (केसर), Ladakh Sea Buckthorn & Oils`;
+    'Kashmir Ayurveda | Pure Kashmiri Mongra Saffron, Pampore Kesar, Shilajit & Oils';
   const description = formatMetaDescription(
     settings.seoDescription?.trim() ||
-      'Buy GI-tagged Kashmiri Mongra Saffron (कश्मीरी केसर), Ladakh Sea Buckthorn Juice (सीबकथॉर्न), Shilajit, Badam Oil, Walnut Oil, Apricot Oil & Lavender online.',
+      'Buy original Kashmiri Mongra Saffron (असली कश्मीरी केसर) direct from Pampore, Kashmir. Check 1g/2g/5g saffron price in India, purity guide, Shilajit & organic oils.',
     160
   );
   const ogImage = resolveAbsoluteUrl(settings.storyImageUrl);
@@ -196,12 +196,12 @@ export function ShopSeoMeta({
 
   const title = category
     ? category.seoTitle?.trim() || `${category.name} | ${brandName}`
-    : `Shop All Kashmiri Saffron, Sea Buckthorn, Shilajit & Oils | ${brandName}`;
+    : `Buy Original Kashmiri Saffron Online | 1g, 2g & 5g Mongra Kesar Price | ${brandName}`;
 
   const description = formatMetaDescription(
     category
       ? category.seoDescription?.trim() || category.description
-      : 'Explore all pure Kashmiri formulations: Pampore Mongra Saffron (कश्मीरी केसर), Ladakh Sea Buckthorn Juice (सीबकथॉर्न), Himalayan Shilajit, Badam Oil, Walnut Oil, Apricot Oil & Lavender.',
+      : 'Shop authentic Pampore Kashmiri Mongra Saffron (शुद्ध कश्मीरी केसर) direct from Kashmir. Compare 1g, 2g, 5g saffron price per gram, Shilajit, Sea Buckthorn & oils.',
     160
   );
 
@@ -274,12 +274,19 @@ export function ContentSeoMeta({
   path,
   keywords,
   faqs,
+  article,
 }: {
   title: string;
   description: string;
   path: string;
   keywords?: string;
   faqs?: Array<{ q: string; a: string }>;
+  article?: {
+    headline: string;
+    image?: string;
+    datePublished?: string;
+    author?: string;
+  };
 }) {
   const { settings } = useStore();
   const brandName = settings.brandName || 'Kashmir Ayurveda';
@@ -289,7 +296,7 @@ export function ContentSeoMeta({
     : `${title} | ${brandName}`;
   const cleanDesc = formatMetaDescription(description, 160);
   const canonicalUrl = `${origin}${path.startsWith('/') ? path : `/${path}`}`;
-  const ogImage = resolveAbsoluteUrl(settings.storyImageUrl);
+  const ogImage = resolveAbsoluteUrl(article?.image || settings.storyImageUrl);
 
   const faqSchema =
     faqs && faqs.length > 0
@@ -307,6 +314,39 @@ export function ContentSeoMeta({
         }
       : null;
 
+  const articleSchema = article
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: article.headline,
+        description: cleanDesc,
+        image: ogImage ? [ogImage] : [],
+        datePublished: article.datePublished || new Date().toISOString(),
+        dateModified: article.datePublished || new Date().toISOString(),
+        mainEntityOfPage: canonicalUrl,
+        author: {
+          '@type': 'Person',
+          name: article.author || 'Kashmir Ayurveda Editorial Desk',
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: brandName,
+        },
+      }
+    : null;
+
+  const breadcrumbSchema = article
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: origin },
+          { '@type': 'ListItem', position: 2, name: 'Journal', item: `${origin}/blog` },
+          { '@type': 'ListItem', position: 3, name: article.headline, item: canonicalUrl },
+        ],
+      }
+    : null;
+
   return (
     <Helmet prioritizeSeoTags>
       <title>{fullTitle}</title>
@@ -314,7 +354,9 @@ export function ContentSeoMeta({
       <meta name="keywords" content={keywords || DEFAULT_SEO_KEYWORDS} />
       <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
       <link rel="canonical" href={canonicalUrl} />
-      <meta property="og:type" content="website" />
+      <link rel="alternate" hrefLang="en-IN" href={canonicalUrl} />
+      <link rel="alternate" hrefLang="hi-IN" href={canonicalUrl} />
+      <meta property="og:type" content={article ? 'article' : 'website'} />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={cleanDesc} />
       <meta property="og:url" content={canonicalUrl} />
@@ -322,7 +364,12 @@ export function ContentSeoMeta({
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={cleanDesc} />
+      {ogImage && <meta name="twitter:image" content={ogImage} />}
       {faqSchema && <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>}
+      {articleSchema && <script type="application/ld+json">{JSON.stringify(articleSchema)}</script>}
+      {breadcrumbSchema && (
+        <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
+      )}
     </Helmet>
   );
 }

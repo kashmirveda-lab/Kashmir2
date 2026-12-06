@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Check, Film, Heart, Image as ImageIcon, MapPin, Minus, Play, Plus, ShieldCheck, ShoppingCart, Star, Truck } from 'lucide-react';
 import { api, formatINR } from '../lib/api';
@@ -17,7 +17,9 @@ export function ProductDetailPage() {
   const mediaParam = searchParams.get('media');
   const navigate = useNavigate();
   const { addToCart, wishlistIds, toggleWishlist, getProductReviews } = useStore();
-  const { ui, tProduct } = useLanguage();
+  const { lang, ui, tProduct } = useLanguage();
+  const buyActionsRef = useRef<HTMLDivElement>(null);
+  const [showMobileStickyBar, setShowMobileStickyBar] = useState(false);
 
   const [product, setProduct] = useState<Product | null>(null);
   const [baseReviews, setBaseReviews] = useState<Review[]>([]);
@@ -68,6 +70,19 @@ export function ProductDetailPage() {
       active = false;
     };
   }, [slug, mediaParam]);
+
+  useEffect(() => {
+    const target = buyActionsRef.current;
+    if (!target || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setShowMobileStickyBar(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+      },
+      { threshold: 0 }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [product?.id]);
 
   const handleCheckPincode = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -139,8 +154,15 @@ export function ProductDetailPage() {
   const displayStock = currentVariant ? currentVariant.stock : product.stockQuantity;
   const isWishlisted = wishlistIds.includes(product.id);
 
+  // Calculate transparent per-gram unit price for saffron & small-weight resins
+  const gramMatch = (selectedVariant || product.weight || '').match(/(\d+(?:\.\d+)?)\s*g\b/i);
+  const perGramPrice =
+    gramMatch && Number(gramMatch[1]) > 0 && product.categorySlug === 'kashmiri-saffron'
+      ? Math.round(displayPrice / Number(gramMatch[1]))
+      : null;
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 pb-24 lg:pb-12">
       <ProductMetaManager
         key={product.slug}
         product={metaProduct}
@@ -211,6 +233,9 @@ export function ProductDetailPage() {
                 <img
                   src={product.images[activeMedia.index] || product.images[0]}
                   alt={localized.name}
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
@@ -234,6 +259,8 @@ export function ProductDetailPage() {
                   <img
                     src={img}
                     alt={`${localized.name} view ${i + 1}`}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                   />
@@ -353,7 +380,7 @@ export function ProductDetailPage() {
             </p>
           </div>
 
-          <div className="flex items-baseline gap-3 pt-4 border-t border-[#DCE5E8] tabular-nums">
+          <div className="flex flex-wrap items-baseline gap-3 pt-4 border-t border-[#DCE5E8] tabular-nums">
             <span className="text-2xl font-semibold text-[#0F172A]">{formatINR(displayPrice)}</span>
             {displayMrp > displayPrice && (
               <>
@@ -364,6 +391,11 @@ export function ProductDetailPage() {
                   {ui.product.savePct} {Math.round(((displayMrp - displayPrice) / displayMrp) * 100)}%
                 </span>
               </>
+            )}
+            {perGramPrice !== null && (
+              <span className="text-xs font-semibold text-[#00796B]">
+                ({formatINR(perGramPrice)} / {lang === 'hi' ? 'ग्राम' : 'gram'})
+              </span>
             )}
             <span className="text-xs text-[#64748B] ml-auto">{ui.product.inclusiveTaxes}</span>
           </div>
@@ -380,7 +412,7 @@ export function ProductDetailPage() {
                     key={v.sku}
                     type="button"
                     onClick={() => setSelectedVariant(v.label)}
-                    className={`px-4 py-2.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                    className={`min-h-[42px] px-4 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                       selectedVariant === v.label
                         ? 'bg-[#00796B] text-white border-[#00796B]'
                         : 'bg-white text-[#0F172A] border-[#DCE5E8] hover:border-[#00796B]'
@@ -394,7 +426,7 @@ export function ProductDetailPage() {
           )}
 
           {/* Stock & Quantity + Primary Actions */}
-          <div className="space-y-3">
+          <div ref={buyActionsRef} className="space-y-3">
             <p className="text-xs font-semibold text-[#0F172A]">
               {displayStock > 0
                 ? displayStock <= 10
@@ -555,6 +587,34 @@ export function ProductDetailPage() {
                       ))}
                     </dl>
                   )}
+                  {product.categorySlug === 'kashmiri-saffron' && (
+                    <div className="p-4 rounded-xl bg-[#F6F8F9] border border-[#DCE5E8] space-y-3 text-xs text-[#475569]">
+                      <p className="font-semibold text-[#0F172A]">
+                        {lang === 'hi'
+                          ? 'प्रीमियम कश्मीरी केसर की कीमत (0.5g–10g) व असली केसर की पहचान'
+                          : 'Authentic Pampore Saffron Price Breakdown (0.5g–10g) & Purity Checklist'}
+                      </p>
+                      <p className="leading-relaxed">
+                        {lang === 'hi'
+                          ? 'मोंगरा केसर: 0.5g ट्रायल पैक ₹419 · 1 ग्राम ₹749 · 2 ग्राम ₹1,390 (₹695/ग्राम) · 5 ग्राम ₹3,250 · 10 ग्राम ₹6,290। साबुत लच्छा केसर (₹1,149 से), रॉयल रिज़र्व गोल्ड टिन (₹849 से) और मातृ देखभाल केसर + पीतल चम्मच (₹799 से) भी उपलब्ध हैं। गुनगुने दूध या पानी में 3 रेशे भिगोएँ—असली केसर धीरे-धीरे सुनहरा रंग छोड़ता है।'
+                          : 'Grade-A1 Mongra Saffron: 0.5g Trial ₹419 · 1g ₹749 · 2g ₹1,390 (₹695/g) · 5g ₹3,250 · 10g ₹6,290. Also explore Whole Pampore Lacha Kesar (from ₹1,149), Royal Reserve Gold Tin (from ₹849), and Maternal Kesar + Brass Spoon (from ₹799). Soak 3–4 strands in warm milk, biryani, or Kahwa and store airtight away from sunlight.'}
+                      </p>
+                      <div className="flex flex-wrap gap-4 pt-1 font-semibold text-[#00796B]">
+                        <Link
+                          to="/blog/health-benefits-of-kashmiri-mongra-saffron-and-price-per-gram"
+                          className="hover:underline"
+                        >
+                          {lang === 'hi' ? 'केसर के फायदे व प्राइस गाइड →' : 'Saffron Benefits & Price Guide →'}
+                        </Link>
+                        <Link
+                          to="/blog/pampore-kesar-vs-imported-saffron-purity-guide"
+                          className="hover:underline"
+                        >
+                          {lang === 'hi' ? 'असली बनाम नकली केसर पहचान →' : 'Original vs Fake Saffron Test →'}
+                        </Link>
+                      </div>
+                    </div>
+                  )}
                 </>
               )}
               {activeTab === 'benefits' && (localized.benefits?.length ?? 0) > 0 && (
@@ -609,16 +669,40 @@ export function ProductDetailPage() {
 
       {/* Related Products */}
       {related.length > 0 && (
-        <section className="mt-20 pt-14 border-t border-[#DCE5E8] space-y-8">
-          <h2 className="font-display text-3xl font-semibold tracking-tight text-[#0F172A]">
+        <section className="cv-auto mt-16 sm:mt-20 pt-12 sm:pt-14 border-t border-[#DCE5E8] space-y-8">
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#0F172A]">
             {ui.product.pairHeading}
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
             {related.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
           </div>
         </section>
+      )}
+
+      {/* Compact Mobile Sticky Bottom Buy Bar (appears cleanly after scrolling past primary CTA) */}
+      {showMobileStickyBar && (
+        <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#DCE5E8] px-4 py-2.5 flex items-center justify-between gap-3 shadow-[0_-6px_20px_-8px_rgba(0,43,54,0.14)] no-print">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-[#0F172A] truncate">{localized.name}</p>
+            <div className="flex items-baseline gap-2 tabular-nums">
+              <span className="text-sm font-bold text-[#0F172A]">{formatINR(displayPrice)}</span>
+              {selectedVariant && (
+                <span className="text-[11px] text-[#64748B] truncate">{selectedVariant}</span>
+              )}
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={displayStock <= 0}
+            onClick={() => addToCart(localized, selectedVariant, qty, true)}
+            className="min-h-[44px] px-4 rounded-lg bg-[#00796B] hover:bg-[#005B4F] disabled:bg-[#DCE5E8] text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+          >
+            <ShoppingCart className="w-3.5 h-3.5" />
+            <span>{displayStock <= 0 ? ui.product.soldOut : ui.product.addToBag}</span>
+          </button>
+        </div>
       )}
     </div>
   );

@@ -58,6 +58,15 @@
     font-family: var(--font-display);
     letter-spacing: -0.025em;
   }
+
+  button, a, [role="button"], input, select {
+    touch-action: manipulation;
+  }
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: 650px;
 }
 
 .ka-khatamband-band {

@@ -77,8 +77,9 @@ app.set('trust proxy', 1);
 app.use('/api/admin/upload', express.json({ limit: '60mb' }));
 app.use(express.json({ limit: '10mb' }));
 app.use(attachSession);
-app.use('/uploads', express.static(UPLOADS_DIR));
+app.use('/uploads', express.static(UPLOADS_DIR, { maxAge: '7d' }));
 app.use('/assets', express.static(path.resolve(process.cwd(), 'public', 'assets'), { dotfiles: 'allow', maxAge: '7d' }));
+app.use('/src/assets', express.static(path.resolve(process.cwd(), 'src', 'assets'), { maxAge: '7d', dotfiles: 'allow' }));
 
 // ==================== HEALTH & SEO ====================
 app.get('/api/health', (_req, res) => {

@@ -17,8 +17,26 @@ interface SearchProps {
 }
 
 const SEARCH_ALIASES: Array<[string, string[]]> = [
-  ['केसर', ['saffron', 'mongra', 'kesar']],
-  ['कश्मीरी केसर', ['saffron', 'mongra', 'pampore']],
+  ['केसर', ['saffron', 'mongra', 'kesar', 'pampore']],
+  ['सैफरन', ['saffron', 'mongra', 'kesar', 'pampore']],
+  ['कश्मीरी केसर', ['saffron', 'mongra', 'pampore', 'kesar']],
+  ['असली कश्मीरी केसर', ['saffron', 'mongra', 'pampore', 'kesar']],
+  ['शुद्ध कश्मीरी केसर', ['saffron', 'mongra', 'pampore', 'kesar']],
+  ['कश्मीरी मोंगरा केसर', ['saffron', 'mongra', 'pampore', 'kesar']],
+  ['असली केसर', ['saffron', 'mongra', 'pampore', 'kesar']],
+  ['शुद्ध केसर', ['saffron', 'mongra', 'pampore', 'kesar']],
+  ['प्रीमियम कश्मीरी केसर', ['saffron', 'mongra', 'pampore', 'lacha', 'organic']],
+  ['ऑर्गेनिक केसर', ['organic', 'saffron', 'kesar', 'mongra', 'lacha']],
+  ['ऑर्गेनिक कश्मीरी केसर', ['organic', 'saffron', 'kesar', 'pampore', 'mongra']],
+  ['पंपोर का असली केसर', ['pampore', 'saffron', 'mongra', 'lacha']],
+  ['ऑथेंटिक पम्पोर केसर', ['authentic pampore', 'pampore', 'saffron', 'mongra', 'lacha']],
+  ['लच्छा केसर', ['lacha', 'pampore', 'saffron', 'kesar']],
+  ['रॉयल रिज़र्व केसर', ['royal reserve', 'mongra', 'saffron', 'gold tin']],
+  ['1 ग्राम केसर', ['saffron', 'mongra', '1g', 'kesar']],
+  ['कश्मीरी सैफरन', ['saffron', 'mongra', 'pampore']],
+  ['ओरिजिनल केसर', ['saffron', 'mongra', 'pampore']],
+  ['मोंगरा केसर', ['saffron', 'mongra', 'pampore']],
+  ['पाम्पोर केसर', ['saffron', 'mongra', 'pampore', 'lacha']],
   ['सीबकथॉर्न', ['buckthorn', 'sea buckthorn']],
   ['सी बकथॉर्न', ['buckthorn', 'sea buckthorn']],
   ['बादाम', ['badam', 'almond', 'mamra', 'rogan']],
@@ -28,13 +46,16 @@ const SEARCH_ALIASES: Array<[string, string[]]> = [
   ['खुबानी', ['khubani', 'apricot', 'chulli']],
   ['खुबानी का तेल', ['khubani', 'apricot']],
   ['लैवेंडर', ['lavender']],
-  ['लैवेंडर का तेल', ['lavender']],
+  ['लैवेंडर का तेल', ['lavender', 'essential oil']],
   ['लैवेंडर बड्स', ['lavender buds', 'lavender']],
   ['शिलाजीत', ['shilajit']],
+  ['प्योर शिलाजीत', ['shilajit', 'resin']],
+  ['एसेंशियल ऑयल', ['essential oil', 'lavender', 'oil']],
+  ['ऑर्गेनिक एसेंशियल ऑयल्स', ['essential oil', 'lavender', 'badam', 'walnut', 'apricot']],
   ['शहद', ['honey', 'sulai', 'acacia']],
   ['कहवा', ['kahwa', 'kehwa']],
   ['अश्वगंधा', ['ashwagandha']],
-  ['तेल', ['oil', 'rogan']],
+  ['तेल', ['oil', 'rogan', 'essential oil']],
 ];
 
 function expandSearchQueryTokens(raw: string): string[] {
@@ -344,6 +365,8 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
                       <img
                         src={raw.images[0]}
                         alt={localized.name}
+                        loading="lazy"
+                        decoding="async"
                         className="w-9 h-9 rounded-md object-cover bg-[#EEF4F3] shrink-0"
                       />
                       <span className="text-xs font-medium text-[#0F172A] truncate">
@@ -580,6 +603,8 @@ export function Search({ variant = 'header', onNavigate }: SearchProps) {
                           <img
                             src={raw.images[0]}
                             alt={localized.name}
+                            loading="lazy"
+                            decoding="async"
                             className="w-12 h-12 rounded-md object-cover bg-[#EEF4F3] shrink-0"
                           />
                           <div className="min-w-0 flex-1">

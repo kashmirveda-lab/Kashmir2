@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ChevronDown, Mail, MapPin, Phone } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowRight, Check, ChevronDown, Copy, Mail, MapPin, Phone, Share2 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useStore } from '../context/StoreContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -273,39 +274,123 @@ export function ContactPage() {
 }
 
 export function BlogPage() {
-  const { blogs } = useStore();
+  const { slug } = useParams<{ slug?: string }>();
+  const navigate = useNavigate();
+  const { blogs, notify } = useStore();
   const { lang, ui, tBlog } = useLanguage();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [copiedSlug, setCopiedSlug] = useState(false);
 
   const localizedBlogs = blogs.map(tBlog);
-  const selected = selectedId ? localizedBlogs.find((b) => b.id === selectedId) || null : null;
+  const selected = slug
+    ? localizedBlogs.find((b) => b.slug === slug || b.id === slug) || null
+    : null;
+
+  const handleCopyGuideLink = async (post: BlogPost) => {
+    const shareUrl = `${window.location.origin}/blog/${post.slug}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedSlug(true);
+      notify(lang === 'hi' ? 'लेख का लिंक कॉपी हो गया!' : 'Article link copied for sharing & citations');
+      window.setTimeout(() => setCopiedSlug(false), 2400);
+    } catch {
+      notify(shareUrl, 'info');
+    }
+  };
+
+  const handleShareGuide = async (post: BlogPost) => {
+    const shareUrl = `${window.location.origin}/blog/${post.slug}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: post.title, text: post.excerpt, url: shareUrl });
+        return;
+      } catch {
+        // user dismissed
+      }
+    }
+    handleCopyGuideLink(post);
+  };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-      <ContentSeoMeta
-        title="Ayurveda & Harvest Journal — Pampore Saffron, Shilajit & Kahwa"
-        description="Read authentic harvest notes from Pampore, Kashmir and Leh-Ladakh on Grade-A1 Mongra Saffron, NABL-tested Shilajit, Sea Buckthorn & cold-pressed oils."
-        path="/blog"
-      />
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+      {selected ? (
+        <ContentSeoMeta
+          title={`${selected.title} | Kashmir Ayurveda`}
+          description={selected.excerpt}
+          path={`/blog/${selected.slug}`}
+          keywords="Kashmiri Mongra Saffron, कश्मीरी केसर, saffron price per gram, health benefits of organic saffron, Pampore kesar, pure Shilajit, organic essential oils"
+          article={{
+            headline: selected.title,
+            image: selected.imageUrl,
+            datePublished: selected.publishedAt,
+            author: selected.author,
+          }}
+        />
+      ) : (
+        <ContentSeoMeta
+          title="Kashmiri Saffron, Shilajit & Essential Oils Research Guides | Kashmir Ayurveda Journal"
+          description="Informative guides on Kashmiri Mongra saffron (कश्मीरी केसर), Indian saffron price per gram, pure Shilajit testing, Ladakh Sea Buckthorn & organic essential oils."
+          path="/blog"
+        />
+      )}
+
       <div className="border-b border-[#DCE5E8] pb-6 mb-10">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#00796B]">
           {ui.content.blogKicker}
         </p>
-        <h1 className="font-display text-4xl font-semibold tracking-tight text-[#0F172A] mt-1">
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#0F172A] mt-1 [text-wrap:balance]">
           {ui.content.blogTitle}
         </h1>
+        <p className="text-sm text-[#475569] mt-2 max-w-2xl leading-relaxed">
+          {lang === 'hi'
+            ? 'पाम्पोर मोंगरा केसर के फायदे, केसर प्राइस पर ग्राम, शुद्ध शिलाजीत जांच और ऑर्गेनिक एसेंशियल ऑयल्स पर प्रामाणिक शोध लेख।'
+            : 'In-depth botanical research on Pampore Mongra kesar, saffron price per gram, NABL-tested pure Shilajit, and wood-pressed Kashmiri oils.'}
+        </p>
       </div>
 
       {selected ? (
-        <article className="bg-white border border-[#DCE5E8] rounded-xl p-8 space-y-6 max-w-3xl mx-auto">
-          <button
-            type="button"
-            onClick={() => setSelectedId(null)}
-            className="text-xs font-medium text-[#0F172A] hover:underline cursor-pointer"
-          >
-            ← {ui.content.backArticles}
-          </button>
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#0F172A]">
+        <article className="bg-white border border-[#DCE5E8] rounded-xl p-6 sm:p-8 space-y-6 max-w-3xl mx-auto">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => navigate('/blog')}
+              className="min-h-[40px] inline-flex items-center text-xs font-semibold text-[#00796B] hover:underline cursor-pointer"
+            >
+              ← {ui.content.backArticles}
+            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleCopyGuideLink(selected)}
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F6F8F9] border border-[#DCE5E8] text-xs font-medium text-[#0F172A] hover:border-[#00796B] cursor-pointer"
+              >
+                {copiedSlug ? (
+                  <Check className="w-3.5 h-3.5 text-[#00796B]" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5 text-[#475569]" />
+                )}
+                <span>
+                  {copiedSlug
+                    ? lang === 'hi'
+                      ? 'लिंक कॉपी हुआ'
+                      : 'Copied Link'
+                    : lang === 'hi'
+                    ? 'गाइड लिंक कॉपी करें'
+                    : 'Cite / Copy Link'}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleShareGuide(selected)}
+                aria-label="Share article"
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#00796B] text-white text-xs font-semibold hover:bg-[#005B4F] cursor-pointer"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>{lang === 'hi' ? 'शेयर' : 'Share'}</span>
+              </button>
+            </div>
+          </div>
+
+          <h2 className="font-display text-2xl sm:text-4xl font-semibold text-[#0F172A] leading-tight [text-wrap:balance]">
             {selected.title}
           </h2>
           <p className="text-xs text-[#64748B]">
@@ -315,40 +400,91 @@ export function BlogPage() {
           <img
             src={selected.imageUrl}
             alt={selected.title}
+            decoding="async"
             referrerPolicy="no-referrer"
             className="w-full aspect-[16/9] object-cover rounded-xl bg-[#EEF4F3]"
           />
           <p className="text-base text-[#0F172A] leading-relaxed whitespace-pre-line">
             {selected.content}
           </p>
+
+          <div className="pt-6 border-t border-[#DCE5E8] space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00796B]">
+              {lang === 'hi'
+                ? 'इस गाइड में चर्चित शुद्ध उत्पाद देखें'
+                : 'Featured Formulations From This Research Guide'}
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {[
+                {
+                  label:
+                    lang === 'hi'
+                      ? 'पाम्पोर मोंगरा केसर'
+                      : 'Original Kashmiri Mongra Saffron',
+                  to: '/product/pampore-grade-a1-mongra-saffron',
+                },
+                {
+                  label:
+                    lang === 'hi' ? 'प्योर हिमालयी शिलाजीत' : 'Pure Himalayan Shilajit Resin',
+                  to: '/product/pure-himalayan-gold-grade-shilajit-resin',
+                },
+                {
+                  label:
+                    lang === 'hi'
+                      ? 'ऑर्गेनिक एसेंशियल व बादाम ऑयल'
+                      : 'Organic Kashmiri Essential Oils',
+                  to: '/category/natural-oils',
+                },
+              ].map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className="p-3 rounded-lg bg-[#F6F8F9] border border-[#DCE5E8] hover:border-[#00796B] text-xs font-semibold text-[#0F172A] flex items-center justify-between gap-2 transition-colors"
+                >
+                  <span className="line-clamp-2">{item.label}</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#00796B] shrink-0" />
+                </Link>
+              ))}
+            </div>
+          </div>
         </article>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
           {localizedBlogs.map((post: BlogPost) => (
-            <article
+            <Link
               key={post.id}
-              onClick={() => setSelectedId(post.id)}
-              className="bg-white border border-[#DCE5E8] rounded-xl overflow-hidden cursor-pointer hover:border-[#00796B] transition-colors"
+              to={`/blog/${post.slug}`}
+              className="group bg-white border border-[#DCE5E8] rounded-xl overflow-hidden hover:border-[#00796B] transition-colors flex flex-col"
             >
-              <div className="aspect-[4/3] bg-[#EEF4F3]">
+              <div className="aspect-[4/3] bg-[#EEF4F3] overflow-hidden">
                 <img
                   src={post.imageUrl}
                   alt={post.title}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                 />
               </div>
-              <div className="p-6 space-y-2">
-                <p className="text-xs text-[#64748B]">
-                  {new Date(post.publishedAt).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN')} ·{' '}
-                  {post.author}
-                </p>
-                <h2 className="font-display text-2xl font-semibold text-[#0F172A]">
-                  {post.title}
-                </h2>
-                <p className="text-sm text-[#475569] line-clamp-3">{post.excerpt}</p>
+              <div className="p-6 space-y-2 flex-1 flex flex-col justify-between">
+                <div className="space-y-2">
+                  <p className="text-xs text-[#64748B]">
+                    {new Date(post.publishedAt).toLocaleDateString(
+                      lang === 'hi' ? 'hi-IN' : 'en-IN'
+                    )}{' '}
+                    · {post.author}
+                  </p>
+                  <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#0F172A] group-hover:text-[#00796B] transition-colors">
+                    {post.title}
+                  </h2>
+                  <p className="text-sm text-[#475569] line-clamp-3">{post.excerpt}</p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00796B] pt-3">
+                  {lang === 'hi' ? 'पूरा गाइड पढ़ें' : 'Read Full Research Guide'}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </span>
               </div>
-            </article>
+            </Link>
           ))}
         </div>
       )}

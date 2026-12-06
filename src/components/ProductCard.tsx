@@ -78,6 +78,7 @@ export function ProductCard({
                 src={primaryImage}
                 alt={localized.name}
                 loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 onError={() => setImgError(true)}
                 className={`w-full h-full object-cover transition-all duration-500 ${
@@ -91,6 +92,7 @@ export function ProductCard({
                   src={secondaryImage}
                   alt={`${localized.name} alternate view`}
                   loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="absolute inset-0 w-full h-full object-cover opacity-0 scale-[1.02] transition-all duration-500 group-hover:opacity-100 group-hover:scale-100"
                 />
@@ -123,7 +125,7 @@ export function ProductCard({
             type="button"
             onClick={handleShare}
             aria-label={`Share ${localized.name}`}
-            className="w-8 h-8 rounded-full bg-white/95 backdrop-blur-sm border border-[#DCE5E8] flex items-center justify-center text-[#374151] hover:text-[#00796B] hover:border-[#00796B]/40 transition-colors cursor-pointer"
+            className="w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-white/95 backdrop-blur-sm border border-[#DCE5E8] flex items-center justify-center text-[#374151] hover:text-[#00796B] hover:border-[#00796B]/40 transition-colors cursor-pointer"
           >
             <Share2 className="w-3.5 h-3.5" />
           </button>
@@ -131,7 +133,7 @@ export function ProductCard({
             type="button"
             onClick={() => toggleWishlist(product.id)}
             aria-label={isWishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
-            className="w-8 h-8 rounded-full bg-white/95 backdrop-blur-sm border border-[#DCE5E8] flex items-center justify-center text-[#374151] hover:text-[#00796B] hover:border-[#00796B]/40 transition-colors cursor-pointer"
+            className="w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-white/95 backdrop-blur-sm border border-[#DCE5E8] flex items-center justify-center text-[#374151] hover:text-[#00796B] hover:border-[#00796B]/40 transition-colors cursor-pointer"
           >
             <Heart
               className={`w-3.5 h-3.5 transition-colors ${
@@ -155,7 +157,7 @@ export function ProductCard({
       </div>
 
       {/* Cureka-Grade Structured Product Information & Trolley Control */}
-      <div className="p-5 flex flex-col flex-1 justify-between gap-4">
+      <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between gap-4">
         <div className="space-y-1.5">
           {/* Quiet Muted Metadata Line */}
           <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[#64748B]">
@@ -245,13 +247,13 @@ export function ProductCard({
             <button
               type="button"
               disabled
-              className="h-10 px-3.5 rounded-lg bg-[#EEF4F3] text-[#64748B] text-xs font-semibold cursor-not-allowed whitespace-nowrap shrink-0"
+              className="h-11 sm:h-10 px-3.5 rounded-lg bg-[#EEF4F3] text-[#64748B] text-xs font-semibold cursor-not-allowed whitespace-nowrap shrink-0"
             >
               {ui.product.soldOut}
             </button>
           ) : inCartQty > 0 && cartItem ? (
             <div
-              className="h-10 rounded-lg bg-[#00796B] text-white inline-flex items-center shrink-0 overflow-hidden shadow-xs"
+              className="h-11 sm:h-10 rounded-lg bg-[#00796B] text-white inline-flex items-center shrink-0 overflow-hidden shadow-xs"
               role="group"
               aria-label={`Quantity in cart for ${localized.name}`}
             >
@@ -259,7 +261,7 @@ export function ProductCard({
                 type="button"
                 onClick={() => updateCartQty(cartItem.sku, inCartQty - 1)}
                 aria-label={`Decrease ${localized.name} quantity`}
-                className="w-8 h-full flex items-center justify-center hover:bg-[#005B4F] transition-colors cursor-pointer"
+                className="w-9 sm:w-8 h-full flex items-center justify-center hover:bg-[#005B4F] transition-colors cursor-pointer"
               >
                 <Minus className="w-3.5 h-3.5 stroke-[2.25]" />
               </button>
@@ -271,7 +273,7 @@ export function ProductCard({
                 type="button"
                 onClick={() => updateCartQty(cartItem.sku, inCartQty + 1)}
                 aria-label={`Increase ${localized.name} quantity`}
-                className="w-8 h-full flex items-center justify-center hover:bg-[#005B4F] transition-colors cursor-pointer"
+                className="w-9 sm:w-8 h-full flex items-center justify-center hover:bg-[#005B4F] transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5 stroke-[2.25]" />
               </button>
@@ -282,7 +284,7 @@ export function ProductCard({
               onClick={handleQuickAdd}
               aria-label={`Add ${localized.name} to cart`}
               title={ui.product.addToBag}
-              className="h-10 px-3.5 rounded-lg bg-[#00796B] hover:bg-[#005B4F] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors active:scale-95 cursor-pointer shrink-0 whitespace-nowrap shadow-xs"
+              className="h-11 sm:h-10 px-4 sm:px-3.5 rounded-lg bg-[#00796B] hover:bg-[#005B4F] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors active:scale-95 cursor-pointer shrink-0 whitespace-nowrap shadow-xs"
             >
               <ShoppingCart className="w-3.5 h-3.5" />
               <span>{lang === 'hi' ? 'जोड़ें' : 'Add'}</span>
