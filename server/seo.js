@@ -238,6 +238,43 @@ export function buildSitemapXml(origin) {
 const DEFAULT_KEYWORDS =
   'Mogra Saffron, Kashmiri Mongra Saffron, Premium Kashmiri Saffron, Kashmiri Lachha Saffron, Pure Kashmiri Saffron, Original Kashmiri Saffron, Pure Kashmiri Kesar, Original Kashmiri Kesar, Authentic Kashmiri Saffron, Best Kashmiri Saffron, Kashmir Saffron, Kashmir Kesar, Pure Saffron, Original Saffron, Premium Saffron, Best Saffron in India, Buy Kashmiri Saffron Online, Buy Pure Kashmiri Saffron, Buy Original Kashmiri Kesar Online, Buy Mongra Saffron Online, Buy Pure Saffron Online, Buy Premium Saffron Online, Kashmiri Saffron Online Shopping, Kesar Online Shopping, Order Kashmiri Saffron, Online Saffron Store India, Best Place to Buy Saffron, Buy Authentic Kashmiri Kesar, Buy Pampore Saffron Online, Pure Kesar Online India, Pure Mongra Saffron, Original Mongra Kesar, Premium Mongra Saffron, Mongra Kesar Online, Buy Mongra Kesar, Mongra Saffron Price, Mongra Kesar Price, Mongra Saffron 1 Gram, Kashmiri Mongra Kesar, Best Mongra Saffron, Authentic Mongra Saffron, Mongra Saffron India, Kashmiri Saffron Price, Saffron Price in India, Kesar Price in India, 1 Gram Saffron Price, 1 Gram Kashmiri Saffron Price, 2 Gram Saffron Price, 5 Gram Saffron Price, Pure Saffron Price Per Gram, Original Kesar Price, Mongra Kesar Price in India, Kashmir Saffron Rate, Saffron Cost Per Gram, Pampore Saffron, Pampore Kashmiri Saffron, Pampore Mongra Saffron, Pampore Kesar, Kashmir Valley Saffron, Organic Premium Kashmiri Saffron, Organic Mogra Kashmiri Saffron, Pure Red Fresh Saffron, Kashmiri GI Tag Saffron, Natural Kashmiri Saffron, Pure Kesari, Half Cut Saffron, Super Negin Saffron, Royal Reserve Mongra Saffron, Benefits of Kashmiri Saffron, Saffron Uses, How to Use Saffron, How to Identify Pure Saffron, How to Check Saffron Purity, Original vs Fake Saffron, Types of Kashmiri Saffron, Mongra vs Lacha Saffron, How to Store Saffron, Saffron for Cooking, Saffron in Milk, Kashmir Ayurveda, Kashmir Ayurveda Saffron, Kashmir Ayurveda 1g Saffron, Buy Kashmir Ayurveda Saffron, Kashmir Ayurveda Online Store, मोगरा सैफ्रन, प्रीमियम कश्मीरी सैफ्रन, कश्मीरी लच्छा सैफ्रन, असली कश्मीरी केसर, शुद्ध कश्मीरी केसर, कश्मीरी मोंगरा केसर, ऑर्गेनिक केसर, असली केसर ऑनलाइन खरीदें, केसर ऑनलाइन खरीदें, कश्मीरी केसर की कीमत, 1 ग्राम केसर की कीमत, शुद्ध केसर की कीमत, असली केसर की पहचान, कश्मीर का असली केसर, मोंगरा केसर ऑनलाइन, पंपोर का असली केसर, कश्मीरी केसर खरीदें, सबसे अच्छा कश्मीरी केसर, Pure Shilajit, Organic Essential Oils, Ladakh Sea Buckthorn Juice';
 
+const MERCHANT_SHIPPING_DETAILS = {
+  '@type': 'OfferShippingDetails',
+  shippingRate: {
+    '@type': 'MonetaryAmount',
+    value: '0',
+    currency: 'INR',
+  },
+  shippingDestination: {
+    '@type': 'DefinedRegion',
+    addressCountry: 'IN',
+  },
+  deliveryTime: {
+    '@type': 'ShippingDeliveryTime',
+    handlingTime: {
+      '@type': 'QuantitativeValue',
+      minValue: 0,
+      maxValue: 1,
+      unitCode: 'DAY',
+    },
+    transitTime: {
+      '@type': 'QuantitativeValue',
+      minValue: 2,
+      maxValue: 5,
+      unitCode: 'DAY',
+    },
+  },
+};
+
+const MERCHANT_RETURN_POLICY = {
+  '@type': 'MerchantReturnPolicy',
+  applicableCountry: 'IN',
+  returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+  merchantReturnDays: 7,
+  returnMethod: 'https://schema.org/ReturnByMail',
+  returnFees: 'https://schema.org/FreeReturn',
+};
+
 function resolveRouteSeoPayload(req) {
   const origin = resolveSiteOrigin(req);
   const rawPath = (req.path || '/').replace(/\/+$/, '') || '/';
@@ -309,15 +346,25 @@ function resolveRouteSeoPayload(req) {
           description:
             'Cultivated on the mineral-rich Karewa alluvial terraces of Gundbal, Pampore, Kashmir Ayurveda Premium Kashmiri Saffron — Organic Grade-A1 Pampore Mongra Kesar (प्रीमियम कश्मीरी केसर और ऑर्गेनिक मोंगरा केसर) contains strictly 100% deep crimson stigma tips with zero yellow style fillers—unlike Lacha saffron. Available across 0.5g trial vials (₹419), 1 gram saffron price (₹749), 2 gram saffron price (₹1,390 / ₹695 per g), 5 gram collector tins (₹3,250), and 10 gram family reserve tins (₹6,290), every jar delivers authentic GI-tagged ISO-3632 Grade-A1 quality (>240 crocin strength) direct from Kashmir Valley. Enjoy organic Kashmiri kesar in warm milk, biryani, Kahwa tea, or maternal nutrition.\n\nKey Ayurvedic & Wellness Benefits\n\nMood & Emotional Balance: Rich in natural crocin and safranal known to lift mood and reduce stress.\nRadiant Skin & Glow: Potent antioxidants support clear, luminous complexion from within.\nSupports Memory & Eye Health: Crocin carotenoids help protect cellular vitality and focus.\nRestorative Sleep & Vitality: A warm saffron-milk nightcap promotes calm restfulness.',
           image: 'https://kashmirayurveda.in/product/pampore-grade-a1-mongra-saffron',
+          sku: product.sku,
           brand: {
             '@type': 'Brand',
             name: 'kashmir ayurveda',
           },
           offers: {
             '@type': 'Offer',
+            url: canonicalUrl,
             price: '419',
             priceCurrency: 'INR',
+            priceValidUntil,
             availability: 'https://schema.org/InStock',
+            itemCondition: 'https://schema.org/NewCondition',
+            shippingDetails: MERCHANT_SHIPPING_DETAILS,
+            hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
+            seller: {
+              '@type': 'Organization',
+              name: brandName,
+            },
           },
         });
       } else {
@@ -355,26 +402,8 @@ function resolveRouteSeoPayload(req) {
                   },
                 }
               : {}),
-            shippingDetails: {
-              '@type': 'OfferShippingDetails',
-              shippingRate: {
-                '@type': 'MonetaryAmount',
-                value: '0',
-                currency: 'INR',
-              },
-              shippingDestination: {
-                '@type': 'DefinedRegion',
-                addressCountry: 'IN',
-              },
-            },
-            hasMerchantReturnPolicy: {
-              '@type': 'MerchantReturnPolicy',
-              applicableCountry: 'IN',
-              returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-              merchantReturnDays: 7,
-              returnMethod: 'https://schema.org/ReturnByMail',
-              returnFees: 'https://schema.org/FreeReturn',
-            },
+            shippingDetails: MERCHANT_SHIPPING_DETAILS,
+            hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
             seller: {
               '@type': 'Organization',
               name: brandName,
@@ -565,20 +594,38 @@ function resolveRouteSeoPayload(req) {
         {
           '@type': 'Offer',
           name: 'Mogra Saffron — Grade-A1 Export (MOQ 20g / 20 Bottles)',
+          url: `${origin}/wholesale`,
           priceCurrency: 'INR',
           price: '6850',
+          priceValidUntil,
+          availability: 'https://schema.org/InStock',
+          itemCondition: 'https://schema.org/NewCondition',
+          shippingDetails: MERCHANT_SHIPPING_DETAILS,
+          hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
         },
         {
           '@type': 'Offer',
           name: 'Premium Kashmiri Saffron — Organic GI Pampore (MOQ 20g / 20 Bottles)',
+          url: `${origin}/wholesale`,
           priceCurrency: 'INR',
           price: '7100',
+          priceValidUntil,
+          availability: 'https://schema.org/InStock',
+          itemCondition: 'https://schema.org/NewCondition',
+          shippingDetails: MERCHANT_SHIPPING_DETAILS,
+          hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
         },
         {
           '@type': 'Offer',
           name: 'Kashmiri Lachha Saffron — Whole Pampore Filaments (MOQ 20g / 20 Bottles)',
+          url: `${origin}/wholesale`,
           priceCurrency: 'INR',
           price: '2550',
+          priceValidUntil,
+          availability: 'https://schema.org/InStock',
+          itemCondition: 'https://schema.org/NewCondition',
+          shippingDetails: MERCHANT_SHIPPING_DETAILS,
+          hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
         },
       ],
     });
@@ -635,26 +682,8 @@ function resolveRouteSeoPayload(req) {
           priceCurrency: 'INR',
           priceType: 'https://schema.org/StrikethroughPrice',
         },
-        shippingDetails: {
-          '@type': 'OfferShippingDetails',
-          shippingRate: {
-            '@type': 'MonetaryAmount',
-            value: '0',
-            currency: 'INR',
-          },
-          shippingDestination: {
-            '@type': 'DefinedRegion',
-            addressCountry: 'IN',
-          },
-        },
-        hasMerchantReturnPolicy: {
-          '@type': 'MerchantReturnPolicy',
-          applicableCountry: 'IN',
-          returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-          merchantReturnDays: 7,
-          returnMethod: 'https://schema.org/ReturnByMail',
-          returnFees: 'https://schema.org/FreeReturn',
-        },
+        shippingDetails: MERCHANT_SHIPPING_DETAILS,
+        hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
         seller: {
           '@type': 'Organization',
           name: 'Kashmir Ayurveda',
