@@ -16,8 +16,9 @@ export function ProductDetailPage() {
   const [searchParams] = useSearchParams();
   const mediaParam = searchParams.get('media');
   const navigate = useNavigate();
-  const { addToCart, wishlistIds, toggleWishlist, getProductReviews } = useStore();
-  const { lang, ui, tProduct } = useLanguage();
+  const { addToCart, wishlistIds, toggleWishlist, getProductReviews, products, categories, blogs } =
+    useStore();
+  const { lang, ui, tProduct, tCategory, tBlog } = useLanguage();
   const buyActionsRef = useRef<HTMLDivElement>(null);
   const [showMobileStickyBar, setShowMobileStickyBar] = useState(false);
 
@@ -113,6 +114,26 @@ export function ProductDetailPage() {
     () => (localized ? { ...localized, ratingAvg: liveRatingAvg } : null),
     [localized, liveRatingAvg]
   );
+
+  const internalLinkProducts = useMemo(() => {
+    if (!product) return [];
+    const others = products.filter((p) => p.isActive !== false && p.id !== product.id);
+    const sameCategory = others.filter((p) => p.categorySlug === product.categorySlug);
+    const newArrivals = others.filter(
+      (p) => p.categorySlug !== product.categorySlug && p.isNewArrival
+    );
+    const remaining = others.filter(
+      (p) => p.categorySlug !== product.categorySlug && !p.isNewArrival
+    );
+    return [...sameCategory, ...newArrivals, ...remaining].map(tProduct);
+  }, [products, product, tProduct]);
+
+  const localizedCategories = useMemo(
+    () => categories.filter((c) => c.isActive !== false).map(tCategory),
+    [categories, tCategory]
+  );
+
+  const localizedBlogs = useMemo(() => blogs.map(tBlog), [blogs, tBlog]);
 
   if (loading) {
     return (
@@ -745,12 +766,19 @@ export function ProductDetailPage() {
                           ? 'मोगरा सैफ्रन: 0.5g ₹419 · 1g ₹749 · 2g ₹1,390 · 5g ₹3,250 · 10g ₹6,290 | प्रीमियम कश्मीरी सैफ्रन: 0.5g ₹499 (नियमित ₹599) · 1g ₹789 · 2g ₹1,479 · 5g ₹3,450 | कश्मीरी लच्छा सैफ्रन: 2g ₹1,149 · 5g ₹2,750 · 10g ₹5,190। गुनगुने दूध या पानी में 3 रेशे भिगोएँ—असली केसर धीरे-धीरे सुनहरा रंग छोड़ता है।'
                           : 'Mogra Saffron (0.5g ₹419 – 10g ₹6,290) · Premium Kashmiri Saffron (From Rs. 499.00 / Regular Rs. 599.00 – 10g ₹6,590) · Kashmiri Lachha Saffron (2g ₹1,149 – 10g ₹5,190). Soak 3–4 strands in warm milk, biryani, or Kahwa and store airtight away from sunlight.'}
                       </p>
-                      <div className="flex flex-wrap gap-4 pt-1 font-semibold text-[#00796B]">
-                        <Link
-                          to="/kashmiri-saffron"
-                          className="hover:underline"
-                        >
+                      <div className="flex flex-wrap gap-x-4 gap-y-2 pt-1 font-semibold text-[#00796B]">
+                        {internalLinkProducts
+                          .filter((op) => op.categorySlug === 'kashmiri-saffron')
+                          .map((op) => (
+                            <Link key={op.id} to={`/product/${op.slug}`} className="hover:underline">
+                              {op.name} (₹{op.sellingPrice.toLocaleString('en-IN')}) →
+                            </Link>
+                          ))}
+                        <Link to="/kashmiri-saffron" className="hover:underline">
                           {lang === 'hi' ? 'मुख्य कश्मीरी केसर गाइड →' : 'Kashmiri Saffron Hub →'}
+                        </Link>
+                        <Link to="/wholesale" className="hover:underline">
+                          {lang === 'hi' ? 'होलसेल व थोक ऑर्डर (MOQ) →' : 'Bulk & Wholesale Saffron →'}
                         </Link>
                         <Link
                           to="/blog/health-benefits-of-kashmiri-mongra-saffron-and-price-per-gram"
@@ -767,18 +795,26 @@ export function ProductDetailPage() {
                       </div>
                     </div>
                   ) : (
-                    <div className="p-4 rounded-xl bg-[#F6F8F9] border border-[#DCE5E8] flex flex-wrap items-center justify-between gap-3 text-xs">
-                      <span className="font-semibold text-[#0F172A]">
+                    <div className="p-4 rounded-xl bg-[#F6F8F9] border border-[#DCE5E8] space-y-2.5 text-xs">
+                      <p className="font-semibold text-[#0F172A]">
                         {lang === 'hi'
-                          ? 'संबंधित शोध गाइड व श्रेणी देखें:'
-                          : 'Explore Related Research & Category Guides:'}
-                      </span>
-                      <div className="flex flex-wrap gap-4 font-semibold text-[#00796B]">
+                          ? 'संबंधित उत्पाद, श्रेणियाँ व आयुर्वेदिक शोध गाइड:'
+                          : 'Explore Related Formulations, Categories & Research Guides:'}
+                      </p>
+                      <div className="flex flex-wrap gap-x-4 gap-y-2 font-semibold text-[#00796B]">
+                        {internalLinkProducts.slice(0, 3).map((op) => (
+                          <Link key={op.id} to={`/product/${op.slug}`} className="hover:underline">
+                            {op.name} (₹{op.sellingPrice.toLocaleString('en-IN')}) →
+                          </Link>
+                        ))}
                         {product.categorySlug && (
                           <Link to={`/category/${product.categorySlug}`} className="hover:underline">
-                            {lang === 'hi' ? `${product.categoryName} संग्रह →` : `All ${product.categoryName} →`}
+                            {lang === 'hi' ? `${localized.categoryName} संग्रह →` : `All ${localized.categoryName} →`}
                           </Link>
                         )}
+                        <Link to="/kashmiri-saffron" className="hover:underline">
+                          {lang === 'hi' ? 'कश्मीरी केसर गाइड →' : 'Kashmiri Saffron Hub →'}
+                        </Link>
                         <Link
                           to={
                             product.categorySlug === 'natural-oils' || product.categorySlug === 'herbs-botanicals'
@@ -859,6 +895,106 @@ export function ProductDetailPage() {
           </div>
         </section>
       )}
+
+      {/* Comprehensive SEO Internal Linking Directory (Products, Categories, Pages & Research Blogs) */}
+      <section
+        aria-label={lang === 'hi' ? 'अन्य उत्पाद और मुख्य पेज लिंक' : 'Explore More Products, Pages & Guides'}
+        className="cv-auto mt-14 pt-10 border-t border-[#DCE5E8] space-y-8"
+      >
+        <div className="bg-white border border-[#DCE5E8] rounded-xl p-6 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EEF4F3] pb-4">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00796B]">
+                {lang === 'hi' ? 'संपूर्ण कश्मीर आयुर्वेद संग्रह' : 'Kashmir Ayurveda Internal Catalog'}
+              </p>
+              <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#0F172A] mt-0.5">
+                {lang === 'hi'
+                  ? 'अन्य शुद्ध उत्पाद, श्रेणियाँ व शोध पेज देखें'
+                  : 'Explore More Formulations, Categories & Research Pages'}
+              </h2>
+            </div>
+            <div className="flex flex-wrap gap-3 text-xs font-semibold text-[#00796B]">
+              <Link to="/shop" className="hover:underline">
+                {lang === 'hi' ? 'सभी उत्पाद देखें →' : 'All Products →'}
+              </Link>
+              <Link to="/kashmiri-saffron" className="hover:underline">
+                {lang === 'hi' ? 'कश्मीरी केसर पेज →' : 'Kashmiri Saffron Hub →'}
+              </Link>
+              <Link to="/wholesale" className="hover:underline">
+                {lang === 'hi' ? 'होलसेल (MOQ) →' : 'Wholesale →'}
+              </Link>
+            </div>
+          </div>
+
+          {/* 1. Direct Links to Other Active Products */}
+          {internalLinkProducts.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#475569]">
+                {lang === 'hi' ? 'अन्य लोकप्रिय व नए उत्पाद:' : 'Other Pure Formulations & New Launches:'}
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                {internalLinkProducts.map((op) => (
+                  <Link
+                    key={op.id}
+                    to={`/product/${op.slug}`}
+                    className="px-3 py-2.5 rounded-lg bg-[#F6F8F9] border border-[#DCE5E8] hover:border-[#00796B] text-xs text-[#0F172A] hover:text-[#00796B] transition-colors flex items-center justify-between gap-2"
+                  >
+                    <span className="truncate font-medium">{op.name}</span>
+                    <span className="text-[11px] font-semibold text-[#00796B] shrink-0">
+                      ₹{op.sellingPrice.toLocaleString('en-IN')}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 2. Categories & Important Store Pages */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-[#EEF4F3]">
+            <div className="space-y-2.5">
+              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#475569]">
+                {lang === 'hi' ? 'श्रेणी के अनुसार उत्पाद देखें:' : 'Browse by Wellness Category:'}
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {localizedCategories.map((cat) => (
+                  <Link
+                    key={cat.id}
+                    to={`/category/${cat.slug}`}
+                    className="px-3 py-1.5 rounded-lg bg-[#F6F8F9] border border-[#DCE5E8] hover:border-[#00796B] text-xs font-medium text-[#0F172A] hover:text-[#00796B] transition-colors"
+                  >
+                    {cat.name}
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#475569]">
+                {lang === 'hi' ? 'मुख्य पेज और शोध ब्लॉग:' : 'Storefront Pages & Botanical Research Guides:'}
+              </h3>
+              <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-semibold text-[#00796B]">
+                <Link to="/about" className="hover:underline">
+                  {lang === 'hi' ? 'हमारी पाम्पोर विरासत' : 'Our Pampore Heritage'}
+                </Link>
+                <Link to="/faq" className="hover:underline">
+                  {lang === 'hi' ? 'शुद्धता व डिलीवरी FAQs' : 'Purity & Shipping FAQs'}
+                </Link>
+                <Link to="/contact" className="hover:underline">
+                  {lang === 'hi' ? 'संपर्क करें' : 'Contact Us'}
+                </Link>
+                <Link to="/blog" className="hover:underline">
+                  {lang === 'hi' ? 'आयुर्वेदिक ब्लॉग' : 'Ayurveda Blog'}
+                </Link>
+                {localizedBlogs.map((post) => (
+                  <Link key={post.id} to={`/blog/${post.slug}`} className="hover:underline">
+                    {post.title} →
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Compact Mobile Sticky Bottom Buy Bar (appears cleanly after scrolling past primary CTA) */}
       {showMobileStickyBar && (
