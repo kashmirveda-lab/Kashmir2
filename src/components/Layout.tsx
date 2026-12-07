@@ -472,6 +472,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </h4>
               <ul className="space-y-3 text-sm text-[#EEF4F3]/75">
                 <li>
+                  <Link to="/kashmiri-saffron" className="hover:text-white transition-colors">
+                    {lang === 'hi' ? 'पम्पोर कश्मीरी केसर गाइड' : 'Pure Kashmiri Saffron'}
+                  </Link>
+                </li>
+                <li>
                   <Link to="/about" className="hover:text-white transition-colors">
                     {ui.footer.aboutUs}
                   </Link>

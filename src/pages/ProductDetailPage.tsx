@@ -309,6 +309,9 @@ export function ProductDetailPage() {
 
             <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#0F172A] mt-2 leading-tight [text-wrap:balance]">
               {localized.name}
+              {product.id === 'prod_mongra_saffron' && currentVariant?.weight && (
+                <span className="text-[#00796B] font-medium"> · {currentVariant.weight}</span>
+              )}
             </h1>
 
             {/* Minimalist Star-Rating & Social Proof Strip */}
@@ -561,22 +564,164 @@ export function ProductDetailPage() {
             <div className="pt-4 text-sm text-[#475569] leading-relaxed space-y-4">
               {activeTab === 'description' && (
                 <>
-                  <p>{localized.description}</p>
-                  {(localized.benefits?.length ?? 0) > 0 && (
-                    <div className="p-4 rounded-xl bg-[#F6F8F9] border border-[#DCE5E8] space-y-2.5">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-[#0F172A]">
-                        {ui.product.keyBenefitsTitle}
-                      </p>
-                      <ul className="space-y-2 text-xs text-[#0F172A]">
-                        {localized.benefits!.map((b, idx) => (
-                          <li key={idx} className="flex items-start gap-2 leading-relaxed">
+                  <p className="text-[#334155] leading-relaxed">{localized.description}</p>
+
+                  {product.id === 'prod_mongra_saffron' && (
+                    <div className="space-y-4 pt-1">
+                      <section className="p-4 rounded-xl bg-[#F6F8F9] border border-[#DCE5E8] space-y-2">
+                        <h2 className="font-display text-base sm:text-lg font-semibold text-[#0F172A]">
+                          {lang === 'hi'
+                            ? '1. केसर की 100% शुद्धता और ग्रेड-A1 मोंगरा गुणवत्ता'
+                            : '1. 100% Purity & ISO-3632 Grade-A1 Mongra Quality'}
+                        </h2>
+                        <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+                          {lang === 'hi'
+                            ? 'हमारा कश्मीरी मोंगरा सैफ्रन (Kashmiri Mongra Saffron) केसर के फूल (Crocus sativus L.) का केवल सबसे शुद्ध और गहरे लाल रंग का ऊपरी हिस्सा (स्टिग्मा टिप) है। लच्छा केसर के विपरीत इसमें कोई पीला या सफेद डंठल नहीं मिलाया जाता। प्रत्येक बैच ISO-3632 ग्रेड-I मानकों पर खरा उतरता है (क्रोसिन > 240 रंग क्षमता, उच्च सैफ्रानल सुगंध और पिक्रोक्रोसिन स्वाद) — बिना किसी कृत्रिम रंग, केमिकल या प्रिज़र्वेटिव के।'
+                            : 'Unlike Lacha saffron, which retains yellow-white style stems, our Kashmiri Mongra Saffron uses strictly the 100% pure deep crimson stigma tips of Crocus sativus L. Every harvest batch is ISO-3632 Grade-I lab verified (>240 crocin coloring strength, rich safranal aroma, and balanced picrocrocin) with zero synthetic dyes, mineral oil coating, or fillers.'}
+                        </p>
+                      </section>
+
+                      <section className="p-4 rounded-xl bg-[#F6F8F9] border border-[#DCE5E8] space-y-2">
+                        <h2 className="font-display text-base sm:text-lg font-semibold text-[#0F172A]">
+                          {lang === 'hi'
+                            ? '2. भौगोलिक मूल: गुंदबल, पाम्पोर (कश्मीर केसर की पावन भूमि)'
+                            : '2. Geographic Origin: Karewa Terraces of Gundbal, Pampore'}
+                        </h2>
+                        <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+                          {lang === 'hi'
+                            ? 'जम्मू और कश्मीर के पुलवामा ज़िले में स्थित पाम्पोर (Pampore) को "भारत के केसर शहर" के रूप में जाना जाता है। लगभग 1,600 मीटर की ऊँचाई पर स्थित गुंदबल की खनिज-संपन्न करेवा जलोढ़ मिट्टी, हिमालय की ताज़ा हवा और अक्टूबर–नवंबर की ठंडी सुबह केसर के रेशों को विश्व स्तर की औषधीय शक्ति व सुगंध देती हैं। यह GI-टैग (Geographical Indication) प्राप्त फसल भोर के समय हाथ से तोड़ी जाती है और प्राकृतिक रूप से सुखाई जाती है।'
+                            : 'Hand-harvested at dawn in Gundbal, Pampore—India’s GI-tagged Saffron Town in Kashmir Valley—our flowers grow on mineral-rich Karewa alluvial plateaus at 1,600 meters elevation. The crisp autumn microclimate and snow-fed loamy soil naturally concentrate crocin and safranal levels far beyond imported grades, preserving authentic farm-to-jar traceability.'}
+                        </p>
+                      </section>
+
+                      <section className="p-4 rounded-xl bg-[#F6F8F9] border border-[#DCE5E8] space-y-2">
+                        <h2 className="font-display text-base sm:text-lg font-semibold text-[#0F172A]">
+                          {lang === 'hi'
+                            ? '3. उपलब्ध वजन (0.5g–10g) व असली केसर की पहचान'
+                            : '3. Available Pack Weights (0.5g–10g) & Purity Test'}
+                        </h2>
+                        <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+                          {lang === 'hi'
+                            ? 'आपकी आवश्यकता अनुसार यह शुद्ध कश्मीरी मोंगरा सैफ्रन एयरटाइट UV-सुरक्षित कांच की शीशी और कलेक्टर टिन में उपलब्ध है: 0.5 ग्राम ट्रायल पैक (₹419), 1 ग्राम जार (₹749), 2 ग्राम जार (₹1,390), 5 ग्राम कलेक्टर टिन (₹3,250) और 10 ग्राम फैमिली पैक (₹6,290)। शुद्धता जांचने के लिए 3–4 रेशे गुनगुने दूध या पानी में भिगोएँ—असली पम्पोर केसर तुरंत रंग नहीं छोड़ता, बल्कि 10–15 मिनट में धीरे-धीरे गहरा सुनहरा रंग देता है और रेशे लाल ही रहते हैं।'
+                            : 'Available in UV-shielded airtight glass jars and collector tins: 0.5g Trial Vial (₹419), 1g Apothecary Jar (₹749), 2g Apothecary Jar (₹1,390 / ₹695 per g), 5g Collector Tin (₹3,250), and 10g Family Reserve Tin (₹6,290). To test purity at home, steep 3–4 threads in warm milk or water: genuine Pampore Mongra saffron releases a rich golden-amber infusion gradually over 10–15 minutes while the filaments remain deep red.'}
+                        </p>
+                      </section>
+
+                      <section className="p-4 rounded-xl bg-[#F6F8F9] border border-[#DCE5E8] space-y-2.5">
+                        <h2 className="font-display text-base sm:text-lg font-semibold text-[#0F172A]">
+                          {lang === 'hi'
+                            ? '4. कश्मीरी मोंगरा सैफ्रन के खास स्वास्थ्य और आयुर्वेदिक लाभ'
+                            : '4. Key Health & Ayurvedic Benefits of Kashmiri Mongra Saffron'}
+                        </h2>
+                        <ul className="space-y-2 text-xs sm:text-sm text-[#0F172A]">
+                          <li className="flex items-start gap-2 leading-relaxed">
                             <Check className="w-4 h-4 text-[#00796B] shrink-0 mt-0.5" />
-                            <span>{b}</span>
+                            <span>
+                              {lang === 'hi'
+                                ? 'मूड संतुलन, तनाव मुक्ति और गहरी नींद: प्राकृतिक क्रोसिन और सैफ्रानल मानसिक शांति बढ़ाते हैं और रात को गुनगुने केसर दूध के साथ गहरी नींद में मदद करते हैं।'
+                                : 'Mood Balance, Stress Relief & Restorative Sleep: Natural crocin and safranal soothe daily stress and encourage calm sleep when steeped in warm evening milk.'}
+                            </span>
                           </li>
-                        ))}
-                      </ul>
+                          <li className="flex items-start gap-2 leading-relaxed">
+                            <Check className="w-4 h-4 text-[#00796B] shrink-0 mt-0.5" />
+                            <span>
+                              {lang === 'hi'
+                                ? 'चमकदार त्वचा और प्राकृतिक निखार: शक्तिशाली कैरोटीनॉयड एंटीऑक्सीडेंट्स त्वचा की रंगत निखारते हैं और अंदर से पोषण देते हैं।'
+                                : 'Radiant Skin & Antioxidant Protection: Bioactive carotenoids combat oxidative stress to support a clear, luminous complexion from within.'}
+                            </span>
+                          </li>
+                          <li className="flex items-start gap-2 leading-relaxed">
+                            <Check className="w-4 h-4 text-[#00796B] shrink-0 mt-0.5" />
+                            <span>
+                              {lang === 'hi'
+                                ? 'मातृ पोषण व महिलाओं का स्वास्थ्य: गर्भावस्था व प्रसवोत्तर देखभाल में पाचन, ऊर्जा और समग्र कल्याण के लिए आयुर्वेद में पारंपरिक रूप से उपयोगी (चिकित्सक की सलाह अनुसार)।'
+                                : 'Maternal Nutrition & Women’s Vitality: Traditionally cherished in Ayurveda during motherhood for gentle digestion, balanced vitality, and comfort (with physician guidance).'}
+                            </span>
+                          </li>
+                          <li className="flex items-start gap-2 leading-relaxed">
+                            <Check className="w-4 h-4 text-[#00796B] shrink-0 mt-0.5" />
+                            <span>
+                              {lang === 'hi'
+                                ? 'स्मरण शक्ति, आंखों की रोशनी और हृदय स्वास्थ्य: क्रोसिन और क्रोसेटिन कोशिकाओं की सुरक्षा कर एकाग्रता, दृष्टि और रोग-प्रतिरोधक क्षमता को सहारा देते हैं।'
+                                : 'Memory, Vision & Cardiovascular Support: Potent crocin and crocetin nutrients help protect retinal cells, mental focus, and seasonal immunity.'}
+                            </span>
+                          </li>
+                        </ul>
+                      </section>
                     </div>
                   )}
+
+                  {product.id !== 'prod_mongra_saffron' && (
+                    <div className="space-y-4 pt-1">
+                      <section className="p-4 rounded-xl bg-[#F6F8F9] border border-[#DCE5E8] space-y-2">
+                        <h2 className="font-display text-base sm:text-lg font-semibold text-[#0F172A]">
+                          {lang === 'hi'
+                            ? `1. ${localized.name} की शुद्धता व उत्पत्ति स्थान`
+                            : `1. Purity, Sourcing & Regional Origin`}
+                        </h2>
+                        <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+                          {localized.shortDescription}{' '}
+                          {localized.specifications.length > 0
+                            ? localized.specifications.map((s) => `${s.key}: ${s.value}`).join(' · ')
+                            : lang === 'hi'
+                            ? 'कश्मीर आयुर्वेद, गुंदबल (पाम्पोर) द्वारा लैब-परीक्षित व सीधे स्रोत से पैक किया गया।'
+                            : 'Lab-verified and small-batch packed by Kashmir Ayurveda in Gundbal, Pampore, Jammu & Kashmir.'}
+                        </p>
+                      </section>
+
+                      <section className="p-4 rounded-xl bg-[#F6F8F9] border border-[#DCE5E8] space-y-2">
+                        <h2 className="font-display text-base sm:text-lg font-semibold text-[#0F172A]">
+                          {lang === 'hi'
+                            ? '2. सामग्री, उपलब्ध वजन व पैक विकल्प'
+                            : '2. Ingredients & Available Pack Weights'}
+                        </h2>
+                        <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+                          <span className="font-semibold text-[#0F172A]">
+                            {lang === 'hi' ? 'मुख्य सामग्री: ' : 'Composition: '}
+                          </span>
+                          {localized.ingredients}
+                          {product.variants.length > 0 && (
+                            <>
+                              {' — '}
+                              {lang === 'hi' ? 'उपलब्ध पैक: ' : 'Available packs: '}
+                              {product.variants
+                                .map((v) => `${v.label} (₹${v.sellingPrice.toLocaleString('en-IN')})`)
+                                .join(', ')}
+                              .
+                            </>
+                          )}
+                        </p>
+                      </section>
+
+                      <section className="p-4 rounded-xl bg-[#F6F8F9] border border-[#DCE5E8] space-y-2">
+                        <h2 className="font-display text-base sm:text-lg font-semibold text-[#0F172A]">
+                          {lang === 'hi'
+                            ? '3. उपयोग की सही विधि व दैनिक सेवन'
+                            : '3. How to Use & Daily Wellness Ritual'}
+                        </h2>
+                        <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+                          {localized.usageInstructions}
+                        </p>
+                      </section>
+
+                      {(localized.benefits?.length ?? 0) > 0 && (
+                        <section className="p-4 rounded-xl bg-[#F6F8F9] border border-[#DCE5E8] space-y-2.5">
+                          <h2 className="font-display text-base sm:text-lg font-semibold text-[#0F172A]">
+                            {lang === 'hi' ? `4. ${ui.product.keyBenefitsTitle}` : `4. ${ui.product.keyBenefitsTitle}`}
+                          </h2>
+                          <ul className="space-y-2 text-xs sm:text-sm text-[#0F172A]">
+                            {localized.benefits!.map((b, idx) => (
+                              <li key={idx} className="flex items-start gap-2 leading-relaxed">
+                                <Check className="w-4 h-4 text-[#00796B] shrink-0 mt-0.5" />
+                                <span>{b}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </section>
+                      )}
+                    </div>
+                  )}
+
                   {localized.specifications.length > 0 && (
                     <dl className="divide-y divide-[#EEF4F3] border-t border-[#EEF4F3]">
                       {localized.specifications.map((spec) => (
@@ -587,19 +732,26 @@ export function ProductDetailPage() {
                       ))}
                     </dl>
                   )}
-                  {product.categorySlug === 'kashmiri-saffron' && (
+
+                  {product.categorySlug === 'kashmiri-saffron' ? (
                     <div className="p-4 rounded-xl bg-[#F6F8F9] border border-[#DCE5E8] space-y-3 text-xs text-[#475569]">
                       <p className="font-semibold text-[#0F172A]">
                         {lang === 'hi'
-                          ? 'प्रीमियम कश्मीरी केसर की कीमत (0.5g–10g) व असली केसर की पहचान'
-                          : 'Authentic Pampore Saffron Price Breakdown (0.5g–10g) & Purity Checklist'}
+                          ? '3 प्रमाणित कश्मीरी केसर ग्रेड (0.5g–10g) व असली केसर की पहचान'
+                          : 'Our 3 Authentic Pampore Saffron Grades (0.5g–10g) & Purity Checklist'}
                       </p>
                       <p className="leading-relaxed">
                         {lang === 'hi'
-                          ? 'मोंगरा केसर: 0.5g ट्रायल पैक ₹419 · 1 ग्राम ₹749 · 2 ग्राम ₹1,390 (₹695/ग्राम) · 5 ग्राम ₹3,250 · 10 ग्राम ₹6,290। साबुत लच्छा केसर (₹1,149 से), रॉयल रिज़र्व गोल्ड टिन (₹849 से) और मातृ देखभाल केसर + पीतल चम्मच (₹799 से) भी उपलब्ध हैं। गुनगुने दूध या पानी में 3 रेशे भिगोएँ—असली केसर धीरे-धीरे सुनहरा रंग छोड़ता है।'
-                          : 'Grade-A1 Mongra Saffron: 0.5g Trial ₹419 · 1g ₹749 · 2g ₹1,390 (₹695/g) · 5g ₹3,250 · 10g ₹6,290. Also explore Whole Pampore Lacha Kesar (from ₹1,149), Royal Reserve Gold Tin (from ₹849), and Maternal Kesar + Brass Spoon (from ₹799). Soak 3–4 strands in warm milk, biryani, or Kahwa and store airtight away from sunlight.'}
+                          ? 'मोगरा सैफ्रन: 0.5g ₹419 · 1g ₹749 · 2g ₹1,390 · 5g ₹3,250 · 10g ₹6,290 | प्रीमियम कश्मीरी सैफ्रन: 0.5g ₹499 (नियमित ₹599) · 1g ₹789 · 2g ₹1,479 · 5g ₹3,450 | कश्मीरी लच्छा सैफ्रन: 2g ₹1,149 · 5g ₹2,750 · 10g ₹5,190। गुनगुने दूध या पानी में 3 रेशे भिगोएँ—असली केसर धीरे-धीरे सुनहरा रंग छोड़ता है।'
+                          : 'Mogra Saffron (0.5g ₹419 – 10g ₹6,290) · Premium Kashmiri Saffron (From Rs. 499.00 / Regular Rs. 599.00 – 10g ₹6,590) · Kashmiri Lachha Saffron (2g ₹1,149 – 10g ₹5,190). Soak 3–4 strands in warm milk, biryani, or Kahwa and store airtight away from sunlight.'}
                       </p>
                       <div className="flex flex-wrap gap-4 pt-1 font-semibold text-[#00796B]">
+                        <Link
+                          to="/kashmiri-saffron"
+                          className="hover:underline"
+                        >
+                          {lang === 'hi' ? 'मुख्य कश्मीरी केसर गाइड →' : 'Kashmiri Saffron Hub →'}
+                        </Link>
                         <Link
                           to="/blog/health-benefits-of-kashmiri-mongra-saffron-and-price-per-gram"
                           className="hover:underline"
@@ -611,6 +763,33 @@ export function ProductDetailPage() {
                           className="hover:underline"
                         >
                           {lang === 'hi' ? 'असली बनाम नकली केसर पहचान →' : 'Original vs Fake Saffron Test →'}
+                        </Link>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="p-4 rounded-xl bg-[#F6F8F9] border border-[#DCE5E8] flex flex-wrap items-center justify-between gap-3 text-xs">
+                      <span className="font-semibold text-[#0F172A]">
+                        {lang === 'hi'
+                          ? 'संबंधित शोध गाइड व श्रेणी देखें:'
+                          : 'Explore Related Research & Category Guides:'}
+                      </span>
+                      <div className="flex flex-wrap gap-4 font-semibold text-[#00796B]">
+                        {product.categorySlug && (
+                          <Link to={`/category/${product.categorySlug}`} className="hover:underline">
+                            {lang === 'hi' ? `${product.categoryName} संग्रह →` : `All ${product.categoryName} →`}
+                          </Link>
+                        )}
+                        <Link
+                          to={
+                            product.categorySlug === 'natural-oils' || product.categorySlug === 'herbs-botanicals'
+                              ? '/blog/organic-kashmiri-essential-oils-lavender-badam-walnut-guide'
+                              : product.categorySlug === 'sea-buckthorn' || product.categorySlug === 'himalayan-shilajit'
+                              ? '/blog/ladakh-sea-buckthorn-juice-and-himalayan-shilajit-benefits'
+                              : '/blog/health-benefits-of-kashmiri-mongra-saffron-and-price-per-gram'
+                          }
+                          className="hover:underline"
+                        >
+                          {lang === 'hi' ? 'आयुर्वेदिक शोध गाइड पढ़ें →' : 'Read Botanical Guide →'}
                         </Link>
                       </div>
                     </div>

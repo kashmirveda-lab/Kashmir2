@@ -201,7 +201,7 @@ export function WellnessCombosSection() {
   const companionCombos = products.filter(
     (p) =>
       p.id === 'prod_kashmiri_kehwa_immunity_duo' ||
-      p.id === 'prod_saffron_ritual_box'
+      p.id === 'prod_mongra_saffron'
   );
 
   const activeView = COMBO_GALLERY[activeViewIdx] || COMBO_GALLERY[0];

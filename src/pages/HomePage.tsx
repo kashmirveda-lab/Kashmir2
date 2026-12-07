@@ -108,7 +108,7 @@ function SafeEditorialImage({
 
 export function HomePage() {
   const { settings, categories, banners, products, reviews, videos, loadingStore } = useStore();
-  const { lang, ui, tCategory } = useLanguage();
+  const { lang, ui, tCategory, tProduct } = useLanguage();
   const [activeShelf, setActiveShelf] = useState<'bestseller' | 'featured' | 'new' | 'offer'>(
     'bestseller'
   );
@@ -906,6 +906,40 @@ export function HomePage() {
               </div>
             </div>
 
+            {/* Direct Product & New Arrival Internal Links Directory */}
+            <div className="pt-5 border-t border-[#EEF4F3] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#0F172A]">
+                  {lang === 'hi'
+                    ? 'सभी शुद्ध उत्पादों और नए लॉन्च के डायरेक्ट लिंक:'
+                    : 'Direct Links to All Pure Formulations & New Launches:'}
+                </h3>
+                <Link
+                  to="/kashmiri-saffron"
+                  className="text-xs font-semibold text-[#00796B] hover:underline inline-flex items-center gap-1"
+                >
+                  {lang === 'hi' ? 'कश्मीरी केसर गाइड हब →' : 'Kashmiri Saffron Hub →'}
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                {products.filter((p) => p.isActive !== false).map((rawProd) => {
+                  const lp = tProduct(rawProd);
+                  return (
+                    <Link
+                      key={rawProd.id}
+                      to={`/product/${rawProd.slug}`}
+                      className="px-3 py-2 rounded-lg bg-[#F6F8F9] border border-[#DCE5E8] hover:border-[#00796B] text-xs text-[#0F172A] hover:text-[#00796B] transition-colors flex items-center justify-between gap-2"
+                    >
+                      <span className="truncate font-medium">{lp.name}</span>
+                      <span className="text-[11px] font-semibold text-[#00796B] shrink-0">
+                        ₹{rawProd.sellingPrice.toLocaleString('en-IN')}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Research & Editorial Backlink Guides Strip */}
             <div className="pt-4 border-t border-[#EEF4F3] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#64748B]">
@@ -935,6 +969,14 @@ export function HomePage() {
                   {lang === 'hi'
                     ? 'ऑर्गेनिक एसेंशियल ऑयल्स गाइड →'
                     : 'Organic Kashmiri Essential Oils Guide →'}
+                </Link>
+                <Link
+                  to="/blog/ladakh-sea-buckthorn-juice-and-himalayan-shilajit-benefits"
+                  className="hover:underline"
+                >
+                  {lang === 'hi'
+                    ? 'लद्दाख सी बकथॉर्न व शिलाजीत गाइड →'
+                    : 'Ladakh Sea Buckthorn & Shilajit Guide →'}
                 </Link>
               </div>
             </div>

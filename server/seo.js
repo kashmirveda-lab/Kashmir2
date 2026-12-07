@@ -149,6 +149,7 @@ export function buildSitemapXml(origin) {
 
   const staticRoutes = [
     { path: '/', changefreq: 'daily', priority: '1.0' },
+    { path: '/kashmiri-saffron', changefreq: 'daily', priority: '0.98' },
     { path: '/shop', changefreq: 'daily', priority: '0.95' },
     { path: '/about', changefreq: 'monthly', priority: '0.7' },
     { path: '/blog', changefreq: 'weekly', priority: '0.75' },
@@ -235,7 +236,7 @@ export function buildSitemapXml(origin) {
 }
 
 const DEFAULT_KEYWORDS =
-  'Kashmiri Saffron, Pure Kashmiri Saffron, Original Kashmiri Saffron, Kashmiri Mongra Saffron, Pure Kashmiri Kesar, Original Kashmiri Kesar, Premium Kashmiri Saffron, Authentic Kashmiri Saffron, Best Kashmiri Saffron, Kashmir Saffron, Kashmir Kesar, Pure Saffron, Original Saffron, Premium Saffron, Best Saffron in India, Buy Kashmiri Saffron Online, Buy Pure Kashmiri Saffron, Buy Original Kashmiri Kesar Online, Buy Mongra Saffron Online, Buy Pure Saffron Online, Buy Premium Saffron Online, Kashmiri Saffron Online Shopping, Kesar Online Shopping, Order Kashmiri Saffron, Online Saffron Store India, Best Place to Buy Saffron, Buy Authentic Kashmiri Kesar, Buy Pampore Saffron Online, Pure Kesar Online India, Pure Mongra Saffron, Original Mongra Kesar, Premium Mongra Saffron, Mongra Kesar Online, Buy Mongra Kesar, Mongra Saffron Price, Mongra Kesar Price, Mongra Saffron 1 Gram, Kashmiri Mongra Kesar, Best Mongra Saffron, Authentic Mongra Saffron, Mongra Saffron India, Kashmiri Saffron Price, Saffron Price in India, Kesar Price in India, 1 Gram Saffron Price, 1 Gram Kashmiri Saffron Price, 2 Gram Saffron Price, 5 Gram Saffron Price, Pure Saffron Price Per Gram, Original Kesar Price, Mongra Kesar Price in India, Kashmir Saffron Rate, Saffron Cost Per Gram, Pampore Saffron, Pampore Kashmiri Saffron, Pampore Mongra Saffron, Pampore Kesar, Kashmir Valley Saffron, Benefits of Kashmiri Saffron, Saffron Uses, How to Use Saffron, How to Identify Pure Saffron, How to Check Saffron Purity, Original vs Fake Saffron, Types of Kashmiri Saffron, Mongra vs Lacha Saffron, How to Store Saffron, Saffron for Cooking, Saffron in Milk, Kashmir Ayurveda, Kashmir Ayurveda Saffron, Kashmir Ayurveda 1g Saffron, Buy Kashmir Ayurveda Saffron, Kashmir Ayurveda Online Store, असली कश्मीरी केसर, शुद्ध कश्मीरी केसर, कश्मीरी मोंगरा केसर, असली केसर ऑनलाइन खरीदें, केसर ऑनलाइन खरीदें, कश्मीरी केसर की कीमत, 1 ग्राम केसर की कीमत, शुद्ध केसर की कीमत, असली केसर की पहचान, कश्मीर का असली केसर, प्रीमियम कश्मीरी केसर, मोंगरा केसर ऑनलाइन, पंपोर का असली केसर, कश्मीरी केसर खरीदें, सबसे अच्छा कश्मीरी केसर, Pure Shilajit, Organic Essential Oils, Ladakh Sea Buckthorn Juice';
+  'Mogra Saffron, Kashmiri Mongra Saffron, Premium Kashmiri Saffron, Kashmiri Lachha Saffron, Pure Kashmiri Saffron, Original Kashmiri Saffron, Pure Kashmiri Kesar, Original Kashmiri Kesar, Authentic Kashmiri Saffron, Best Kashmiri Saffron, Kashmir Saffron, Kashmir Kesar, Pure Saffron, Original Saffron, Premium Saffron, Best Saffron in India, Buy Kashmiri Saffron Online, Buy Pure Kashmiri Saffron, Buy Original Kashmiri Kesar Online, Buy Mongra Saffron Online, Buy Pure Saffron Online, Buy Premium Saffron Online, Kashmiri Saffron Online Shopping, Kesar Online Shopping, Order Kashmiri Saffron, Online Saffron Store India, Best Place to Buy Saffron, Buy Authentic Kashmiri Kesar, Buy Pampore Saffron Online, Pure Kesar Online India, Pure Mongra Saffron, Original Mongra Kesar, Premium Mongra Saffron, Mongra Kesar Online, Buy Mongra Kesar, Mongra Saffron Price, Mongra Kesar Price, Mongra Saffron 1 Gram, Kashmiri Mongra Kesar, Best Mongra Saffron, Authentic Mongra Saffron, Mongra Saffron India, Kashmiri Saffron Price, Saffron Price in India, Kesar Price in India, 1 Gram Saffron Price, 1 Gram Kashmiri Saffron Price, 2 Gram Saffron Price, 5 Gram Saffron Price, Pure Saffron Price Per Gram, Original Kesar Price, Mongra Kesar Price in India, Kashmir Saffron Rate, Saffron Cost Per Gram, Pampore Saffron, Pampore Kashmiri Saffron, Pampore Mongra Saffron, Pampore Kesar, Kashmir Valley Saffron, Organic Premium Kashmiri Saffron, Organic Mogra Kashmiri Saffron, Pure Red Fresh Saffron, Kashmiri GI Tag Saffron, Natural Kashmiri Saffron, Pure Kesari, Half Cut Saffron, Super Negin Saffron, Royal Reserve Mongra Saffron, Benefits of Kashmiri Saffron, Saffron Uses, How to Use Saffron, How to Identify Pure Saffron, How to Check Saffron Purity, Original vs Fake Saffron, Types of Kashmiri Saffron, Mongra vs Lacha Saffron, How to Store Saffron, Saffron for Cooking, Saffron in Milk, Kashmir Ayurveda, Kashmir Ayurveda Saffron, Kashmir Ayurveda 1g Saffron, Buy Kashmir Ayurveda Saffron, Kashmir Ayurveda Online Store, मोगरा सैफ्रन, प्रीमियम कश्मीरी सैफ्रन, कश्मीरी लच्छा सैफ्रन, असली कश्मीरी केसर, शुद्ध कश्मीरी केसर, कश्मीरी मोंगरा केसर, ऑर्गेनिक केसर, असली केसर ऑनलाइन खरीदें, केसर ऑनलाइन खरीदें, कश्मीरी केसर की कीमत, 1 ग्राम केसर की कीमत, शुद्ध केसर की कीमत, असली केसर की पहचान, कश्मीर का असली केसर, मोंगरा केसर ऑनलाइन, पंपोर का असली केसर, कश्मीरी केसर खरीदें, सबसे अच्छा कश्मीरी केसर, Pure Shilajit, Organic Essential Oils, Ladakh Sea Buckthorn Juice';
 
 function resolveRouteSeoPayload(req) {
   const origin = resolveSiteOrigin(req);
@@ -337,13 +338,43 @@ function resolveRouteSeoPayload(req) {
             '@type': 'Offer',
             url: canonicalUrl,
             priceCurrency: 'INR',
-            price: String(product.sellingPrice),
+            price: Number(product.sellingPrice).toFixed(2),
             priceValidUntil,
             availability:
               product.stockQuantity > 0
                 ? 'https://schema.org/InStock'
                 : 'https://schema.org/OutOfStock',
             itemCondition: 'https://schema.org/NewCondition',
+            ...(product.mrp > product.sellingPrice
+              ? {
+                  priceSpecification: {
+                    '@type': 'UnitPriceSpecification',
+                    price: Number(product.mrp).toFixed(2),
+                    priceCurrency: 'INR',
+                    priceType: 'https://schema.org/StrikethroughPrice',
+                  },
+                }
+              : {}),
+            shippingDetails: {
+              '@type': 'OfferShippingDetails',
+              shippingRate: {
+                '@type': 'MonetaryAmount',
+                value: '0',
+                currency: 'INR',
+              },
+              shippingDestination: {
+                '@type': 'DefinedRegion',
+                addressCountry: 'IN',
+              },
+            },
+            hasMerchantReturnPolicy: {
+              '@type': 'MerchantReturnPolicy',
+              applicableCountry: 'IN',
+              returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+              merchantReturnDays: 7,
+              returnMethod: 'https://schema.org/ReturnByMail',
+              returnFees: 'https://schema.org/FreeReturn',
+            },
             seller: {
               '@type': 'Organization',
               name: brandName,
@@ -519,9 +550,171 @@ function resolveRouteSeoPayload(req) {
     description =
       'Meet the saffron farmers, mountain honey beekeepers, and Ladakh sea buckthorn harvesters behind Kashmir Ayurveda in Gundbal, Pampore (191103).';
   } else if (rawPath === '/wholesale') {
-    title = `Wholesale GI-Tagged Kashmiri Saffron, Sea Buckthorn & Bulk Oils | ${brandName}`;
+    title = 'Wholesale Kashmiri Saffron Supplier India | MOQ 20g & 20 Bottles | Kashmir Ayurveda';
     description =
-      'Partner with Kashmir Ayurveda for B2B wholesale supply of ISO-3632 Mongra Saffron, Ladakh Sea Buckthorn Juice, Shilajit & Cold-Pressed Kashmiri Oils.';
+      'Buy B2B wholesale Mogra Saffron, Premium Kashmiri Saffron & Kashmiri Lachha Saffron directly from Pampore. MOQ 20g bulk packs or 20 bottles. Call +91 9055369177.';
+    keywords =
+      'wholesale Kashmiri saffron, Mogra Saffron wholesale, Premium Kashmiri Saffron wholesale, Kashmiri Lachha Saffron wholesale, buy bulk Kashmiri kesar, saffron supplier Pampore, 1 kg Kashmiri saffron price, saffron MOQ 20g';
+    ogImage = toAbsoluteUrl(origin, '/src/assets/images/hero_kashmir_saffron_1795009089993.jpg');
+    jsonLdBlocks.push({
+      '@context': 'https://schema.org',
+      '@type': 'OfferCatalog',
+      name: 'Kashmir Ayurveda B2B Wholesale Saffron & Botanicals Catalog',
+      url: `${origin}/wholesale`,
+      itemListElement: [
+        {
+          '@type': 'Offer',
+          name: 'Mogra Saffron — Grade-A1 Export (MOQ 20g / 20 Bottles)',
+          priceCurrency: 'INR',
+          price: '6850',
+        },
+        {
+          '@type': 'Offer',
+          name: 'Premium Kashmiri Saffron — Organic GI Pampore (MOQ 20g / 20 Bottles)',
+          priceCurrency: 'INR',
+          price: '7100',
+        },
+        {
+          '@type': 'Offer',
+          name: 'Kashmiri Lachha Saffron — Whole Pampore Filaments (MOQ 20g / 20 Bottles)',
+          priceCurrency: 'INR',
+          price: '2550',
+        },
+      ],
+    });
+    jsonLdBlocks.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'What is the Minimum Order Quantity (MOQ) for wholesale Kashmiri saffron?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Our wholesale Minimum Order Quantity (MOQ) is either 20g bulk pack or 20 retail jars/bottles across our three flagship saffron grades: Mogra Saffron, Premium Kashmiri Saffron, and Kashmiri Lachha Saffron.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Do wholesale shipments include ISO-3632 lab certificates and GST invoices?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Yes, every B2B wholesale shipment includes batch-wise ISO-3632 certificates, FSSAI documentation, and GST invoices.',
+          },
+        },
+      ],
+    });
+  } else if (rawPath === '/kashmiri-saffron') {
+    title = 'Buy Kashmiri Saffron(Kesar) Online at best price | Kashmir Ayurveda';
+    description =
+      'Buy 100% original Kashmiri Saffron, From Rs. 499.00 · Regular price Rs. 599.00 · 100% Pure Organic Superfood from Pampore. Free delivery · 7-day returns.';
+    keywords =
+      'Buy Kashmiri Saffron(Kesar) Online at best price, Buy 100% original Kashmiri Saffron, 100% Pure Organic Superfood, Kashmiri saffron, Kashmiri kesar, Pampore saffron, pure saffron price, GI tagged Kashmiri saffron';
+    canonicalUrl = 'https://kashmirayurveda.in/kashmiri-saffron';
+    ogType = 'product';
+    ogImage = toAbsoluteUrl(origin, '/src/assets/images/cat_saffron_1795009090608.jpg');
+    jsonLdBlocks.push({
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: 'Buy Kashmiri Saffron(Kesar) Online at best price',
+      image: ogImage,
+      brand: { '@type': 'Brand', name: 'Kashmir Ayurveda' },
+      description:
+        'Buy 100% original Kashmiri Saffron, From Rs. 499.00 · Regular price Rs. 599.00 · 100% Pure Organic Superfood from Gundbal, Pampore. Free delivery · 7-day returns.',
+      offers: {
+        '@type': 'Offer',
+        url: canonicalUrl,
+        priceCurrency: 'INR',
+        price: '499.00',
+        priceValidUntil,
+        availability: 'https://schema.org/InStock',
+        itemCondition: 'https://schema.org/NewCondition',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: '599.00',
+          priceCurrency: 'INR',
+          priceType: 'https://schema.org/StrikethroughPrice',
+        },
+        shippingDetails: {
+          '@type': 'OfferShippingDetails',
+          shippingRate: {
+            '@type': 'MonetaryAmount',
+            value: '0',
+            currency: 'INR',
+          },
+          shippingDestination: {
+            '@type': 'DefinedRegion',
+            addressCountry: 'IN',
+          },
+        },
+        hasMerchantReturnPolicy: {
+          '@type': 'MerchantReturnPolicy',
+          applicableCountry: 'IN',
+          returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+          merchantReturnDays: 7,
+          returnMethod: 'https://schema.org/ReturnByMail',
+          returnFees: 'https://schema.org/FreeReturn',
+        },
+        seller: {
+          '@type': 'Organization',
+          name: 'Kashmir Ayurveda',
+        },
+      },
+    });
+    jsonLdBlocks.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'What is Kashmiri saffron?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Kashmiri saffron (kesar) is GI-tagged saffron grown in Pampore, Kashmir—a 100% Pure Organic Superfood known for deep red colour and strong aroma.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'What is the cost of 1 kg Kashmiri kesar?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: '1 kg Kashmiri saffron rates are Rs. 1,30,000/kg for Kashmiri Premium Kesar (Lacha), Rs. 3,50,000/kg for Kashmiri Mongra Kesar, and Rs. 3,60,000/kg for Certified Organic Kesar. Retail packs start from Rs. 499.00 (Regular price Rs. 599.00) and 1g at Rs. 749.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'How to identify real Kashmiri saffron?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Real threads are deep red with a lighter tip and release colour slowly in warm water while the thread stays red.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Is Kashmiri saffron the best?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Kashmiri saffron from Pampore is widely valued for its deep colour, rich aroma, and high crocin strength.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'How much does 1 g of saffron cost?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Our Kashmiri saffron is Rs. 749 for 1 g, with 0.5 g trial vials starting from Rs. 499.00 (Regular price Rs. 599.00) with Free delivery and 7-day returns.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'How to use saffron?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Soak 4 to 6 threads in 2 tablespoons of warm milk or water for 10 to 15 minutes, then add to your dish.',
+          },
+        },
+      ],
+    });
   } else if (rawPath === '/contact') {
     title = `Contact Kashmir Ayurveda — Pampore, Jammu & Kashmir`;
     description =

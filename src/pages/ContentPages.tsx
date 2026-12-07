@@ -276,14 +276,52 @@ export function ContactPage() {
 export function BlogPage() {
   const { slug } = useParams<{ slug?: string }>();
   const navigate = useNavigate();
-  const { blogs, notify } = useStore();
-  const { lang, ui, tBlog } = useLanguage();
+  const { blogs, products, notify } = useStore();
+  const { lang, ui, tBlog, tProduct } = useLanguage();
   const [copiedSlug, setCopiedSlug] = useState(false);
 
   const localizedBlogs = blogs.map(tBlog);
   const selected = slug
     ? localizedBlogs.find((b) => b.slug === slug || b.id === slug) || null
     : null;
+
+  const activeProducts = products.filter((p) => p.isActive !== false);
+  const getArticleRecommendedProducts = (post: BlogPost) => {
+    const s = (post.slug + ' ' + post.title).toLowerCase();
+    let preferredSlugs: string[] = [];
+    if (s.includes('oil') || s.includes('lavender') || s.includes('badam') || s.includes('walnut')) {
+      preferredSlugs = [
+        'kashmir-valley-pure-lavender-essential-oil',
+        'kashmir-sun-dried-lavender-buds',
+        'kashmiri-cold-pressed-badam-almond-oil',
+        'kashmiri-cold-pressed-walnut-oil-akhrot-tel',
+        'himalayan-wild-apricot-kernel-oil-khubani-tel',
+        'kashmiri-sweet-almond-saffron-facial-oil',
+      ];
+    } else if (s.includes('sea-buckthorn') || s.includes('shilajit') || s.includes('ladakh')) {
+      preferredSlugs = [
+        'kashmir-ayurveda-sea-buckthorn-juice-500ml',
+        'ladakh-wild-sea-buckthorn-pulp-elixir',
+        'ladakh-sun-dried-wild-sea-buckthorn-berries',
+        'pure-himalayan-gold-grade-shilajit-resin',
+        'himalayan-shilajit-4-in-1-wellness-combo',
+        'kashmiri-ashwagandha-pampore-saffron-root-extract',
+      ];
+    } else {
+      preferredSlugs = [
+        'pampore-grade-a1-mongra-saffron',
+        'premium-kashmiri-saffron-reserve',
+        'authentic-pampore-lacha-kashmiri-saffron',
+        'royal-pampore-saffron-kashmiri-kahwa',
+        'kashmir-ayurveda-kashmiri-kehwa-tea-sugar-free-100g',
+        'kashmir-royal-kumkumadi-saffron-elixir',
+      ];
+    }
+    const matched = preferredSlugs
+      .map((ps) => activeProducts.find((p) => p.slug === ps))
+      .filter((p): p is NonNullable<typeof p> => Boolean(p));
+    return (matched.length > 0 ? matched : activeProducts.slice(0, 6)).map(tProduct);
+  };
 
   const handleCopyGuideLink = async (post: BlogPost) => {
     const shareUrl = `${window.location.origin}/blog/${post.slug}`;
@@ -408,84 +446,131 @@ export function BlogPage() {
             {selected.content}
           </p>
 
-          <div className="pt-6 border-t border-[#DCE5E8] space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00796B]">
-              {lang === 'hi'
-                ? 'इस गाइड में चर्चित शुद्ध उत्पाद देखें'
-                : 'Featured Formulations From This Research Guide'}
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {[
-                {
-                  label:
-                    lang === 'hi'
-                      ? 'पाम्पोर मोंगरा केसर'
-                      : 'Original Kashmiri Mongra Saffron',
-                  to: '/product/pampore-grade-a1-mongra-saffron',
-                },
-                {
-                  label:
-                    lang === 'hi' ? 'प्योर हिमालयी शिलाजीत' : 'Pure Himalayan Shilajit Resin',
-                  to: '/product/pure-himalayan-gold-grade-shilajit-resin',
-                },
-                {
-                  label:
-                    lang === 'hi'
-                      ? 'ऑर्गेनिक एसेंशियल व बादाम ऑयल'
-                      : 'Organic Kashmiri Essential Oils',
-                  to: '/category/natural-oils',
-                },
-              ].map((item) => (
+          <div className="pt-6 border-t border-[#DCE5E8] space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00796B]">
+                {lang === 'hi'
+                  ? 'इस गाइड से जुड़े शुद्ध और नए उत्पाद देखें'
+                  : 'Featured & New Formulations From This Guide'}
+              </p>
+              <Link
+                to="/kashmiri-saffron"
+                className="text-xs font-semibold text-[#00796B] hover:underline"
+              >
+                {lang === 'hi' ? 'कश्मीरी केसर गाइड हब →' : 'Kashmiri Saffron Hub →'}
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {getArticleRecommendedProducts(selected).map((prod) => (
                 <Link
-                  key={item.to}
-                  to={item.to}
+                  key={prod.id}
+                  to={`/product/${prod.slug}`}
                   className="p-3 rounded-lg bg-[#F6F8F9] border border-[#DCE5E8] hover:border-[#00796B] text-xs font-semibold text-[#0F172A] flex items-center justify-between gap-2 transition-colors"
                 >
-                  <span className="line-clamp-2">{item.label}</span>
+                  <div className="min-w-0">
+                    <span className="line-clamp-1 block">{prod.name}</span>
+                    <span className="text-[11px] font-medium text-[#00796B]">
+                      ₹{prod.sellingPrice.toLocaleString('en-IN')} · {prod.weight}
+                    </span>
+                  </div>
                   <ArrowRight className="w-3.5 h-3.5 text-[#00796B] shrink-0" />
                 </Link>
               ))}
             </div>
+
+            {localizedBlogs.filter((b) => b.slug !== selected.slug).length > 0 && (
+              <div className="pt-4 border-t border-[#EEF4F3] flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+                <span className="font-semibold text-[#64748B]">
+                  {lang === 'hi' ? 'अन्य शोध लेख:' : 'More Research Guides:'}
+                </span>
+                {localizedBlogs
+                  .filter((b) => b.slug !== selected.slug)
+                  .map((other) => (
+                    <Link
+                      key={other.id}
+                      to={`/blog/${other.slug}`}
+                      className="font-semibold text-[#00796B] hover:underline"
+                    >
+                      {other.title} →
+                    </Link>
+                  ))}
+              </div>
+            )}
           </div>
         </article>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-          {localizedBlogs.map((post: BlogPost) => (
-            <Link
-              key={post.id}
-              to={`/blog/${post.slug}`}
-              className="group bg-white border border-[#DCE5E8] rounded-xl overflow-hidden hover:border-[#00796B] transition-colors flex flex-col"
-            >
-              <div className="aspect-[4/3] bg-[#EEF4F3] overflow-hidden">
-                <img
-                  src={post.imageUrl}
-                  alt={post.title}
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-              </div>
-              <div className="p-6 space-y-2 flex-1 flex flex-col justify-between">
-                <div className="space-y-2">
-                  <p className="text-xs text-[#64748B]">
-                    {new Date(post.publishedAt).toLocaleDateString(
-                      lang === 'hi' ? 'hi-IN' : 'en-IN'
-                    )}{' '}
-                    · {post.author}
-                  </p>
-                  <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#0F172A] group-hover:text-[#00796B] transition-colors">
-                    {post.title}
-                  </h2>
-                  <p className="text-sm text-[#475569] line-clamp-3">{post.excerpt}</p>
+        <div className="space-y-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            {localizedBlogs.map((post: BlogPost) => (
+              <Link
+                key={post.id}
+                to={`/blog/${post.slug}`}
+                className="group bg-white border border-[#DCE5E8] rounded-xl overflow-hidden hover:border-[#00796B] transition-colors flex flex-col"
+              >
+                <div className="aspect-[4/3] bg-[#EEF4F3] overflow-hidden">
+                  <img
+                    src={post.imageUrl}
+                    alt={post.title}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
                 </div>
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00796B] pt-3">
-                  {lang === 'hi' ? 'पूरा गाइड पढ़ें' : 'Read Full Research Guide'}
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </span>
-              </div>
-            </Link>
-          ))}
+                <div className="p-6 space-y-2 flex-1 flex flex-col justify-between">
+                  <div className="space-y-2">
+                    <p className="text-xs text-[#64748B]">
+                      {new Date(post.publishedAt).toLocaleDateString(
+                        lang === 'hi' ? 'hi-IN' : 'en-IN'
+                      )}{' '}
+                      · {post.author}
+                    </p>
+                    <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#0F172A] group-hover:text-[#00796B] transition-colors">
+                      {post.title}
+                    </h2>
+                    <p className="text-sm text-[#475569] line-clamp-3">{post.excerpt}</p>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00796B] pt-3">
+                    {lang === 'hi' ? 'पूरा गाइड पढ़ें' : 'Read Full Research Guide'}
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+
+          <section className="bg-white border border-[#DCE5E8] rounded-xl p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-xl font-semibold text-[#0F172A]">
+                {lang === 'hi'
+                  ? 'ब्लॉग गाइड से सीधे हमारे प्रमुख व नए उत्पाद खरीदें'
+                  : 'Shop Featured & New Himalayan Formulations Directly'}
+              </h2>
+              <Link
+                to="/kashmiri-saffron"
+                className="text-xs font-semibold text-[#00796B] hover:underline"
+              >
+                {lang === 'hi' ? 'कश्मीरी केसर पेज →' : 'Buy Kashmiri Saffron →'}
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              {activeProducts.map((rawProd) => {
+                const lp = tProduct(rawProd);
+                return (
+                  <Link
+                    key={rawProd.id}
+                    to={`/product/${rawProd.slug}`}
+                    className="p-3 rounded-lg bg-[#F6F8F9] border border-[#DCE5E8] hover:border-[#00796B] text-xs font-semibold text-[#0F172A] flex items-center justify-between gap-2 transition-colors"
+                  >
+                    <span className="truncate">{lp.name}</span>
+                    <span className="text-[11px] text-[#00796B] shrink-0">
+                      ₹{rawProd.sellingPrice.toLocaleString('en-IN')}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
         </div>
       )}
     </div>

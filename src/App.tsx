@@ -13,6 +13,7 @@ import { CheckoutPage } from './pages/CheckoutPage';
 import { OrderConfirmationPage, TrackOrderPage } from './pages/OrderSuccessAndTrackPages';
 import { AccountPage } from './pages/AccountPage';
 import { WholesalePage } from './pages/WholesalePage';
+import { KashmiriSaffronLandingPage } from './pages/KashmiriSaffronLandingPage';
 import { AboutPage, BlogPage, ContactPage, FaqPage, PolicyPage } from './pages/ContentPages';
 
 const AdminDashboardPage = lazy(() =>
@@ -104,6 +105,7 @@ export default function App() {
                 <Layout>
                   <Routes>
                     <Route path="/" element={<HomePage />} />
+                    <Route path="/kashmiri-saffron" element={<KashmiriSaffronLandingPage />} />
                     <Route path="/shop" element={<ShopPage />} />
                     <Route path="/category/:slug" element={<ShopPage />} />
                     <Route path="/product/:slug" element={<ProductDetailPage />} />

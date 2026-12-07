@@ -91,6 +91,42 @@ app.get('/api/health', (_req, res) => {
   }
 });
 
+const DEPRECATED_SAFFRON_SLUG_REDIRECTS = {
+  'organic-mogra-kashmiri-saffron': 'pampore-grade-a1-mongra-saffron',
+  'prod_organic_mogra_kashmiri_saffron': 'pampore-grade-a1-mongra-saffron',
+  'pure-red-fresh-saffron': 'pampore-grade-a1-mongra-saffron',
+  'prod_pure_red_fresh_saffron': 'pampore-grade-a1-mongra-saffron',
+  'premium-kashmiri-royal-reserve-mongra-saffron': 'pampore-grade-a1-mongra-saffron',
+  'prod_royal_reserve_mongra_saffron': 'pampore-grade-a1-mongra-saffron',
+  'buy-now-kashmiri-saffron': 'premium-kashmiri-saffron-reserve',
+  'prod_buy_now_kashmiri_saffron': 'premium-kashmiri-saffron-reserve',
+  'kashmiri-gi-tag-saffron': 'premium-kashmiri-saffron-reserve',
+  'prod_kashmiri_gi_tag_saffron': 'premium-kashmiri-saffron-reserve',
+  'natural-kashmiri-saffron': 'premium-kashmiri-saffron-reserve',
+  'prod_natural_kashmiri_saffron': 'premium-kashmiri-saffron-reserve',
+  'kashmir-ayurveda-premium-pure-kesari': 'premium-kashmiri-saffron-reserve',
+  'prod_ka_premium_pure_kesari': 'premium-kashmiri-saffron-reserve',
+  'organic-premium-kashmiri-saffron': 'premium-kashmiri-saffron-reserve',
+  'prod_organic_premium_kashmiri_saffron': 'premium-kashmiri-saffron-reserve',
+  'premium-kashmiri-kesar-milk-maternal-wellness': 'premium-kashmiri-saffron-reserve',
+  'prod_maternal_kesar_wellness': 'premium-kashmiri-saffron-reserve',
+  'pampore-harvest-ritual-gift-box': 'premium-kashmiri-saffron-reserve',
+  'prod_saffron_ritual_box': 'premium-kashmiri-saffron-reserve',
+  'kashmiri-saffron-half-cut-choora': 'authentic-pampore-lacha-kashmiri-saffron',
+  'prod_saffron_half_cut': 'authentic-pampore-lacha-kashmiri-saffron',
+  'super-negin-saffron-export-grade': 'authentic-pampore-lacha-kashmiri-saffron',
+  'prod_super_negin_saffron': 'authentic-pampore-lacha-kashmiri-saffron',
+};
+
+app.get('/product/:slug', (req, res, next) => {
+  const targetSlug = DEPRECATED_SAFFRON_SLUG_REDIRECTS[req.params.slug];
+  if (targetSlug) {
+    res.redirect(301, `/product/${targetSlug}`);
+    return;
+  }
+  next();
+});
+
 app.get('/robots.txt', (req, res) => {
   const origin = resolveSiteOrigin(req);
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
@@ -476,6 +512,7 @@ app.get('/api/products', (req, res) => {
 });
 
 app.get('/api/products/:slug', (req, res) => {
+  const resolvedLookup = DEPRECATED_SAFFRON_SLUG_REDIRECTS[req.params.slug] || req.params.slug;
   const row = db
     .prepare(`
       SELECT p.*, c.name as category_name, c.slug as category_slug
@@ -483,7 +520,7 @@ app.get('/api/products/:slug', (req, res) => {
       LEFT JOIN categories c ON c.id = p.category_id
       WHERE (p.slug = ? OR p.id = ?) AND p.is_active = 1
     `)
-    .get(req.params.slug, req.params.slug);
+    .get(resolvedLookup, resolvedLookup);
 
   if (!row) {
     res.status(404).json({ error: 'Product not found.' });
