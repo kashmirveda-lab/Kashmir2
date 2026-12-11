@@ -271,20 +271,20 @@ export function KashmirDelivery3DBanner() {
       case 'snow':
         return <Snowflake className="w-3.5 h-3.5 text-[#CFE8EE] shrink-0" />;
       case 'rain':
-        return <CloudRain className="w-3.5 h-3.5 text-[#7DD3C0] shrink-0" />;
+        return <CloudRain className="w-3.5 h-3.5 text-[#FCEEEF] shrink-0" />;
       case 'sun':
         return <Sun className="w-3.5 h-3.5 text-[#F2C56D] shrink-0" />;
       case 'home':
       default:
-        return <PackageCheck className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />;
+        return <PackageCheck className="w-3.5 h-3.5 text-[#E3A41B] shrink-0" />;
     }
   };
 
   return (
     <div className="mt-5">
-      <div className="relative rounded-2xl overflow-hidden border-2 border-[#0F4C5C] bg-[#002B36] shadow-[0_20px_42px_-24px_rgba(0,43,54,0.38)]">
+      <div className="relative rounded-2xl overflow-hidden border-2 border-[#B90E2E] bg-[#8E0921] shadow-[0_20px_42px_-24px_rgba(142,9,33,0.42)]">
         {/* Main Real-Life Cinema Showcase Stage */}
-        <div className="relative min-h-[420px] sm:min-h-[470px] lg:min-h-[500px] overflow-hidden bg-[#002B36] flex flex-col justify-between">
+        <div className="relative min-h-[420px] sm:min-h-[470px] lg:min-h-[500px] overflow-hidden bg-[#8E0921] flex flex-col justify-between">
           {/* Child 1: Ken Burns Motion Image Background */}
           <div className="absolute inset-0">
             <AnimatePresence mode="wait">
@@ -323,14 +323,14 @@ export function KashmirDelivery3DBanner() {
           {/* Child 2: High-Contrast Atmospheric Scrim */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#002B36]/96 via-[#002B36]/28 to-[#002B36]/50 pointer-events-none"
+            className="absolute inset-0 bg-gradient-to-t from-[#8E0921]/96 via-[#8E0921]/28 to-[#8E0921]/50 pointer-events-none"
           />
 
           {/* Child 3 (Focused Bar): Official Website Logo + Pan-India Route & Audio Trigger */}
           <div className="relative z-10 p-3.5 sm:p-5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
               {/* Brand Website Logo Crest Pill */}
-              <div className="inline-flex items-center gap-2 rounded-lg border border-[#F59E0B]/50 bg-[#F6F8F9] px-2.5 py-1 shadow-sm">
+              <div className="inline-flex items-center gap-2 rounded-xl border border-[#E3A41B]/50 bg-[#FAF6F0] px-2.5 py-1 shadow-sm">
                 <img
                   src={BRAND_LOGO_URL}
                   alt="Kashmir Ayurveda Logo"
@@ -340,7 +340,7 @@ export function KashmirDelivery3DBanner() {
               </div>
 
               {/* Active Indian Region & Weather Pill */}
-              <div className="inline-flex items-center gap-2 rounded-lg border border-[#F59E0B]/40 bg-[#002B36]/88 px-3 py-1.5 text-xs font-semibold text-[#F6F8F9]">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#E3A41B]/40 bg-[#8E0921]/90 px-3.5 py-1.5 text-xs font-semibold text-[#FAF6F0]">
                 {renderWeatherIcon(activeScene.id)}
                 <span className="whitespace-nowrap">
                   {lang === 'hi' ? activeScene.regionHi : activeScene.regionEn}
@@ -348,7 +348,7 @@ export function KashmirDelivery3DBanner() {
                 <span className="text-white/35" aria-hidden="true">
                   ·
                 </span>
-                <span className="text-[#F59E0B] whitespace-nowrap">
+                <span className="text-[#E3A41B] whitespace-nowrap">
                   {lang === 'hi' ? activeScene.weatherHi : activeScene.weatherEn}
                 </span>
               </div>
@@ -357,16 +357,16 @@ export function KashmirDelivery3DBanner() {
             <button
               type="button"
               onClick={handleToggleSound}
-              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap border ${
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap border ${
                 soundEnabled
-                  ? 'bg-[#00796B] border-[#7DD3C0] text-white hover:bg-[#005B4F]'
-                  : 'bg-[#002B36]/90 border-white/25 text-[#F6F8F9] hover:border-[#7DD3C0]'
+                  ? 'bg-[#B90E2E] border-[#FCEEEF] text-white hover:bg-[#8E0921]'
+                  : 'bg-[#8E0921]/90 border-white/25 text-[#FAF6F0] hover:border-[#FCEEEF]'
               }`}
             >
               {soundEnabled ? (
                 <Volume2 className="w-4 h-4 shrink-0" />
               ) : (
-                <VolumeX className="w-4 h-4 shrink-0 text-[#F59E0B]" />
+                <VolumeX className="w-4 h-4 shrink-0 text-[#E3A41B]" />
               )}
               <span>
                 {soundEnabled
@@ -384,7 +384,7 @@ export function KashmirDelivery3DBanner() {
           <div className="relative z-10 p-4 sm:p-6 pt-10 space-y-4">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
               <div className="max-w-3xl space-y-1.5">
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#F59E0B]">
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#E3A41B]">
                   <ShieldCheck className="w-4 h-4 shrink-0" />
                   <span>
                     {lang === 'hi'
@@ -397,7 +397,7 @@ export function KashmirDelivery3DBanner() {
                   {lang === 'hi' ? NARRATION_HI : NARRATION_EN}
                 </h3>
 
-                <p className="text-xs sm:text-sm text-[#F6F8F9]/85 leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#FAF6F0]/85 leading-relaxed">
                   {lang === 'hi' ? activeScene.captionHi : activeScene.captionEn}
                 </p>
               </div>
@@ -406,7 +406,7 @@ export function KashmirDelivery3DBanner() {
                 <button
                   type="button"
                   onClick={() => setIsPlaying((p) => !p)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#F6F8F9] hover:bg-white text-[#002B36] px-3 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF6F0] hover:bg-white text-[#8E0921] px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
                 >
                   {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                   <span>
@@ -422,7 +422,7 @@ export function KashmirDelivery3DBanner() {
                 <button
                   type="button"
                   onClick={handleReplayAudioStory}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-[#002B36]/85 hover:border-[#F59E0B] text-[#F6F8F9] px-3 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#8E0921]/85 hover:border-[#E3A41B] text-[#FAF6F0] px-4 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>{lang === 'hi' ? 'शुरू से सुनें' : 'Replay Story'}</span>
@@ -432,8 +432,8 @@ export function KashmirDelivery3DBanner() {
 
             {/* Pan-India State Weather Coverage Strip (All States · Interactive Filter) */}
             <div className="pt-2 border-t border-white/15">
-              <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7DD3C0] mb-2">
-                <MapPin className="w-3 h-3 text-[#F59E0B] shrink-0" />
+              <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#FCEEEF] mb-2">
+                <MapPin className="w-3 h-3 text-[#E3A41B] shrink-0" />
                 <span>
                   {lang === 'hi'
                     ? 'भारत के हर राज्य व हर मौसम में लाइव सुरक्षित डिलीवरी (राज्य चुनें):'
@@ -448,14 +448,14 @@ export function KashmirDelivery3DBanner() {
                       key={st.stateEn}
                       type="button"
                       onClick={() => handleSelectScene(st.sceneIndex)}
-                      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer border ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer border ${
                         isMatch
-                          ? 'bg-[#00796B] border-[#7DD3C0] text-white font-bold'
-                          : 'bg-[#002B36]/80 border-white/15 text-[#F6F8F9]/85 hover:border-[#7DD3C0]/60'
+                          ? 'bg-[#B90E2E] border-[#FCEEEF] text-white font-bold'
+                          : 'bg-[#8E0921]/80 border-white/15 text-[#FAF6F0]/85 hover:border-[#FCEEEF]/60'
                       }`}
                     >
                       <span>{lang === 'hi' ? st.stateHi : st.stateEn}</span>
-                      <span className={isMatch ? 'text-[#7DD3C0]' : 'text-[#F59E0B]'}>
+                      <span className={isMatch ? 'text-[#FCEEEF]' : 'text-[#E3A41B]'}>
                         · {lang === 'hi' ? st.weatherHi : st.weatherEn}
                       </span>
                     </button>
@@ -473,10 +473,10 @@ export function KashmirDelivery3DBanner() {
                     key={sceneItem.id}
                     type="button"
                     onClick={() => handleSelectScene(idx)}
-                    className={`relative overflow-hidden rounded-lg px-3 py-2 text-left transition-colors cursor-pointer border ${
+                    className={`relative overflow-hidden rounded-xl px-3 py-2 text-left transition-colors cursor-pointer border ${
                       isActive
-                        ? 'bg-[#00796B] border-[#F59E0B]/80 text-white'
-                        : 'bg-[#002B36]/75 border-white/10 text-[#F6F8F9]/75 hover:text-white hover:border-white/30'
+                        ? 'bg-[#B90E2E] border-[#E3A41B]/80 text-white'
+                        : 'bg-[#8E0921]/75 border-white/10 text-[#FAF6F0]/75 hover:text-white hover:border-white/30'
                     }`}
                   >
                     <div className="flex items-center gap-1.5 text-[11px] font-semibold">
@@ -495,7 +495,7 @@ export function KashmirDelivery3DBanner() {
                           ease: 'linear',
                         }}
                         style={{ transformOrigin: 'left center' }}
-                        className="absolute inset-x-0 bottom-0 h-0.5 bg-[#F59E0B]"
+                        className="absolute inset-x-0 bottom-0 h-0.5 bg-[#E3A41B]"
                       />
                     )}
                   </button>
@@ -504,7 +504,7 @@ export function KashmirDelivery3DBanner() {
             </div>
           </div>
         </div>
-        <KhatambandFrieze tone="dark" className="bg-[#102B38]" />
+        <KhatambandFrieze tone="dark" className="bg-[#8E0921]" />
       </div>
     </div>
   );

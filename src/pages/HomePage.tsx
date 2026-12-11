@@ -1,75 +1,52 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  ArrowUpRight,
   Award,
-  CheckCircle2,
+  Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   FlaskConical,
   Leaf,
-  MessageCircle,
+  Minus,
+  Plus,
+  ShieldCheck,
+  Sparkles,
   Star,
-  Truck,
+  X,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useLanguage } from '../context/LanguageContext';
-import { buildWhatsAppLink } from '../lib/api';
+import { CategoryHeroSlideshow, type ShowcaseHeroSlide } from '../components/CategoryHeroSlideshow';
+import { CrimsonMarqueeTicker } from '../components/CrimsonMarqueeTicker';
+import { SaffronBannerShowcase } from '../components/SaffronBannerShowcase';
 import { ProductCard } from '../components/ProductCard';
-import { Artisans } from '../components/Artisans';
-import { ValleyVideoGallery } from '../components/ValleyVideoGallery';
-import { IndiaDeliveryMap } from '../components/IndiaDeliveryMap';
-import { WellnessCombosSection } from '../components/WellnessCombosSection';
+import { ProductQuickViewModal } from '../components/ProductQuickViewModal';
+import { WellnessMatchQuizModal } from '../components/WellnessMatchQuizModal';
 import { HomeSeoMeta } from '../components/SeoMetaManager';
+import { VideoMediaPlayer } from '../components/VideoMediaPlayer';
+import type { Product } from '../types';
 
-interface EditorialConcern {
-  id: string;
-  concern: string;
-  title: string;
-  subtitle: string;
-  ctaLabel: string;
-  to: string;
-  imageUrl: string;
+const WellnessCombosSection = lazy(() =>
+  import('../components/WellnessCombosSection').then((m) => ({
+    default: m.WellnessCombosSection,
+  }))
+);
+const ValleyVideoGallery = lazy(() =>
+  import('../components/ValleyVideoGallery').then((m) => ({
+    default: m.ValleyVideoGallery,
+  }))
+);
+
+function SectionSkeleton({ height = 'h-72' }: { height?: string }) {
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className={`${height} rounded-3xl bg-[#EFE9E0] animate-pulse`} />
+    </div>
+  );
 }
-
-const WELLNESS_CONCERNS: EditorialConcern[] = [
-  {
-    id: 'vitality',
-    concern: 'Strength & Stamina',
-    title: 'Daily Vitality & Endurance',
-    subtitle: 'Sun-purified Himalayan Shilajit resin (>72% fulvic acid) & wild roots.',
-    ctaLabel: 'Shop Shilajit',
-    to: '/category/himalayan-shilajit',
-    imageUrl: '/src/assets/images/concern_vitality_shilajit_1795108849060.jpg',
-  },
-  {
-    id: 'radiance',
-    concern: 'Skin & Glow Rituals',
-    title: 'Saffron Radiance & Oils',
-    subtitle: 'GI-tagged Mongra saffron & wood-pressed Badam Rogan facial elixirs.',
-    ctaLabel: 'Explore Oils & Saffron',
-    to: '/category/natural-oils',
-    imageUrl: '/src/assets/images/concern_radiance_saffron_1795108849306.jpg',
-  },
-  {
-    id: 'immunity',
-    concern: 'Immunity & Leh-Ladakh',
-    title: 'Ladakh Sea Buckthorn Berries',
-    subtitle: 'Wild sun-dried Leh berries & cold-pressed Omega-7 elixirs.',
-    ctaLabel: 'Shop Sea Buckthorn',
-    to: '/category/sea-buckthorn',
-    imageUrl: '/src/assets/images/real_ladakh_seabuckthorn_1795109970332.jpg',
-  },
-  {
-    id: 'calm',
-    concern: 'Calm Mind & Digestion',
-    title: 'Evening Kahwa & Herbs',
-    subtitle: 'Spiced Pampore saffron green tea, chamomile & restorative adaptogens.',
-    ctaLabel: 'Browse Infusions',
-    to: '/category/kashmiri-kahwa',
-    imageUrl: '/src/assets/images/concern_calm_kahwa_1795108849354.jpg',
-  },
-];
 
 function SafeEditorialImage({
   src,
@@ -87,8 +64,8 @@ function SafeEditorialImage({
   const [failed, setFailed] = useState(false);
   if (failed || !src) {
     return (
-      <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#EEF4F3]">
-        <span className="font-display text-lg font-semibold text-[#0F172A]">{fallbackTitle}</span>
+      <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#FCEEEF]">
+        <span className="font-display text-lg font-medium text-[#222222]">{fallbackTitle}</span>
       </div>
     );
   }
@@ -106,883 +83,1093 @@ function SafeEditorialImage({
   );
 }
 
+const CONCERN_RING_COLORS = [
+  'bg-[#B90E2E]',
+  'bg-[#6897AE]',
+  'bg-[#E3A41B]',
+  'bg-[#F0CFD4]',
+  'bg-[#1B8A4B]',
+  'bg-[#C2512D]',
+  'bg-[#8E0921]',
+];
+
 export function HomePage() {
-  const { settings, categories, banners, products, reviews, videos, loadingStore } = useStore();
+  const { settings, categories, banners, products, reviews, blogs, videos, loadingStore } =
+    useStore();
   const { lang, ui, tCategory, tProduct } = useLanguage();
+
   const [activeShelf, setActiveShelf] = useState<'bestseller' | 'featured' | 'new' | 'offer'>(
     'bestseller'
   );
-  const [heroIdx, setHeroIdx] = useState(0);
+  const [reviewIdx, setReviewIdx] = useState(0);
+  const [compareTab, setCompareTab] = useState<'mongra' | 'lacha'>('mongra');
+  const [openMetricId, setOpenMetricId] = useState<string | null>(null);
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
+  const [quizOpen, setQuizOpen] = useState(false);
+  const [brandFilmOpen, setBrandFilmOpen] = useState(false);
+
+  const bestSellerTrackRef = useRef<HTMLDivElement>(null);
+  const blogTrackRef = useRef<HTMLDivElement>(null);
 
   const localizedCategories = categories.map(tCategory);
   const heroBanners = banners.filter((b) => b.placement === 'hero' && b.isActive);
   const rawHeroBanner = heroBanners[0];
   const heroAdminVideos = videos.filter((v) => v.placement === 'hero' && v.isActive);
 
-  const baseCampaigns = [
-    {
-      id: rawHeroBanner?.id || 'heritage',
-      eyebrow:
-        lang === 'hi'
-          ? 'वैद्य-प्रमाणित निवारक आयुर्वेद · NABL लैब-परीक्षित'
-          : settings.heroEyebrow || 'Vaidya-Curated Preventive Ayurveda · NABL Lab-Tested',
-      title:
-        lang === 'hi'
-          ? 'दैनिक ऊर्जा और संतुलन के लिए शुद्ध हिमालयी आयुर्वेद'
-          : rawHeroBanner?.title || 'Pure Himalayan Formulations, Curated by Vaidyas',
-      subtitle:
-        lang === 'hi'
-          ? 'पाम्पोर से GI-टैग ग्रेड-A1 मोंगरा केसर, शुगर-फ्री कश्मीरी कहवा, सूर्य-शुद्ध शिलाजीत और कच्चा व्हाइट सुलई शहद।'
-          : rawHeroBanner?.subtitle ||
-            'Small-batch Kashmiri Mongra Saffron, Sun-Purified Shilajit Resin, Sugar-Free Kehwa, and Raw Forest Honey sourced directly from Pampore.',
-      ctaText: lang === 'hi' ? 'संग्रह देखें' : rawHeroBanner?.ctaText || 'Shop Formulations',
-      ctaLink: rawHeroBanner?.ctaLink || '/shop',
-      secondaryText: lang === 'hi' ? '₹2,500 वेलनेस कॉम्बो' : 'Shop ₹2,500 Wellness Combo',
-      secondaryLink: '/product/himalayan-shilajit-4-in-1-wellness-combo',
-      imageUrl: rawHeroBanner?.imageUrl || '/src/assets/images/kashmir_snow_mountains_1795109569476.jpg',
-      videoUrl: rawHeroBanner?.videoUrl || heroAdminVideos[0]?.videoUrl || '',
-    },
-    {
-      id: 'kehwa',
-      eyebrow:
-        lang === 'hi'
-          ? 'शून्य अतिरिक्त चीनी · पाम्पोर केसर व इलायची'
-          : 'Zero Added Sugar · Pampore Saffron & Spices',
-      title:
-        lang === 'hi'
-          ? 'रॉयल कश्मीरी कहवा चाय (शुगर-फ्री)'
-          : 'Sugar-Free Kashmiri Kehwa for Calm & Digestion',
-      subtitle:
-        lang === 'hi'
-          ? 'हरी चाय, शुद्ध केसर, दालचीनी, लौंग और कश्मीरी बादाम का पारंपरिक मिश्रण।'
-          : 'Traditional green tea leaves steeped with Mongra saffron, cardamom, cinnamon, and crushed Kashmiri almonds.',
-      ctaText: lang === 'hi' ? 'कहवा चाय खरीदें' : 'Shop Kashmiri Kehwa',
-      ctaLink: '/product/kashmir-ayurveda-kashmiri-kehwa-tea-sugar-free-100g',
-      secondaryText: lang === 'hi' ? 'सभी इन्फ्यूजन' : 'Explore Infusions',
-      secondaryLink: '/category/kashmiri-kahwa',
-      imageUrl: '/src/assets/images/kahwa_spices_real_1796051070292.jpg',
-      videoUrl: '',
-    },
-    {
-      id: 'combo',
-      eyebrow:
-        lang === 'hi'
-          ? 'विशेष वेलनेस कॉम्बो · ₹2,500'
-          : 'Curated Wellness Bundle · ₹2,500',
-      title:
-        lang === 'hi'
-          ? '4-इन-1 हिमालयी शिलाजीत वेलनेस कॉम्बो'
-          : '4-in-1 Himalayan Wellness Pack @ ₹2,500',
-      subtitle:
-        lang === 'hi'
-          ? 'शुद्ध शिलाजीत रेज़िन + मोंगरा केसर + मिक्स ड्राई फ्रूट्स + लद्दाख सी बकथॉर्न जूस एक साथ।'
-          : 'Pure Shilajit Resin, Mongra Saffron, Kashmiri Mixed Dry Fruits, and cold-pressed Sea Buckthorn Juice in one daily box.',
-      ctaText: lang === 'hi' ? 'कॉम्बो खरीदें' : 'Shop 4-in-1 Combo',
-      ctaLink: '/product/himalayan-shilajit-4-in-1-wellness-combo',
-      secondaryText: lang === 'hi' ? 'विशेष ऑफ़र' : 'Explore Offers',
-      secondaryLink: '/shop?tag=offer',
-      imageUrl: '/src/assets/images/wellness_combo_box_hero_1796053809566.jpg',
-      videoUrl: '',
-    },
-  ];
-
-  const extraHeroSlides = [
+  const extraSlides: ShowcaseHeroSlide[] = [
     ...heroBanners.slice(1).map((b) => ({
       id: b.id,
-      eyebrow: settings.heroEyebrow || 'Direct From Gundbal, Pampore',
-      title: b.title,
-      subtitle: b.subtitle,
-      ctaText: b.ctaText || 'Shop Now',
+      categorySlug: 'kashmiri-saffron',
+      tabEn: b.title || 'Featured',
+      tabHi: b.title || 'विशेष',
+      theme: 'ivory' as const,
+      domeColor: '#EBE5C0',
+      eyebrowEn: 'Kashmir Ayurveda Exclusive',
+      eyebrowHi: 'कश्मीर आयुर्वेद विशेष',
+      headlineTopEn: b.title || 'Pure Himalayan',
+      headlineTopHi: b.title || 'शुद्ध हिमालयी',
+      headlineAccentEn: 'Wellness.',
+      headlineAccentHi: 'आयुर्वेद।',
+      subtitleEn: b.subtitle || 'Pure Pampore & Ladakh formulations crafted in small batches.',
+      subtitleHi: b.subtitle || 'पाम्पोर व लद्दाख से छोटे बैच में निर्मित शुद्ध आयुर्वेदिक उत्पाद।',
+      ctaTextEn: b.ctaText || 'SHOP NOW',
+      ctaTextHi: b.ctaText || 'अभी खरीदें',
       ctaLink: b.ctaLink || '/shop',
-      secondaryText: ui.home.shopBestSellers,
-      secondaryLink: '/shop?tag=bestseller',
-      imageUrl: b.imageUrl,
+      imageUrl: b.imageUrl || '/src/assets/images/hero_pedestal_saffron_1796875671387.jpg',
       videoUrl: b.videoUrl || '',
+      sealTitle: 'PAMPORE',
+      sealSubEn: 'PURE',
+      sealSubHi: 'शुद्ध',
     })),
     ...heroAdminVideos.slice(rawHeroBanner?.videoUrl ? 0 : 1).map((v) => ({
       id: v.id,
-      eyebrow: v.region || 'Kashmir Ayurveda Harvest Reel',
-      title: v.title,
-      subtitle: v.caption || 'Small-batch Himalayan formulations harvested at peak potency.',
-      ctaText: v.productLabel || 'Shop Formulation',
+      categorySlug: 'combos',
+      tabEn: v.title || 'Harvest Film',
+      tabHi: v.title || 'ताज़ा फसल',
+      theme: 'ivory' as const,
+      domeColor: '#E94D43',
+      eyebrowEn: v.region || 'Fresh Harvest',
+      eyebrowHi: v.region || 'ताज़ा फसल',
+      headlineTopEn: v.title || 'Direct From',
+      headlineTopHi: v.title || 'कश्मीर घाटी से',
+      headlineAccentEn: 'Kashmir Valley.',
+      headlineAccentHi: 'सीधे आपके घर।',
+      subtitleEn: v.caption || 'Small-batch Himalayan formulations harvested at peak potency.',
+      subtitleHi: v.caption || 'कश्मीर व लद्दाख से ताज़ा फसल सीधे आपके घर।',
+      ctaTextEn: v.productLabel || 'SHOP NOW',
+      ctaTextHi: v.productLabel || 'अभी खरीदें',
       ctaLink: v.productLink || '/shop',
-      secondaryText: ui.home.shopBestSellers,
-      secondaryLink: '/shop',
-      imageUrl: v.posterUrl || '/src/assets/images/kashmir_snow_mountains_1795109569476.jpg',
+      imageUrl: v.posterUrl || '/src/assets/images/hero_pedestal_saffron_1796875671387.jpg',
       videoUrl: v.videoUrl,
+      sealTitle: 'FRESH',
+      sealSubEn: 'BATCH',
+      sealSubHi: 'ताज़ा बैच',
     })),
   ];
 
-  const heroCampaigns = [...baseCampaigns, ...extraHeroSlides];
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setHeroIdx((prev) => (prev + 1) % heroCampaigns.length);
-    }, 7500);
-    return () => window.clearInterval(timer);
-  }, [heroCampaigns.length]);
-
-  const activeHero = heroCampaigns[heroIdx] || heroCampaigns[0];
-
-  const localizedConcerns = WELLNESS_CONCERNS.map((c) => {
-    const t = ui.home.concerns.find((x) => x.id === c.id);
-    return t ? { ...c, ...t } : c;
-  });
-
   const shelfProducts = products
     .filter((p) => {
+      if (p.isActive === false) return false;
       if (activeShelf === 'bestseller') return p.isBestSeller;
       if (activeShelf === 'featured') return p.isFeatured;
       if (activeShelf === 'new') return p.isNewArrival;
       return p.isSpecialOffer;
     })
-    .slice(0, 6);
+    .slice(0, 8);
+
+  const activeReviews = reviews.length > 0 ? reviews : [];
+  const featuredReview = activeReviews[reviewIdx % Math.max(1, activeReviews.length)];
+  const publishedBlogs = blogs.filter((b) => b.isPublished !== false);
+
+  const scrollTrack = (ref: React.RefObject<HTMLDivElement | null>, dir: -1 | 1) => {
+    if (!ref.current) return;
+    ref.current.scrollBy({
+      left: dir * Math.max(260, ref.current.clientWidth * 0.78),
+      behavior: 'smooth',
+    });
+  };
+
+  const labMetrics =
+    lang === 'hi'
+      ? [
+          {
+            id: 'crocin',
+            label: 'क्रोसिन रंग व शक्ति स्तर (ISO-3632 ग्रेड A1)',
+            metric: '250+',
+            unit: 'Crocin',
+            detail:
+              'ISO-3632 स्पेक्ट्रोफोटोमेट्री परीक्षण में पाम्पोर मोंगरा केसर 250 से अधिक क्रोसिन क्षमता देता है (न्यूनतम मानक 190 होता है)।',
+          },
+          {
+            id: 'fulvic',
+            label: 'शुद्ध हिमालयी शिलाजीत में फुल्विक एसिड',
+            metric: '72%',
+            unit: 'Fulvic Acid',
+            detail:
+              '16,000+ फीट हिमालयी चट्टानों से एकत्रित व त्रिफला क्वाथ शोधन द्वारा शुद्ध, हर बैच NABL भारी-धातु जांच प्रमाणित।',
+          },
+          {
+            id: 'origin',
+            label: 'एकल-उत्पत्ति पाम्पोर व लद्दाख फसल',
+            metric: '100%',
+            unit: 'Traceable',
+            detail:
+              'कोई आयातित या मिश्रित केसर नहीं—प्रत्येक जार पर बैच कोड व फसल माह अंकित रहता है।',
+          },
+          {
+            id: 'purity',
+            label: 'कृत्रिम रंग, चीनी या केमिकल मिलावट',
+            metric: '0%',
+            unit: 'Zero Fillers',
+            detail:
+              '100% प्राकृतिक रेशे, कच्चा बिना गरम किया शहद और <35°C कोल्ड-प्रेस्ड तेल।',
+          },
+        ]
+      : [
+          {
+            id: 'crocin',
+            label: 'Peak Crocin Potency (ISO-3632 Grade A1)',
+            metric: '250+',
+            unit: 'Crocin',
+            detail:
+              'Independent ISO-3632 spectrophotometry confirms >250 crocin strength for deep golden colour & antioxidant bio-activity (well above the 190 Class-I threshold).',
+          },
+          {
+            id: 'fulvic',
+            label: 'Bioactive Fulvic Acid in Shilajit Resin',
+            metric: '72%',
+            unit: 'Fulvic Acid',
+            detail:
+              'Wild-crafted above 16,000 ft and purified gently with Triphala Kwath; every jar passes ICP-MS heavy-metal safety checks.',
+          },
+          {
+            id: 'origin',
+            label: 'Single-Origin Pampore & Ladakh Sourcing',
+            metric: '100%',
+            unit: 'Traceable',
+            detail:
+              'Zero imported Irani/Spanish blending. Direct farm-gate collection from Karewa growers in Gundbal, Pampore.',
+          },
+          {
+            id: 'purity',
+            label: 'Added Dyes, Refined Sugar & Fillers',
+            metric: '0%',
+            unit: 'Zero Additives',
+            detail:
+              'No synthetic colourings, corn syrup, or mineral oil dilution across our saffron, honey, and oil range.',
+          },
+        ];
+
+  const comparisonRows =
+    lang === 'hi'
+      ? [
+          { label: 'GI-टैग एकल-उत्पत्ति पाम्पोर फसल', ka: true, other: false },
+          { label: 'ISO-3632 क्रोसिन व NABL भारी-धातु लैब रिपोर्ट', ka: true, other: false },
+          { label: 'कृत्रिम रंग या पीले डंठल की शून्य मिलावट', ka: true, other: false },
+          { label: '<35°C कोल्ड-प्रेस्ड तेल व कच्चा बिना उबला शहद', ka: true, other: false },
+          { label: 'किसानों से सीधा व्यापार (कोई बिचौलिया नहीं)', ka: true, other: false },
+          { label: '7-दिन आसान रिटर्न व प्रीपेड 5% तत्काल छूट', ka: true, other: false },
+        ]
+      : [
+          { label: 'Single-Origin GI-Tagged Pampore Harvest', ka: true, other: false },
+          { label: 'ISO-3632 Crocin & NABL Heavy-Metal Lab Tested', ka: true, other: false },
+          { label: '100% Deep-Red Stigma Tips · Zero Dyed Fillers', ka: true, other: false },
+          { label: 'Cold Wood-Pressed Oils (<35°C) & Unheated Raw Honey', ka: true, other: false },
+          { label: 'Direct Farm-Gate Sourcing From 3rd-Gen Growers', ka: true, other: false },
+          { label: '5% Instant Prepaid Discount & 7-Day Returns', ka: true, other: false },
+        ];
+
+  const homeFaqs =
+    lang === 'hi'
+      ? [
+          {
+            q: 'पम्पोर मोंगरा केसर और सामान्य लच्छा केसर में क्या अंतर है?',
+            a: 'मोंगरा केसर में केवल फूल का सबसे शुद्ध गहरा लाल ऊपरी सिरा (stigma) होता है जिसमें क्रोसिन और सुगंध सर्वाधिक होती है। लच्छा केसर में लाल सिरे के साथ हल्का सुनहरा डंठल भी जुड़ा रहता है, जो रोज़ाना बिरयानी, खीर व दूध के लिए किफायती विकल्प है।',
+          },
+          {
+            q: 'क्या आपका शिलाजीत रेज़िन लैब द्वारा प्रमाणित और भारी धातुओं से सुरक्षित है?',
+            a: 'हाँ। हमारे हिमालयी गोल्ड शिलाजीत रेज़िन का प्रत्येक बैच 72%+ फुल्विक एसिड के साथ-साथ सीसा, पारा, आर्सेनिक और कैडमियम जैसी भारी धातुओं के लिए स्वतंत्र NABL मान्यता प्राप्त लैब में जांचा जाता है।',
+          },
+          {
+            q: 'कश्मीर आयुर्वेद के उत्पादों का सही उपयोग कैसे करें?',
+            a: 'दूध, कहवा या गुनगुने पानी में 4–5 केसर के रेशे 10 मिनट भिगोएँ; शिलाजीत की एक मटर के दाने बराबर मात्रा (250mg) सुबह गुनगुने दूध या पानी में घोलें; सफेद सुलई शहद को हल्के गुनगुने पेय में मिलाएँ (उबालें नहीं)।',
+          },
+          {
+            q: 'डिलीवरी कितने दिनों में होती है और क्या कैश ऑन डिलीवरी (COD) उपलब्ध है?',
+            a: 'सभी ऑर्डर हमारे पाम्पोर, कश्मीर हब से 24 घंटे में डिस्पैच होते हैं और पूरे भारत में 2–5 कार्यदिवसों में पहुँचते हैं। ₹1,499+ पर फ्री शिपिंग, प्रीपेड पर 5% अतिरिक्त छूट और COD दोनों उपलब्ध हैं।',
+          },
+        ]
+      : [
+          {
+            q: 'What makes Pampore Grade-A1 Mongra Saffron better than Lacha or imported saffron?',
+            a: 'Grade-A1 Mongra consists solely of the deep crimson stigma tips hand-separated at dawn in Pampore, giving >250 Crocin potency with zero yellow floral style weight. Lacha keeps the natural filament attached, making it an aromatic everyday culinary choice.',
+          },
+          {
+            q: 'Is your Himalayan Gold Shilajit Resin lab-tested for heavy metals?',
+            a: 'Yes. Every batch of our 16,000+ ft wild-harvested Shilajit Resin undergoes ICP-MS heavy-metal screening (lead, arsenic, mercury, cadmium) at an NABL-accredited facility and verifies 72%+ bioactive Fulvic Acid.',
+          },
+          {
+            q: 'How can I verify real Kashmir Ayurveda saffron at home?',
+            a: 'Steep 4–5 crimson strands in warm water or milk for 10 minutes. Genuine Pampore saffron releases a luminous golden-amber tint gradually while the strands remain deep red and intact—never bleeding bright red dye immediately.',
+          },
+          {
+            q: 'Do you offer Cash on Delivery, prepaid savings, and pan-India shipping?',
+            a: 'Yes! Orders ship directly from Pampore within 24 hours across all Indian pin codes (2–5 business days). Enjoy FREE shipping on ₹1,499+, 5% extra instant discount on prepaid UPI/card checkout, and COD.',
+          },
+        ];
+
+  const mongraChecks =
+    lang === 'hi'
+      ? [
+          { icon: Sparkles, text: 'केवल 100% गहरा लाल स्टिग्मा · 250+ क्रोसिन शक्ति' },
+          { icon: Award, text: 'मातृ देखभाल, केसर दूध और त्वचा निखार हेतु श्रेष्ठ' },
+          { icon: FlaskConical, text: 'ISO-3632 लैब प्रमाणित · कोई पीला डंठल नहीं' },
+          { icon: ShieldCheck, text: 'लंबे 1.5–2cm केसर रेशे — तेज़ सैफरनाल सुगंध' },
+        ]
+      : [
+          { icon: Sparkles, text: '100% Pure Crimson Stigma Tips · >250 Crocin Strength' },
+          { icon: Award, text: 'Ideal for Daily Kesar Milk, Radiance & Maternal Care' },
+          { icon: FlaskConical, text: 'ISO-3632 Spectrophotometry Lab Verified · Zero Dye' },
+          { icon: ShieldCheck, text: '4–5 Threads Per Serving · 200+ Cups Per 1g Jar' },
+        ];
+
+  const lachaChecks =
+    lang === 'hi'
+      ? [
+          { icon: Sparkles, text: 'लाल सिरा + सुनहरा प्राकृतिक डंठल (साबुत रेशा)' },
+          { icon: Award, text: 'बिरयानी, खीर, हलवा और उत्सव मिठाइयों के लिए सर्वोत्तम' },
+          { icon: FlaskConical, text: 'पाम्पोर फसल की प्राकृतिक खुशबू व शुद्ध स्वाद' },
+          { icon: ShieldCheck, text: 'बड़े परिवार और नियमित पाक उपयोग के लिए किफायती' },
+        ]
+      : [
+          { icon: Sparkles, text: 'Whole Crimson Stigma + Natural Golden Style Filaments' },
+          { icon: Award, text: 'Preferred for Royal Biryani, Kheer, Halwa & Sweets' },
+          { icon: FlaskConical, text: 'Authentic Pampore Floral Aroma · Zero Artificial Color' },
+          { icon: ShieldCheck, text: 'Greater Daily Value in 2g, 5g & 10g Culinary Tins' },
+        ];
 
   return (
-    <div className="bg-[#F6F8F9] text-[#0F172A]">
+    <div className="bg-[#FAF6F0] text-[#222222] overflow-x-hidden">
       <HomeSeoMeta products={products} />
-      {/* 1. Clinical-Botanical Hero Banner */}
-      <section className="relative w-full min-h-[430px] sm:min-h-[500px] lg:min-h-[580px] flex items-end lg:items-center overflow-hidden bg-[#002B36] text-white">
-        <div className="absolute inset-0">
-          {activeHero.videoUrl ? (
-            <video
-              key={activeHero.videoUrl}
-              src={activeHero.videoUrl}
-              poster={activeHero.imageUrl}
-              autoPlay
-              muted
-              loop
-              playsInline
-              className="w-full h-full object-cover object-center"
-            />
-          ) : (
-            <SafeEditorialImage
-              key={activeHero.id}
-              src={activeHero.imageUrl}
-              alt={activeHero.title}
-              fallbackTitle={settings.brandName}
-              eager
-              className="w-full h-full object-cover object-center"
-            />
-          )}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#002B36]/92 via-[#003B46]/65 to-transparent"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#002B36]/80 via-transparent to-transparent"
-          />
-        </div>
+      <ProductQuickViewModal product={quickViewProduct} onClose={() => setQuickViewProduct(null)} />
+      <WellnessMatchQuizModal open={quizOpen} onClose={() => setQuizOpen(false)} />
 
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10 sm:py-20 flex flex-col justify-between min-h-[430px] sm:min-h-[500px] lg:min-h-[580px]">
-          <div className="my-auto max-w-2xl space-y-4 sm:space-y-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#7DD3C0]">
-              {activeHero.eyebrow}
-            </p>
+      {/* 1. Multi-Category Studio Hero Slideshow (Saffron, Shilajit, Dry Fruits, Honey, Sea Buckthorn, Kahwa, Oils & Combos) */}
+      <CategoryHeroSlideshow
+        extraSlides={extraSlides}
+        onOpenQuiz={() => setQuizOpen(true)}
+      />
 
-            <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.5rem] font-bold text-white leading-[1.08] tracking-[-0.025em] [text-wrap:balance]">
-              {activeHero.title}
-            </h1>
+      {/* 2. Full-Width Sliding Crimson Product Highlights Marquee */}
+      <CrimsonMarqueeTicker />
 
-            <p className="text-sm sm:text-base lg:text-lg text-white/85 leading-relaxed max-w-xl">
-              {activeHero.subtitle}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-4 sm:gap-5 pt-2">
+      {/* 3. Best Sellers 2-Column Mobile / 4-Column Desktop Grid */}
+      <section className="pt-4 pb-8 sm:py-12">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-4">
+            <div className="flex items-baseline justify-between sm:block gap-2">
+              <div>
+                <p className="hidden sm:block text-[11px] font-semibold uppercase tracking-[0.22em] text-[#B90E2E]">
+                  {lang === 'hi' ? 'कश्मीर का सर्वश्रेष्ठ संग्रह' : 'PURE HIMALAYAN SIGNATURES'}
+                </p>
+                <h2 className="font-display text-xl sm:text-[34px] font-normal tracking-tight text-[#222222] sm:mt-1">
+                  {lang === 'hi' ? 'सबसे लोकप्रिय उत्पाद' : 'Best Sellers'}
+                </h2>
+              </div>
               <Link
-                to={activeHero.ctaLink}
-                className="inline-flex items-center gap-2 min-h-[44px] px-7 py-3 rounded-lg bg-[#00796B] text-white text-sm font-semibold hover:bg-[#005B4F] transition-colors whitespace-nowrap shadow-md"
+                to="/shop"
+                className="sm:hidden text-xs font-semibold text-[#B90E2E] hover:underline whitespace-nowrap"
               >
-                {activeHero.ctaText}
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                to={activeHero.secondaryLink}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-white underline decoration-white/45 underline-offset-4 hover:decoration-white transition-colors whitespace-nowrap"
-              >
-                {activeHero.secondaryText}
+                {lang === 'hi' ? 'सभी देखें →' : 'View All →'}
               </Link>
             </div>
 
-            <div className="pt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-white/80">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-white tabular-nums">
-                <Star className="w-3.5 h-3.5 fill-[#F59E0B] text-[#F59E0B]" />
-                {ui.home.heroRating}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>{ui.home.heroLabTested}</span>
-              <span aria-hidden="true">·</span>
-              <span>{ui.home.heroFreeShipping}</span>
+            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5">
+              {[
+                { id: 'bestseller', label: ui.home.shelfBest },
+                { id: 'featured', label: ui.home.shelfFeatured },
+                { id: 'new', label: ui.home.shelfNew },
+                { id: 'offer', label: ui.home.shelfOffer },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() =>
+                    setActiveShelf(tab.id as 'bestseller' | 'featured' | 'new' | 'offer')
+                  }
+                  className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                    activeShelf === tab.id
+                      ? 'bg-[#B90E2E] text-white shadow-xs'
+                      : 'bg-white text-[#5E5752] border border-[#E6DDD1] hover:border-[#B90E2E] hover:text-[#B90E2E]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+              <Link
+                to="/shop"
+                className="hidden sm:inline-block px-4 py-2 rounded-full text-xs font-semibold bg-[#222222] text-white hover:bg-black whitespace-nowrap"
+              >
+                {lang === 'hi' ? 'सभी देखें' : 'View All'}
+              </Link>
             </div>
           </div>
 
-          {/* Carousel Controls */}
-          <div className="pt-6 flex items-center justify-between gap-4 border-t border-white/15">
-            <div className="flex items-center gap-2">
-              {heroCampaigns.map((c, idx) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => setHeroIdx(idx)}
-                  aria-label={c.title}
-                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                    idx === heroIdx ? 'w-9 bg-[#F6F8F9]' : 'w-2.5 bg-white/35 hover:bg-white/65'
-                  }`}
-                />
+          {loadingStore ? (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} className="h-[320px] sm:h-[420px] rounded-2xl bg-[#EFE9E0] animate-pulse" />
               ))}
             </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  setHeroIdx((prev) => (prev - 1 + heroCampaigns.length) % heroCampaigns.length)
-                }
-                aria-label="Previous campaign"
-                className="w-9 h-9 rounded-lg border border-white/25 bg-black/25 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white/15 cursor-pointer"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setHeroIdx((prev) => (prev + 1) % heroCampaigns.length)}
-                aria-label="Next campaign"
-                className="w-9 h-9 rounded-lg border border-white/25 bg-black/25 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white/15 cursor-pointer"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Clinical Authority & Trust Strip */}
-      <section className="bg-white border-b border-[#DCE5E8]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
-          <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-lg border border-[#B2DFDB] bg-[#E6F4F1] text-[#00796B] flex items-center justify-center shrink-0">
-              <FlaskConical className="w-4 h-4 stroke-[2]" />
-            </div>
-            <div>
-              <h2 className="text-xs font-bold uppercase tracking-[0.08em] text-[#0F172A]">
-                {ui.home.pillars[0].title}
-              </h2>
-              <p className="text-xs text-[#475569] mt-1 leading-relaxed">
-                {ui.home.pillars[0].desc}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-lg border border-[#B2DFDB] bg-[#E6F4F1] text-[#00796B] flex items-center justify-center shrink-0">
-              <Leaf className="w-4 h-4 stroke-[2]" />
-            </div>
-            <div>
-              <h2 className="text-xs font-bold uppercase tracking-[0.08em] text-[#0F172A]">
-                {ui.home.pillars[1].title}
-              </h2>
-              <p className="text-xs text-[#475569] mt-1 leading-relaxed">
-                {ui.home.pillars[1].desc}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-lg border border-[#B2DFDB] bg-[#E6F4F1] text-[#00796B] flex items-center justify-center shrink-0">
-              <Award className="w-4 h-4 stroke-[2]" />
-            </div>
-            <div>
-              <h2 className="text-xs font-bold uppercase tracking-[0.08em] text-[#0F172A]">
-                {ui.home.pillars[2].title}
-              </h2>
-              <p className="text-xs text-[#475569] mt-1 leading-relaxed">
-                {ui.home.pillars[2].desc}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-lg border border-[#B2DFDB] bg-[#E6F4F1] text-[#00796B] flex items-center justify-center shrink-0">
-              <Truck className="w-4 h-4 stroke-[2]" />
-            </div>
-            <div>
-              <h2 className="text-xs font-bold uppercase tracking-[0.08em] text-[#0F172A]">
-                {ui.home.pillars[3].title}
-              </h2>
-              <p className="text-xs text-[#475569] mt-1 leading-relaxed">
-                {ui.home.pillars[3].desc}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Cureka-Style Visual Shop By Category Grid */}
-      <section className="bg-[#F6F8F9] border-b border-[#DCE5E8] py-14 sm:py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00796B]">
-                {lang === 'hi' ? 'श्रेणी के अनुसार चुनें' : 'Clinical & Heritage Storefront'}
-              </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A] mt-1">
-                {ui.home.byCategoryHeading}
-              </h2>
-            </div>
-            <Link
-              to="/shop"
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#00796B] hover:underline whitespace-nowrap"
+          ) : (
+            <div
+              ref={bestSellerTrackRef}
+              className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5"
             >
-              {lang === 'hi' ? 'सभी श्रेणियाँ देखें' : 'View All Categories'}
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4">
-            {localizedCategories.slice(0, 8).map((cat) => (
-              <Link
-                key={cat.id}
-                to={`/category/${cat.slug}`}
-                className="group bg-white border border-[#DCE5E8] rounded-xl p-2.5 flex flex-col items-center text-center transition-all duration-200 hover:-translate-y-0.5 hover:border-[#00796B] hover:shadow-md"
-              >
-                <div className="w-full aspect-square rounded-lg bg-[#F8FAFC] overflow-hidden border border-[#DCE5E8] mb-2.5">
-                  <SafeEditorialImage
-                    src={cat.imageUrl}
-                    alt={cat.name}
-                    fallbackTitle={cat.name}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
-                  />
-                </div>
-                <h3 className="font-display text-xs font-semibold text-[#0F172A] group-hover:text-[#00796B] line-clamp-2 leading-snug">
-                  {cat.name}
-                </h3>
-                <p className="text-[11px] text-[#64748B] mt-0.5 tabular-nums">
-                  {cat.productCount ?? 0} {ui.home.formulationsUnit}
-                </p>
-              </Link>
-            ))}
-          </div>
+              {shelfProducts.map((product) => (
+                <ProductCard key={product.id} product={product} onQuickView={setQuickViewProduct} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* 4. Curated Formulations & Bestsellers Product Shelf */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00796B]">
-              {ui.home.harvestKicker}
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0F172A] mt-1.5">
-              {ui.home.harvestHeading}
+      {/* 4. SHOP BY CONCERN Medallions */}
+      <section className="py-10 sm:py-14 bg-[#FAF6F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="text-center">
+            <h2 className="font-display text-xs sm:text-sm font-medium uppercase tracking-[0.28em] text-[#B90E2E]">
+              {lang === 'hi' ? 'आवश्यकता अनुसार चुनें' : 'S H O P   B Y   C O N C E R N'}
             </h2>
           </div>
 
-          <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-white rounded-lg border border-[#DCE5E8]">
-            {[
-              { id: 'bestseller', label: ui.home.shelfBest },
-              { id: 'featured', label: ui.home.shelfFeatured },
-              { id: 'new', label: ui.home.shelfNew },
-              { id: 'offer', label: ui.home.shelfOffer },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() =>
-                  setActiveShelf(tab.id as 'bestseller' | 'featured' | 'new' | 'offer')
-                }
-                className={`px-3.5 py-2 text-xs sm:text-[13px] font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                  activeShelf === tab.id
-                    ? 'bg-[#00796B] text-white'
-                    : 'text-[#475569] hover:text-[#00796B]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {loadingStore ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="h-96 rounded-xl bg-[#EEF4F3] animate-pulse" />
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
-            {shelfProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        )}
-
-        <div className="mt-10 flex justify-center">
-          <Link
-            to="/shop"
-            className="inline-flex items-center gap-2 px-7 py-3 rounded-lg border border-[#00796B] text-[#00796B] bg-white text-xs sm:text-sm font-semibold hover:bg-[#00796B] hover:text-white transition-colors"
-          >
-            {ui.home.exploreComplete} <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-      </section>
-
-      {/* 5. Curated Wellness Combos Showcase (₹2,500 4-in-1 Bundle) */}
-      <WellnessCombosSection />
-
-      {/* 6. Shop By Health Concern */}
-      <section
-        id="shop-by-concern"
-        className="cv-auto bg-white border-b border-[#DCE5E8] py-16 sm:py-20 scroll-mt-24"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00796B]">
-                {lang === 'hi' ? 'लक्षित आयुर्वेदिक समाधान' : 'Targeted Preventive Care'}
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0F172A] mt-1.5">
-                {ui.home.byConcernHeading}
-              </h2>
-            </div>
-            <Link
-              to="/shop"
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#00796B] hover:underline whitespace-nowrap"
-            >
-              {lang === 'hi' ? 'सभी समाधान देखें' : 'Browse All Formulations'}
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {localizedConcerns.map((item) => (
+          <div className="flex sm:grid sm:grid-cols-3 lg:grid-cols-7 gap-5 sm:gap-6 overflow-x-auto snap-x snap-mandatory pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {localizedCategories.map((cat, idx) => (
               <Link
-                key={item.id}
-                to={item.to}
-                className="group bg-[#F6F8F9] border border-[#DCE5E8] rounded-xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:border-[#CBD5E1] hover:shadow-md"
+                key={cat.id}
+                to={`/category/${cat.slug}`}
+                className="group w-[132px] sm:w-auto shrink-0 snap-center flex flex-col items-center text-center space-y-3"
               >
-                <div className="aspect-[4/3] bg-[#EEF4F3] overflow-hidden border-b border-[#DCE5E8]">
-                  <SafeEditorialImage
-                    src={item.imageUrl}
-                    alt={item.title}
-                    fallbackTitle={item.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                  />
-                </div>
-                <div className="p-5 flex flex-col flex-1 justify-between gap-4">
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#00796B]">
-                      {item.concern}
-                    </p>
-                    <h3 className="font-display text-lg font-semibold text-[#0F172A] mt-1 group-hover:text-[#00796B]">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs text-[#475569] mt-1.5 leading-relaxed">
-                      {item.subtitle}
-                    </p>
+                <div className="relative">
+                  <div
+                    className={`w-[120px] h-[120px] sm:w-[130px] sm:h-[130px] rounded-full p-2.5 ${
+                      CONCERN_RING_COLORS[idx % CONCERN_RING_COLORS.length]
+                    } shadow-xs transition-transform duration-300 group-hover:scale-105 flex items-center justify-center`}
+                  >
+                    <div className="w-full h-full rounded-full overflow-hidden bg-white shadow-sm">
+                      <SafeEditorialImage
+                        src={cat.imageUrl}
+                        alt={cat.name}
+                        fallbackTitle={cat.name}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F172A] pt-3 border-t border-[#DCE5E8]">
-                    {item.ctaLabel}
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-0.5 right-0.5 w-8 h-8 rounded-full bg-white text-[#B90E2E] border border-[#EFE9E0] shadow-md flex items-center justify-center transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  >
+                    <ArrowUpRight className="w-4 h-4" />
                   </span>
                 </div>
+
+                <span className="text-xs sm:text-[13px] font-normal text-[#222222] group-hover:text-[#B90E2E] leading-snug line-clamp-2">
+                  {cat.name}
+                </span>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 7. Pampore Provenance & Purity Standards */}
-      <section className="cv-auto max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
-          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div className="relative rounded-xl overflow-hidden border border-[#DCE5E8] min-h-[290px] bg-[#EEF4F3]">
-              <SafeEditorialImage
-                src={settings.storyImageUrl}
-                alt="Saffron crocus harvest in Pampore, Kashmir"
-                fallbackTitle="Pampore Valley Harvest"
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-[#002B36]/85 to-transparent text-white">
-                <p className="text-[10px] uppercase tracking-[0.16em] text-[#7DD3C0] font-semibold">
-                  {ui.home.pamporeLabel}
-                </p>
-                <p className="font-display text-lg font-semibold mt-0.5">{ui.home.pamporeTitle}</p>
-              </div>
-            </div>
-            <div className="relative rounded-xl overflow-hidden border border-[#DCE5E8] min-h-[290px] bg-[#EEF4F3]">
-              <SafeEditorialImage
-                src="/src/assets/images/real_ladakh_seabuckthorn_1795109970332.jpg"
-                alt="Wild Sea Buckthorn and Himalayan highlands in Leh-Ladakh"
-                fallbackTitle="Leh-Ladakh Highlands"
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-[#002B36]/85 to-transparent text-white">
-                <p className="text-[10px] uppercase tracking-[0.16em] text-[#7DD3C0] font-semibold">
-                  {ui.home.ladakhLabel}
-                </p>
-                <p className="font-display text-lg font-semibold mt-0.5">{ui.home.ladakhTitle}</p>
-              </div>
+      {/* 5. AS FEATURED ON + Quote Carousel */}
+      <section className="py-10 sm:py-14 bg-[#FAF6F0]">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 text-center">
+          <div className="space-y-4">
+            <p className="text-xs font-medium uppercase tracking-[0.26em] text-[#B90E2E]">
+              {lang === 'hi' ? 'विश्वास और प्रमाणपत्र' : 'A S   F E A T U R E D   O N'}
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-12 text-[#8C837D]">
+              <span className="font-display font-bold text-base sm:text-lg tracking-tight opacity-85">
+                Pampore GI Certified
+              </span>
+              <span className="font-display font-bold text-base sm:text-lg tracking-tight opacity-85">
+                ISO-3632 Grade A1
+              </span>
+              <span className="font-display font-bold text-base sm:text-lg tracking-tight opacity-85">
+                NABL Lab Tested
+              </span>
+              <span className="font-display font-bold text-base sm:text-lg tracking-tight opacity-85">
+                FSSAI Registered
+              </span>
+              <span className="font-display font-bold text-base sm:text-lg tracking-tight opacity-85">
+                100K+ Families
+              </span>
             </div>
           </div>
 
-          <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00796B]">
-                {ui.home.provenanceKicker}
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0F172A] mt-1.5 [text-wrap:balance]">
-                {lang === 'hi'
-                  ? 'पाम्पोर की करेवा पहाड़ियों से जुड़ा शुद्ध सफर'
-                  : settings.storyTitle}
-              </h2>
-              <p className="mt-3 text-sm sm:text-base text-[#475569] leading-relaxed">
-                {lang === 'hi'
-                  ? 'गुंदबल, पाम्पोर में जन्मे कश्मीर आयुर्वेद की साझेदारी पीढ़ी-दर-पीढ़ी केसर उत्पादकों, जंगली शहद संग्रहकर्ताओं और आयुर्वेदिक वैद्यों से जुड़ी है। हर जार कोल्ड-प्रोसेस्ड व लैब-परीक्षित है।'
-                  : settings.storyBody}
-              </p>
+          <div className="border-t border-dashed border-[#8C837D]/45 pt-9">
+            {featuredReview && (
+              <div className="relative max-w-3xl mx-auto px-10 sm:px-14 space-y-4">
+                {activeReviews.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setReviewIdx(
+                          (prev) => (prev - 1 + activeReviews.length) % activeReviews.length
+                        )
+                      }
+                      aria-label="Previous customer quote"
+                      className="absolute left-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#FCEEEF] hover:bg-[#B90E2E] text-[#B90E2E] hover:text-white flex items-center justify-center transition-colors cursor-pointer shadow-xs"
+                    >
+                      <ChevronLeft className="w-5 h-5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setReviewIdx((prev) => (prev + 1) % activeReviews.length)}
+                      aria-label="Next customer quote"
+                      className="absolute right-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#FCEEEF] hover:bg-[#B90E2E] text-[#B90E2E] hover:text-white flex items-center justify-center transition-colors cursor-pointer shadow-xs"
+                    >
+                      <ChevronRight className="w-5 h-5" />
+                    </button>
+                  </>
+                )}
+
+                <blockquote className="font-display text-lg sm:text-[22px] font-normal text-[#3A3837] leading-relaxed">
+                  {featuredReview.comment}
+                </blockquote>
+                <div className="flex items-center justify-center gap-1.5 pt-1">
+                  {Array.from({ length: featuredReview.rating }).map((_, idx) => (
+                    <Star key={idx} className="w-4 h-4 fill-[#B90E2E] text-[#B90E2E]" />
+                  ))}
+                </div>
+                <p className="text-xs sm:text-sm font-medium text-[#B90E2E]">
+                  {featuredReview.customerName}
+                  {featuredReview.productName ? `, ${featuredReview.productName}` : ''}
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Loved by over 100k+ customers Reels */}
+      <section className="py-10 sm:py-14 bg-white border-y border-[#EFE9E0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Suspense fallback={<SectionSkeleton height="h-80" />}>
+            <ValleyVideoGallery />
+          </Suspense>
+        </div>
+      </section>
+
+      {/* 7. Featured Stacks (Bundles Carousel + Spotlight) */}
+      <Suspense fallback={<SectionSkeleton height="h-80" />}>
+        <WellnessCombosSection onQuickView={setQuickViewProduct} />
+      </Suspense>
+
+      {/* 7.5. Kashmiri Saffron 3-Poster Campaign Showcase with Instant Buy & Cart */}
+      <SaffronBannerShowcase />
+
+      {/* 8. Split-Circle Compare (Mongra Saffron vs Lacha Saffron) */}
+      <section className="py-12 sm:py-16 bg-[#FAF6F0]">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
+          <div className="space-y-7">
+            {/* True Split Circle Dual Product Showcase */}
+            <div className="flex flex-col items-center gap-6">
+              <div className="w-[290px] h-[290px] sm:w-[340px] sm:h-[340px] rounded-full overflow-hidden grid grid-cols-2 shadow-sm border border-[#EFE9E0]">
+                <button
+                  type="button"
+                  onClick={() => setCompareTab('mongra')}
+                  aria-label="Select Grade-A1 Mongra Saffron"
+                  className={`relative h-full bg-[#B90E2E] flex items-center justify-center p-4 cursor-pointer transition-opacity ${
+                    compareTab === 'mongra' ? 'opacity-100' : 'opacity-80 hover:opacity-100'
+                  }`}
+                >
+                  <img
+                    src="/src/assets/images/cat_saffron_1795009090608.jpg"
+                    alt="Pampore Grade-A1 Mongra Saffron"
+                    loading="lazy"
+                    className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl object-cover shadow-lg border-2 border-white/80"
+                  />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setCompareTab('lacha')}
+                  aria-label="Select Whole Pampore Lacha Saffron"
+                  className={`relative h-full bg-[#F5EDE1] flex items-center justify-center p-4 cursor-pointer border-l-2 border-white transition-opacity ${
+                    compareTab === 'lacha' ? 'opacity-100' : 'opacity-80 hover:opacity-100'
+                  }`}
+                >
+                  <img
+                    src="/src/assets/images/hero_pedestal_saffron_1796875671387.jpg"
+                    alt="Whole Cut Pampore Lacha Saffron"
+                    loading="lazy"
+                    className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl object-cover shadow-lg border-2 border-white"
+                  />
+                </button>
+              </div>
+
+              {/* Clean Editorial Tab Labels */}
+              <div className="grid grid-cols-2 gap-8 sm:gap-14 w-full max-w-md text-left">
+                <button
+                  type="button"
+                  onClick={() => setCompareTab('mongra')}
+                  className={`pb-2 transition-colors cursor-pointer text-left border-b-[3px] ${
+                    compareTab === 'mongra'
+                      ? 'border-[#B90E2E]'
+                      : 'border-transparent opacity-70 hover:opacity-100'
+                  }`}
+                >
+                  <span className="block text-xs font-medium text-[#B90E2E]">
+                    {lang === 'hi' ? 'ग्रेड A1 केसर' : 'Pampore Saffron'}
+                  </span>
+                  <span
+                    className={`block font-display text-2xl sm:text-3xl font-normal mt-0.5 ${
+                      compareTab === 'mongra' ? 'text-[#B90E2E]' : 'text-[#4A4541]'
+                    }`}
+                  >
+                    {lang === 'hi' ? 'मोंगरा' : 'Mongra'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setCompareTab('lacha')}
+                  className={`pb-2 transition-colors cursor-pointer text-left border-b-[3px] ${
+                    compareTab === 'lacha'
+                      ? 'border-[#B90E2E]'
+                      : 'border-transparent opacity-70 hover:opacity-100'
+                  }`}
+                >
+                  <span className="block text-xs font-medium text-[#4A4541]">
+                    {lang === 'hi' ? 'पाक केसर' : 'Pampore Saffron'}
+                  </span>
+                  <span
+                    className={`block font-display text-2xl sm:text-3xl font-normal mt-0.5 ${
+                      compareTab === 'lacha' ? 'text-[#B90E2E]' : 'text-[#4A4541]'
+                    }`}
+                  >
+                    {lang === 'hi' ? 'लच्छा' : 'Lacha'}
+                  </span>
+                </button>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-              {(lang === 'hi'
-                ? [
-                    {
-                      title: 'GI-टैग पाम्पोर प्रामाणिकता',
-                      detail: 'गुंदबल के किसानों से सीधी फसल साझेदारी और हर जार पर ट्रेस करने योग्य बैच कोड।',
-                    },
-                    {
-                      title: 'NABL लैब व शुद्धता प्रमाणित',
-                      detail: 'ISO-3632 केसर, NMR शहद शुद्धता और भारी-धातु परीक्षित शिलाजीत।',
-                    },
-                    {
-                      title: 'छोटे बैच की कोल्ड प्रोसेसिंग',
-                      detail: 'लकड़ी के कोल्हू के तेल और बिना गर्म किया कच्चा शहद।',
-                    },
-                    {
-                      title: 'पूरे भारत में बीमित डिस्पैच',
-                      detail: 'कश्मीर से 24 घंटे में सुरक्षित कांच की पैकेजिंग में रवानगी।',
-                    },
-                  ]
-                : settings.whyChooseItems
-              ).map((item) => (
-                <div key={item.title} className="bg-white p-4 rounded-xl border border-[#DCE5E8]">
-                  <div className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#00796B] shrink-0 mt-0.5" />
-                    <div>
-                      <h3 className="text-sm font-semibold text-[#0F172A]">{item.title}</h3>
-                      <p className="text-xs text-[#475569] mt-1 leading-relaxed">{item.detail}</p>
+            <p className="text-sm sm:text-base text-[#4A4541] leading-relaxed font-normal">
+              {compareTab === 'mongra'
+                ? lang === 'hi'
+                  ? 'ग्रेड-A1 पाम्पोर मोंगरा केवल गहरे लाल शुद्ध सिरे (stigma tips) हैं—शून्य पीला डंठल और 250+ क्रोसिन शक्ति, जो दैनिक केसर दूध, गर्भावस्था देखभाल व त्वचा निखार के लिए सर्वोत्तम है।'
+                  : 'Grade-A1 Mongra is 100% pure deep-crimson stigma tips hand-separated at dawn in Pampore. With >250 Crocin potency and zero yellow style stem, just 4–5 strands deliver luminous golden colour, calm sleep, and daily glow.'
+                : lang === 'hi'
+                ? 'पाम्पोर साबुत लच्छा केसर में लाल सिरे के साथ प्राकृतिक सुनहरा रेशा जुड़ा रहता है, जो शाही बिरयानी, खीर, हलवा और बड़े परिवार के दैनिक उपयोग के लिए श्रेष्ठ स्वाद देता है।'
+                : 'Whole Pampore Lacha retains the natural golden filament beneath the crimson stigma tip, providing generous aromatic strands preferred for authentic Kashmiri biryani, festive sweets, and larger culinary batches.'}
+            </p>
+
+            {/* Dashed Benefit List */}
+            <div className="divide-y divide-dashed divide-[#C7B8AC] border-y border-dashed border-[#C7B8AC]">
+              {(compareTab === 'mongra' ? mongraChecks : lachaChecks).map((row) => {
+                const Icon = row.icon;
+                return (
+                  <div key={row.text} className="py-3.5 flex items-center gap-3.5">
+                    <div className="w-9 h-9 rounded-full border border-[#DFD5C8] bg-white flex items-center justify-center shrink-0 text-[#4A4541]">
+                      <Icon className="w-4 h-4 stroke-[1.6]" />
                     </div>
+                    <p className="text-xs sm:text-sm font-normal text-[#4A4541]">{row.text}</p>
                   </div>
-                </div>
-              ))}
+                );
+              })}
+            </div>
+
+            <div>
+              <Link
+                to={
+                  compareTab === 'mongra'
+                    ? '/product/pampore-grade-a1-mongra-saffron'
+                    : '/product/authentic-pampore-lacha-kashmiri-saffron'
+                }
+                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#3A3837] hover:bg-[#222222] text-white text-xs font-semibold uppercase tracking-[0.16em] transition-colors"
+              >
+                <span>{lang === 'hi' ? 'अभी खरीदें' : 'SHOP NOW'}</span>
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 8. Verified Customer Reviews */}
-      <section className="cv-auto bg-[#F6F8F9] border-y border-[#DCE5E8] py-16 sm:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00796B]">
-                {ui.home.patronsKicker}
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0F172A] mt-1.5">
-                {ui.home.patronsHeading}
-              </h2>
-            </div>
-            <p className="text-xs text-[#475569] tabular-nums">
-              {ui.home.patronsRatingPrefix}{' '}
-              <span className="font-bold text-[#00796B]">4.9 / 5</span>{' '}
-              {ui.home.patronsRatingSuffix}
+      {/* 9. Dark Crimson Lab & Clinical Purity Block */}
+      <section className="py-6 sm:py-10 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-5xl mx-auto rounded-[28px] bg-[#B90E2E] text-white px-5 py-10 sm:px-10 sm:py-14 space-y-8 shadow-lg">
+          <div className="text-center space-y-2 max-w-2xl mx-auto">
+            <h2 className="font-display text-2xl sm:text-4xl font-normal leading-tight">
+              {lang === 'hi'
+                ? 'पाम्पोर व हिमालयी शुद्धता की स्वतंत्र लैब जांच'
+                : 'Pure Himalayan Botanicals Backed by Lab Studies'}
+            </h2>
+            <p className="text-xs sm:text-sm text-white/90 font-medium">
+              {lang === 'hi'
+                ? 'ISO-3632 व NABL प्रमाणित प्रत्येक बैच पर 100% पारदर्शी रिपोर्ट'
+                : 'Verified Across Every Single Harvest Batch'}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-7">
-            {reviews.slice(0, 3).map((rev) => (
-              <div
-                key={rev.id}
-                className="p-6 sm:p-7 rounded-xl bg-white border border-[#DCE5E8] flex flex-col justify-between gap-5"
-              >
-                <div>
-                  <div className="flex items-center gap-1 text-[#F59E0B] mb-4">
-                    {Array.from({ length: rev.rating }).map((_, idx) => (
-                      <Star key={idx} className="w-4 h-4 fill-[#F59E0B]" />
-                    ))}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+            {labMetrics.map((item) => {
+              const isExpanded = openMetricId === item.id;
+              return (
+                <div
+                  key={item.id}
+                  className="rounded-[24px] bg-[#A10924] p-6 sm:p-8 flex flex-col justify-between gap-4 border border-white/10"
+                >
+                  <div>
+                    <h3 className="text-lg sm:text-xl font-normal text-white leading-snug">
+                      {item.label}
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => setOpenMetricId(isExpanded ? null : item.id)}
+                      className="mt-2 text-xs font-normal text-white underline underline-offset-4 hover:text-[#FCEEEF] cursor-pointer"
+                    >
+                      {isExpanded
+                        ? lang === 'hi'
+                          ? 'कम दिखाएँ'
+                          : 'Show less'
+                        : lang === 'hi'
+                        ? 'और पढ़ें'
+                        : 'Read more'}
+                    </button>
+                    {isExpanded && (
+                      <p className="mt-3 text-xs text-white/85 leading-relaxed bg-black/15 rounded-xl p-3">
+                        {item.detail}
+                      </p>
+                    )}
                   </div>
-                  <h3 className="font-display text-lg font-semibold text-[#0F172A]">
-                    {rev.title}
-                  </h3>
-                  <p className="text-sm text-[#475569] mt-2.5 leading-relaxed">{rev.comment}</p>
+
+                  <div className="border-b border-dotted border-white/65" />
+
+                  <div className="space-y-1">
+                    <div className="flex justify-end">
+                      <ArrowUpRight className="w-8 h-8 text-white stroke-[1.75]" />
+                    </div>
+                    <div className="flex items-baseline gap-2.5">
+                      <span className="font-display text-5xl sm:text-6xl font-normal tracking-tight tabular-nums">
+                        {item.metric}
+                      </span>
+                      <span className="text-xs font-medium text-white/85 uppercase tracking-wider">
+                        {item.unit}
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <div className="pt-4 border-t border-[#EEF4F3] text-xs text-[#64748B]">
-                  <span className="font-semibold text-[#0F172A]">{rev.customerName}</span>
-                  {rev.productName ? ` · ${rev.productName}` : ''}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* 9. Artisans, Watch & Shop Video Reels, Pan-India Network & Clinical Guidance */}
-      <section className="cv-auto bg-white py-14 sm:py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
-          <Artisans />
-
-          <div className="pt-10 border-t border-[#DCE5E8]">
-            <ValleyVideoGallery />
+      {/* 10. Editorial Purity Narrative + "Not sure where to start?" Quiz CTA */}
+      <section className="py-10 sm:py-14 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto space-y-10">
+          <div className="space-y-4 text-center sm:text-left">
+            <h2 className="font-display text-xl sm:text-[26px] font-normal text-[#4A4541] leading-relaxed">
+              {lang === 'hi' ? (
+                <>
+                  वर्षों के शोध के बाद हमने मिलावटी बाजार से अलग{' '}
+                  <strong className="font-semibold text-[#B90E2E]">
+                    संपूर्ण हिमालयी आयुर्वेद: शुद्ध, लैब-परीक्षित उत्पाद
+                  </strong>{' '}
+                  बनाए जो आपके शरीर और दिनचर्या के साथ तालमेल में काम करते हैं।
+                </>
+              ) : (
+                <>
+                  After years of sourcing research, we built{' '}
+                  <strong className="font-semibold text-[#B90E2E]">
+                    Complete Himalayan Solutions: clean, lab-verified botanicals
+                  </strong>{' '}
+                  designed to work in synergy with your body—direct from Gundbal, Pampore &amp; Ladakh.
+                </>
+              )}
+            </h2>
           </div>
 
-          <div className="pt-10 border-t border-[#DCE5E8]">
-            <IndiaDeliveryMap />
-          </div>
-
-          {/* Clinical Herbal Guidance Strip */}
-          <div className="bg-[#E6F4F1] border border-[#B2DFDB] rounded-xl p-8 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="space-y-1.5 max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00695C]">
-                {lang === 'hi' ? 'निःशुल्क आयुर्वेदिक परामर्श' : 'Ayurvedic Vaidya Guidance'}
-              </p>
-              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A]">
-                {lang === 'hi'
-                  ? 'अपनी दिनचर्या के लिए सही मात्रा और उत्पाद चुनें'
-                  : 'Need help selecting the right formulation for your routine?'}
+          <div className="rounded-[26px] bg-gradient-to-br from-[#8E0921] via-[#B90E2E] to-[#C81234] text-white p-7 sm:p-10 shadow-lg space-y-5 text-center sm:text-left">
+            <div className="space-y-1.5">
+              <h3 className="font-display text-2xl sm:text-3xl font-normal">
+                {lang === 'hi' ? 'समझ नहीं आ रहा कहाँ से शुरू करें' : 'Not sure where to start'}
               </h3>
-              <p className="text-sm text-[#475569] leading-relaxed">
+              <p className="text-xs sm:text-sm text-white/90 leading-relaxed max-w-xl">
                 {lang === 'hi'
-                  ? 'केसर, शिलाजीत, कहवा या शहद की सही खुराक और संयोजन के लिए पाम्पोर में हमारी हर्बल टीम से सीधे बात करें।'
-                  : 'Connect with our Pampore botanical specialists for dosage schedules, daily pairing tips, and NABL lab batch reports.'}
+                  ? 'चार आसान प्रश्न। हम आपको आपकी जरूरत के अनुसार सबसे उपयुक्त कश्मीरी उत्पाद चुनकर देते हैं।'
+                  : 'Four quick questions. We match you with the pure Himalayan products that fit what you want to work on.'}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <a
-                href={buildWhatsAppLink(
-                  settings.whatsappNumber,
-                  'Namaste Kashmir Ayurveda! Please guide me on the best formulation and dosage for my routine.'
-                )}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#00796B] text-white text-sm font-semibold hover:bg-[#005B4F] transition-colors whitespace-nowrap"
+            <div className="space-y-2.5 max-w-sm mx-auto sm:mx-0">
+              <button
+                type="button"
+                onClick={() => setQuizOpen(true)}
+                className="w-full py-3.5 px-6 rounded-full bg-white text-[#B90E2E] hover:bg-[#FCEEEF] text-sm font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm"
               >
-                <MessageCircle className="w-4 h-4" />
-                {lang === 'hi' ? 'व्हाट्सएप सलाह' : 'Consult on WhatsApp'}
-              </a>
-              <Link
-                to="/contact"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-white border border-[#DCE5E8] text-[#0F172A] text-sm font-semibold hover:border-[#00796B] transition-colors whitespace-nowrap"
-              >
-                {lang === 'hi' ? 'संदेश भेजें' : 'Ask Our Team'}
-              </Link>
+                <span>{lang === 'hi' ? 'मेरा मैच खोजें' : 'Find my match'}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <p className="text-center text-xs text-white/85">
+                {lang === 'hi' ? '1 मिनट से भी कम समय लगता है' : 'Takes under a minute'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 11. Kashmir Ayurveda vs Others Comparison Table */}
+      <section className="py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-3xl mx-auto space-y-4">
+          <div className="grid grid-cols-12 items-end px-2 text-xs sm:text-sm font-semibold">
+            <div className="col-span-6" />
+            <div className="col-span-3 text-center text-[#B90E2E] font-bold">
+              kashmirayurveda.
+            </div>
+            <div className="col-span-3 text-center text-[#222222] font-normal">
+              {lang === 'hi' ? 'अन्य' : 'Others'}
             </div>
           </div>
 
-          {/* 10. Search-Indexable Botanical Harvest, Saffron Rate & Purity Index */}
-          <article className="pt-10 border-t border-[#DCE5E8] space-y-6">
-            <div className="max-w-4xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00796B]">
-                {lang === 'hi'
-                  ? 'कश्मीर आयुर्वेद ऑनलाइन स्टोर · पंपोर का असली केसर व कश्मीरी केसर की कीमत'
-                  : 'Kashmir Ayurveda Online Store · Pampore Saffron Rate & Purity Index'}
-              </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A] mt-1 [text-wrap:balance]">
-                {lang === 'hi'
-                  ? 'असली कश्मीरी केसर, कश्मीरी मोंगरा केसर, प्योर शिलाजीत और ऑर्गेनिक एसेंशियल ऑयल्स'
-                  : 'Buy Pure Kashmiri Mongra Saffron Online, Pure Shilajit & Organic Oils'}
-              </h2>
-              <p className="text-sm text-[#475569] mt-2 leading-relaxed">
-                {lang === 'hi'
-                  ? 'कश्मीर आयुर्वेद (Kashmir Ayurveda Saffron & Kesar) सीधे पंपोर, कश्मीर से सबसे अच्छा कश्मीरी केसर (प्रीमियम कश्मीरी केसर व शुद्ध कश्मीरी केसर) लाता है। मोंगरा केसर ऑनलाइन और 1 ग्राम केसर की कीमत (₹749), 2g (₹1,390 — ₹695/g शुद्ध केसर की कीमत) व 5g (₹3,250) के साथ कश्मीरी केसर खरीदें, असली केसर की पहचान जानें, और NABL-परीक्षित शिलाजीत, लद्दाख सीबकथॉर्न व बादाम, अखरोट, खुबानी और लैवेंडर के तेल ऑनलाइन मंगवाएं।'
-                  : 'Kashmir Ayurveda Online Store delivers authentic Kashmiri saffron direct from Kashmir (GI-tagged Pampore Mongra Saffron & Kashmir Valley Kesar) across India. If you are wondering where to buy original Kashmiri saffron online, check our transparent saffron price in India: 1 gram saffron price is ₹749, 2 gram saffron price is ₹1,390 (₹695 pure saffron price per gram), and 5 gram collector tins are ₹3,250—alongside NABL-tested Pure Shilajit, Ladakh Sea Buckthorn Juice, and cold-pressed Badam Almond, Walnut, Apricot & Kashmir Lavender oils.'}
-              </p>
+          <div className="rounded-[22px] border border-[#C7B8AC] overflow-hidden bg-[#FAF6F0]">
+            <div className="divide-y divide-[#C7B8AC]">
+              {comparisonRows.map((row) => (
+                <div key={row.label} className="grid grid-cols-12 items-center text-xs sm:text-sm">
+                  <div className="col-span-6 p-4 sm:p-5 font-normal text-[#222222] border-r border-[#C7B8AC]">
+                    {row.label}
+                  </div>
+                  <div className="col-span-3 p-4 flex justify-center border-r border-[#C7B8AC]">
+                    <span className="w-7 h-7 rounded-full border border-[#1B8A4B] text-[#1B8A4B] flex items-center justify-center">
+                      <Check className="w-4 h-4 stroke-[2]" />
+                    </span>
+                  </div>
+                  <div className="col-span-3 p-4 flex justify-center">
+                    <span className="w-7 h-7 rounded-full border border-[#B90E2E] text-[#B90E2E] flex items-center justify-center">
+                      <X className="w-4 h-4 stroke-[2]" />
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 12. Sustainability & Origin Pledge + "What Makes Us Better" */}
+      <section className="py-10 sm:py-14 px-4 sm:px-6 lg:px-8 space-y-12">
+        <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-6">
+            <div className="rounded-l-2xl rounded-r-full overflow-hidden bg-[#FCEEEF] shadow-xs">
+              <img
+                src="/src/assets/images/artisan_pampore_saffron_farmer_1795110367950.jpg"
+                alt="Pampore Kashmir Saffron Grower Harvest"
+                loading="lazy"
+                className="w-full aspect-[4/3] object-cover"
+              />
+            </div>
+          </div>
+          <div className="lg:col-span-6 space-y-4">
+            <h2 className="font-display text-3xl sm:text-4xl font-normal text-[#B90E2E] leading-tight">
+              {lang === 'hi' ? 'शुद्धता और स्थिरता संकल्प' : 'Sustainability pledge'}
+            </h2>
+            <p className="text-sm sm:text-base text-[#4A4541] leading-relaxed font-normal">
+              {lang === 'hi'
+                ? 'कश्मीर आयुर्वेद में स्थिरता केवल दिखावा नहीं, बल्कि हमारी नींव है। हर अक्टूबर में हमारे पाम्पोर किसान सूर्योदय से पहले हाथ से केसर के फूल तोड़ते हैं और हम पुनः उपयोग योग्य कांच के जार व प्राकृतिक प्रसंस्करण चुनते हैं।'
+                : 'At Kashmir Ayurveda, sustainability isn’t a checkbox—it’s built into our harvest blueprint. From glass apothecary jars and dawn hand-harvesting in Pampore to direct seasonal support for Ladakh wildcrafters, we protect both farmers and the valley.'}
+            </p>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Link
+                to="/about"
+                className="px-6 py-3 rounded-full bg-[#B90E2E] hover:bg-[#8E0921] text-white text-xs font-semibold uppercase tracking-wider"
+              >
+                {lang === 'hi' ? 'हमारी कहानी पढ़ें' : 'Our Origin Story'}
+              </Link>
+              <button
+                type="button"
+                onClick={() => setBrandFilmOpen(true)}
+                className="px-6 py-3 rounded-full border border-[#DFD5C8] bg-white hover:border-[#B90E2E] text-[#222222] text-xs font-semibold uppercase tracking-wider cursor-pointer"
+              >
+                {lang === 'hi' ? 'पाम्पोर फिल्म देखें' : 'Watch Harvest Film'}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Crimson What Makes Us Better Block */}
+        <div className="max-w-5xl mx-auto rounded-[28px] bg-[#B90E2E] text-white p-6 sm:p-10 space-y-7">
+          <div className="space-y-1">
+            <h2 className="font-display text-3xl sm:text-4xl font-normal">
+              {lang === 'hi' ? 'हमें क्या अलग बनाता है' : 'What Makes Us Better'}
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+            {[
+              {
+                icon: FlaskConical,
+                titleEn: 'Science & Lab-Verified Formulations',
+                titleHi: 'लैब-प्रमाणित शुद्धता',
+                descEn:
+                  'Single-origin Pampore & Ladakh botanicals verified via ISO-3632 Crocin testing and NABL heavy-metal checks.',
+                descHi: 'ISO-3632 क्रोसिन और NABL भारी-धातु जांच द्वारा हर बैच सत्यापित।',
+                to: '/about',
+              },
+              {
+                icon: Award,
+                titleEn: 'Direct Karewa Farm Sourcing',
+                titleHi: 'सीधा किसान-केंद्रित स्रोत',
+                descEn:
+                  'Zero wholesale auction blending—handpicked at dawn by 3rd-generation Pampore saffron growers.',
+                descHi: 'तीसरी पीढ़ी के पाम्पोर किसानों व लद्दाख संग्रहकर्ताओं से सीधा संकलन।',
+                to: '/kashmiri-saffron',
+              },
+              {
+                icon: Leaf,
+                titleEn: 'Fresh Unrefined Small Batches',
+                titleHi: 'ताज़ा कोल्ड-प्रोसेस्ड बैच',
+                descEn:
+                  'Wood-pressed oils below 35°C, raw unheated White Sulai honey, and zero dyes or preservatives.',
+                descHi: '35°C से कम कोल्ड-प्रेस्ड तेल, कच्चा शहद व शून्य कृत्रिम रंग।',
+                to: '/shop',
+              },
+            ].map((card) => {
+              const Icon = card.icon;
+              return (
+                <div
+                  key={card.titleEn}
+                  className="rounded-[24px] bg-[#9E0822] border border-white/10 p-6 sm:p-7 space-y-3"
+                >
+                  <Icon className="w-8 h-8 text-white stroke-[1.6]" />
+                  <h3 className="font-display text-xl font-medium leading-snug">
+                    {lang === 'hi' ? card.titleHi : card.titleEn}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-white/90 leading-relaxed font-normal">
+                    {lang === 'hi' ? card.descHi : card.descEn}{' '}
+                    <Link to={card.to} className="underline underline-offset-4 hover:text-white">
+                      {lang === 'hi' ? 'और पढ़ें' : 'Read more'}
+                    </Link>
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 13. FAQ White Accordion Cards + Wellness Journal */}
+      <section className="py-10 sm:py-14 px-4 sm:px-6 lg:px-8 bg-[#FAF6F0]">
+        <div className="max-w-3xl mx-auto space-y-7">
+          <div className="space-y-1">
+            <h2 className="font-display text-3xl sm:text-4xl font-normal text-[#4A4541]">
+              {lang === 'hi' ? 'अक्सर पूछे जाने वाले प्रश्न' : 'Frequently Asked Questions'}
+            </h2>
+          </div>
+
+          <div className="space-y-3.5">
+            {homeFaqs.map((faq, idx) => {
+              const isOpen = openFaqIdx === idx;
+              return (
+                <div
+                  key={faq.q}
+                  className="rounded-2xl bg-white border border-[#EFE9E0] shadow-[0_4px_18px_-6px_rgba(34,34,34,0.06)] overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                    className="w-full px-5 sm:px-6 py-4.5 flex items-center justify-between gap-4 text-left cursor-pointer"
+                  >
+                    <span className="font-normal text-sm sm:text-base text-[#222222]">
+                      {faq.q}
+                    </span>
+                    <span
+                      className={`w-8 h-8 rounded-full border-[1.5px] flex items-center justify-center shrink-0 transition-colors ${
+                        isOpen
+                          ? 'bg-[#B90E2E] border-[#B90E2E] text-white'
+                          : 'bg-white border-[#B90E2E] text-[#B90E2E]'
+                      }`}
+                    >
+                      {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <div className="px-5 sm:px-6 pb-5 text-xs sm:text-sm text-[#5E5752] leading-relaxed border-t border-[#EFE9E0] pt-3">
+                      {faq.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Wellness Journal Carousel */}
+      {publishedBlogs.length > 0 && (
+        <section className="py-10 sm:py-14 px-4 sm:px-6 lg:px-8 bg-[#FAF6F0]">
+          <div className="max-w-7xl mx-auto space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#B90E2E]">
+                  {lang === 'hi' ? 'स्वास्थ्य व शुद्धता लेख' : 'AYURVEDIC JOURNAL'}
+                </p>
+                <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#222222] mt-1">
+                  {lang === 'hi' ? 'आयुर्वेद व शुद्धता ब्लॉग' : 'From Our Wellness Journal'}
+                </h2>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => scrollTrack(blogTrackRef, -1)}
+                  aria-label="Previous blog articles"
+                  className="w-9 h-9 rounded-full bg-white border border-[#E6DDD1] hover:border-[#B90E2E] text-[#222222] flex items-center justify-center cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollTrack(blogTrackRef, 1)}
+                  aria-label="Next blog articles"
+                  className="w-9 h-9 rounded-full bg-white border border-[#E6DDD1] hover:border-[#B90E2E] text-[#222222] flex items-center justify-center cursor-pointer"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+                <Link
+                  to="/blog"
+                  className="px-4 py-2 rounded-full bg-[#B90E2E] text-white text-xs font-semibold hover:bg-[#8E0921]"
+                >
+                  {lang === 'hi' ? 'सभी देखें' : 'View All'}
+                </Link>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {[
-                {
-                  title:
-                    lang === 'hi'
-                      ? 'ऑथेंटिक पम्पोर व प्रीमियम कश्मीरी केसर'
-                      : 'Authentic Pampore & Premium Kashmiri Saffron',
-                  desc:
-                    lang === 'hi'
-                      ? 'मोंगरा केसर (0.5g ₹419 से 10g), साबुत लच्छा केसर, रॉयल गोल्ड टिन व मातृ देखभाल केसर — पम्पोर से सीधे।'
-                      : 'Shop Grade-A1 Mongra (0.5g ₹419–10g), Whole Culinary Lacha, Royal Reserve Gold Tin & Maternal Care Kesar direct from Pampore.',
-                  to: '/category/kashmiri-saffron',
-                },
-                {
-                  title:
-                    lang === 'hi'
-                      ? 'प्योर हिमालयी शिलाजीत रेज़िन'
-                      : 'Pure Himalayan Shilajit Resin',
-                  desc:
-                    lang === 'hi'
-                      ? '16,000+ फीट ऊँचाई का त्रिफला-शोधित व NABL लैब परीक्षित (>72% फुल्विक) शिलाजीत।'
-                      : 'NABL heavy-metal tested resin (>72% fulvic acid) purified cleanly in Triphala kwath.',
-                  to: '/product/pure-himalayan-gold-grade-shilajit-resin',
-                },
-                {
-                  title:
-                    lang === 'hi'
-                      ? 'ऑर्गेनिक एसेंशियल व बादाम तेल'
-                      : 'Organic Essential & Nut Oils',
-                  desc:
-                    lang === 'hi'
-                      ? 'लैवेंडर एसेंशियल ऑयल व कोल्ड-प्रेस्ड बादाम, कागज़ी अखरोट व खुबानी के तेल।'
-                      : 'Steam-distilled Kashmir Lavender Essential Oil, Badam Rogan, Walnut & Apricot oils.',
-                  to: '/category/natural-oils',
-                },
-                {
-                  title:
-                    lang === 'hi'
-                      ? 'लद्दाख सीबकथॉर्न जूस (500 ML)'
-                      : 'Ladakh Sea Buckthorn Juice',
-                  desc:
-                    lang === 'hi'
-                      ? 'ओमेगा 3, 6, 7, 9 व विटामिन C से भरपूर 100% शुद्ध कोल्ड-एक्सट्रैक्टेड जूस।'
-                      : 'Wild 11,500 ft Leh-Ladakh berry juice packed with natural Vitamin C & Omega-7.',
-                  to: '/product/kashmir-ayurveda-sea-buckthorn-juice-500ml',
-                },
-              ].map((guide) => (
+            <div
+              ref={blogTrackRef}
+              className="flex gap-5 overflow-x-auto snap-x snap-mandatory pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {publishedBlogs.slice(0, 6).map((post) => (
                 <Link
-                  key={guide.to}
-                  to={guide.to}
-                  className="p-4 rounded-xl bg-[#F6F8F9] border border-[#DCE5E8] hover:border-[#00796B] transition-colors flex flex-col justify-between gap-2"
+                  key={post.id}
+                  to={`/blog/${post.slug}`}
+                  className="group w-[82%] sm:w-[350px] shrink-0 snap-start bg-white rounded-[22px] border border-[#EFE9E0] overflow-hidden shadow-xs hover:shadow-md transition-all"
                 >
-                  <div>
-                    <h3 className="text-sm font-semibold text-[#0F172A]">{guide.title}</h3>
-                    <p className="text-xs text-[#475569] mt-1 leading-relaxed">{guide.desc}</p>
+                  <div className="aspect-[16/10] bg-[#FCEEEF] overflow-hidden">
+                    <SafeEditorialImage
+                      src={post.imageUrl}
+                      alt={post.title}
+                      fallbackTitle={post.title}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
                   </div>
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#00796B] pt-1">
-                    {lang === 'hi' ? 'केसर व उत्पाद देखें' : 'Explore'}
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
+                  <div className="p-5 space-y-1.5">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B90E2E]">
+                      {new Date(post.publishedAt || Date.now()).toLocaleDateString('en-IN', {
+                        month: 'short',
+                        day: '2-digit',
+                        year: 'numeric',
+                      })}
+                    </p>
+                    <h3 className="font-display font-semibold text-base text-[#222222] group-hover:text-[#B90E2E] leading-snug line-clamp-2">
+                      {post.title}
+                    </h3>
+                  </div>
                 </Link>
               ))}
             </div>
+          </div>
+        </section>
+      )}
 
-            {/* Saffron Grades, Purity Check & Everyday Usage Reference Strip */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-5 rounded-xl bg-[#F6F8F9] border border-[#DCE5E8]">
+      {/* Search-Indexable Botanical Directory (Collapsed Cleanly for SEO Internal Linking) */}
+      <section className="cv-auto bg-white border-t border-[#EFE9E0] py-7">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <details className="group">
+            <summary className="list-none flex items-center justify-between gap-4 cursor-pointer select-none py-2">
               <div>
-                <h3 className="text-sm font-semibold text-[#0F172A]">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#B90E2E]">
                   {lang === 'hi'
-                    ? 'असली केसर की पहचान और मोंगरा बनाम लच्छा'
-                    : 'Mongra vs Lacha & How to Identify Pure Saffron'}
-                </h3>
-                <p className="text-xs text-[#475569] mt-1 leading-relaxed">
-                  {lang === 'hi'
-                    ? 'कश्मीर का असली केसर (मोंगरा) केवल गहरे लाल सिरे से बनता है जिसमें पीला डंठल नहीं होता। शुद्धता जांचने के लिए 2 रेशे गुनगुने पानी या दूध में भिगोएं—असली कश्मीरी केसर धीरे-धीरे सुनहरा पीला रंग छोड़ता है और रेशे लाल बने रहते हैं।'
-                    : 'Among types of Kashmiri saffron, Mongra is top-grade pure crimson stigmas with zero yellow style (unlike Lacha). To check saffron purity (original vs fake saffron), steep 2 strands in warm water or milk: real Pampore kesar releases a luminous golden hue slowly while strands stay deep red.'}
+                    ? 'पंपोर का असली केसर व शुद्ध उत्पाद डायरेक्टरी'
+                    : 'Kashmir Ayurveda Saffron Rate & Full Product Directory'}
                 </p>
+                <h2 className="font-sans font-medium text-sm sm:text-base text-[#222222] mt-0.5">
+                  {lang === 'hi'
+                    ? 'असली कश्मीरी केसर, मोंगरा केसर, शिलाजीत और ऑर्गेनिक तेल'
+                    : 'Buy Pure Kashmiri Mongra Saffron Online (1g ₹749 · 2g ₹1,390 · 5g ₹3,250) & Botanicals'}
+                </h2>
               </div>
-              <div>
-                <h3 className="text-sm font-semibold text-[#0F172A]">
-                  {lang === 'hi'
-                    ? 'दूध, खाना और कश्मीरी केसर के फायदे व उपयोग'
-                    : 'Kashmiri Saffron Benefits & Saffron in Milk / Cooking'}
-                </h3>
-                <p className="text-xs text-[#475569] mt-1 leading-relaxed">
-                  {lang === 'hi'
-                    ? 'केसर के उपयोग: रात को गर्म दूध में 3–4 रेशे, बिरयानी, खीर व कहवा में भिगोकर लें। शुद्ध केसर मूड, नींद, त्वचा की चमक और इम्यूनिटी बढ़ाने में मदद करता है। नमी से बचाने के लिए एयरटाइट कांच के जार में ठंडी व अंधेरी जगह रखें।'
-                    : 'How to use saffron: crush 3–4 strands of pure kesar in warm milk, dessert, biryani, or Kashmiri Kahwa for 15 minutes before serving. Benefits of pure saffron include mood balance, restful sleep, radiant skin, and antioxidant vitality. Store in an airtight glass jar away from light.'}
-                </p>
-              </div>
-              <div>
-                <h3 className="text-sm font-semibold text-[#0F172A]">
-                  {lang === 'hi'
-                    ? 'पारदर्शी कश्मीरी केसर की कीमत (1g, 2g, 5g)'
-                    : 'Kashmir Saffron Rate & Direct Online Delivery'}
-                </h3>
-                <p className="text-xs text-[#475569] mt-1 leading-relaxed">
-                  {lang === 'hi'
-                    ? 'असली केसर ऑनलाइन खरीदें और प्रीमियम कश्मीरी केसर रेट की तुलना करें: 1 ग्राम ₹749 · 2 ग्राम ₹1,390 (₹695/g) · 5 ग्राम ₹3,250 (₹650/g)। पूरे भारत में प्रीमियम डिलीवरी उपलब्ध।'
-                    : 'Compare original kesar price & saffron cost per gram at Kashmir Ayurveda: 1g Kashmiri Saffron ₹749 · 2g Mongra Kesar ₹1,390 (₹695/g) · 5g Collector Tin ₹3,250 (₹650/g) with Pan-India dispatch.'}
-                </p>
-                <Link
-                  to="/category/kashmiri-saffron"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#00796B] hover:underline mt-2"
-                >
-                  {lang === 'hi' ? 'कश्मीरी मोंगरा केसर संग्रह देखें' : 'Shop Kashmiri Saffron Collection'}
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </div>
+              <ChevronDown className="w-4 h-4 text-[#5E5752] shrink-0 transition-transform group-open:rotate-180" />
+            </summary>
 
-            {/* Direct Product & New Arrival Internal Links Directory */}
-            <div className="pt-5 border-t border-[#EEF4F3] space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#0F172A]">
-                  {lang === 'hi'
-                    ? 'सभी शुद्ध उत्पादों और नए लॉन्च के डायरेक्ट लिंक:'
-                    : 'Direct Links to All Pure Formulations & New Launches:'}
-                </h3>
-                <Link
-                  to="/kashmiri-saffron"
-                  className="text-xs font-semibold text-[#00796B] hover:underline inline-flex items-center gap-1"
-                >
-                  {lang === 'hi' ? 'कश्मीरी केसर गाइड हब →' : 'Kashmiri Saffron Hub →'}
-                </Link>
-              </div>
+            <article className="mt-4 space-y-4 pt-4 border-t border-[#EFE9E0]">
+              <p className="text-xs sm:text-sm text-[#5E5752] leading-relaxed max-w-4xl">
+                {lang === 'hi'
+                  ? 'कश्मीर आयुर्वेद सीधे पंपोर, कश्मीर से शुद्ध कश्मीरी मोंगरा केसर (1g ₹749, 2g ₹1,390, 5g ₹3,250), NABL-परीक्षित शिलाजीत रेज़िन, लद्दाख सी बकथॉर्न जूस और कोल्ड-प्रेस्ड तेल उपलब्ध कराता है।'
+                  : 'Kashmir Ayurveda delivers GI-tagged Pampore Mongra Saffron across India (1g ₹749, 2g ₹1,390, 5g ₹3,250) alongside NABL-tested Shilajit Resin, Ladakh Sea Buckthorn Juice, Raw Sulai Honey, and wood-pressed Kashmiri oils.'}
+              </p>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                {products.filter((p) => p.isActive !== false).map((rawProd) => {
-                  const lp = tProduct(rawProd);
-                  return (
-                    <Link
-                      key={rawProd.id}
-                      to={`/product/${rawProd.slug}`}
-                      className="px-3 py-2 rounded-lg bg-[#F6F8F9] border border-[#DCE5E8] hover:border-[#00796B] text-xs text-[#0F172A] hover:text-[#00796B] transition-colors flex items-center justify-between gap-2"
-                    >
-                      <span className="truncate font-medium">{lp.name}</span>
-                      <span className="text-[11px] font-semibold text-[#00796B] shrink-0">
-                        ₹{rawProd.sellingPrice.toLocaleString('en-IN')}
-                      </span>
-                    </Link>
-                  );
-                })}
+                {products
+                  .filter((p) => p.isActive !== false)
+                  .map((rawProd) => {
+                    const lp = tProduct(rawProd);
+                    return (
+                      <Link
+                        key={rawProd.id}
+                        to={`/product/${rawProd.slug}`}
+                        className="px-3.5 py-2.5 rounded-xl bg-[#FAF6F0] hover:bg-[#FCEEEF] text-xs text-[#222222] transition-colors flex items-center justify-between gap-2"
+                      >
+                        <span className="truncate font-medium">{lp.name}</span>
+                        <span className="text-[11px] font-bold text-[#B90E2E] shrink-0 tabular-nums">
+                          ₹{rawProd.sellingPrice.toLocaleString('en-IN')}
+                        </span>
+                      </Link>
+                    );
+                  })}
               </div>
-            </div>
-
-            {/* Research & Editorial Backlink Guides Strip */}
-            <div className="pt-4 border-t border-[#EEF4F3] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#64748B]">
-                {lang === 'hi' ? 'प्रामाणिक शोध लेख और गाइड:' : 'Authentic Research Guides:'}
-              </span>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-[#00796B]">
-                <Link
-                  to="/blog/health-benefits-of-kashmiri-mongra-saffron-and-price-per-gram"
-                  className="hover:underline"
-                >
-                  {lang === 'hi'
-                    ? 'ऑर्गेनिक केसर के फायदे व प्राइस पर ग्राम →'
-                    : 'Benefits of Kashmiri Saffron & 1g–5g Price →'}
-                </Link>
-                <Link
-                  to="/blog/pampore-kesar-vs-imported-saffron-purity-guide"
-                  className="hover:underline"
-                >
-                  {lang === 'hi'
-                    ? 'असली बनाम नकली केसर पहचान गाइड →'
-                    : 'How to Identify Original vs Fake Saffron →'}
-                </Link>
-                <Link
-                  to="/blog/organic-kashmiri-essential-oils-lavender-badam-walnut-guide"
-                  className="hover:underline"
-                >
-                  {lang === 'hi'
-                    ? 'ऑर्गेनिक एसेंशियल ऑयल्स गाइड →'
-                    : 'Organic Kashmiri Essential Oils Guide →'}
-                </Link>
-                <Link
-                  to="/blog/ladakh-sea-buckthorn-juice-and-himalayan-shilajit-benefits"
-                  className="hover:underline"
-                >
-                  {lang === 'hi'
-                    ? 'लद्दाख सी बकथॉर्न व शिलाजीत गाइड →'
-                    : 'Ladakh Sea Buckthorn & Shilajit Guide →'}
-                </Link>
-              </div>
-            </div>
-          </article>
+            </article>
+          </details>
         </div>
       </section>
+
+      {/* Harvest Film Modal */}
+      {brandFilmOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 no-print"
+          onClick={() => setBrandFilmOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Kashmir Ayurveda Harvest Film"
+        >
+          <div
+            className="w-full max-w-2xl bg-white rounded-3xl overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-3.5 flex items-center justify-between border-b border-[#EFE9E0]">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#B90E2E]">
+                {lang === 'hi' ? 'पंपोर केसर तुड़ाई व शुद्धता' : 'Pampore Saffron Harvest Film'}
+              </p>
+              <button
+                type="button"
+                onClick={() => setBrandFilmOpen(false)}
+                aria-label="Close video"
+                className="w-8 h-8 rounded-full bg-[#FCEEEF] text-[#B90E2E] flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="aspect-video bg-black">
+              <VideoMediaPlayer
+                src="/assets/aistudio/WhatsApp_Video_2026-11-19_at_11.54.23_PM_33078a3d.mp4"
+                poster="/src/assets/images/artisan_pampore_saffron_farmer_1795110367950.jpg"
+                title="Dawn Saffron Harvest — Pampore, Kashmir"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

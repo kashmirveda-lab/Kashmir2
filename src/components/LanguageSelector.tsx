@@ -16,16 +16,16 @@ export function LanguageSelector({
     <div
       role="group"
       aria-label="Language selector"
-      className={`inline-flex items-center gap-1 p-1 rounded-lg border shrink-0 ${
+      className={`inline-flex items-center gap-1 p-1 rounded-full border shrink-0 ${
         isDark
-          ? 'bg-[#25312B] border-[#36453E]'
-          : 'bg-[#EEF4F3] border-[#DCE5E8]'
+          ? 'bg-[#8E0921] border-white/25'
+          : 'bg-white border-[#EFE9E0]'
       }`}
     >
       <span
         aria-hidden="true"
         className={`pl-1.5 pr-0.5 flex items-center ${
-          isDark ? 'text-[#7DD3C0]' : 'text-[#475569]'
+          isDark ? 'text-white/85' : 'text-[#5E5752]'
         }`}
       >
         <Languages className="w-3.5 h-3.5" />
@@ -35,14 +35,14 @@ export function LanguageSelector({
         type="button"
         onClick={() => setLang('en')}
         aria-pressed={lang === 'en'}
-        className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+        className={`px-2.5 py-1 text-xs font-medium rounded-full transition-colors cursor-pointer whitespace-nowrap ${
           lang === 'en'
             ? isDark
-              ? 'bg-[#F6F8F9] text-[#0F172A]'
-              : 'bg-[#00796B] text-[#F6F8F9]'
+              ? 'bg-white text-[#B90E2E]'
+              : 'bg-[#B90E2E] text-white'
             : isDark
-            ? 'text-[#EEF4F3]/75 hover:text-white'
-            : 'text-[#475569] hover:text-[#00796B]'
+            ? 'text-white/85 hover:text-white'
+            : 'text-[#5E5752] hover:text-[#B90E2E]'
         }`}
       >
         {variant === 'full' ? 'English' : 'EN'}
@@ -52,14 +52,14 @@ export function LanguageSelector({
         type="button"
         onClick={() => setLang('hi')}
         aria-pressed={lang === 'hi'}
-        className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+        className={`px-2.5 py-1 text-xs font-medium rounded-full transition-colors cursor-pointer whitespace-nowrap ${
           lang === 'hi'
             ? isDark
-              ? 'bg-[#F6F8F9] text-[#0F172A]'
-              : 'bg-[#00796B] text-[#F6F8F9]'
+              ? 'bg-white text-[#B90E2E]'
+              : 'bg-[#B90E2E] text-white'
             : isDark
-            ? 'text-[#EEF4F3]/75 hover:text-white'
-            : 'text-[#475569] hover:text-[#00796B]'
+            ? 'text-white/85 hover:text-white'
+            : 'text-[#5E5752] hover:text-[#B90E2E]'
         }`}
       >
         हिन्दी

@@ -111,10 +111,10 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'id', 'name', 'slug', 'shortDescription', 'description', 'mrp', 'sellingPrice',
           'discountPercent', 'sku', 'stockQuantity', 'lowStockThreshold', 'categoryId',
-          'weight', 'variants', 'images', 'videos', 'ingredients', 'usageInstructions',
-          'specifications', 'ratingAvg', 'reviewCount', 'seoTitle', 'seoDescription',
-          'relatedIds', 'isFeatured', 'isBestSeller', 'isNewArrival', 'isSpecialOffer',
-          'isActive', 'createdAt'
+          'categoryName', 'categorySlug', 'weight', 'variants', 'images', 'videos',
+          'ingredients', 'usageInstructions', 'benefits', 'specifications', 'ratingAvg',
+          'reviewCount', 'seoTitle', 'seoDescription', 'relatedIds', 'isFeatured',
+          'isBestSeller', 'isNewArrival', 'isSpecialOffer', 'isActive', 'createdAt', 'updatedAt'
         ])
         && data.id is string && data.id == productId && data.id.size() <= 128
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 180
@@ -128,12 +128,15 @@ service cloud.firestore {
         && data.stockQuantity is number && data.stockQuantity >= 0
         && (!('lowStockThreshold' in data) || (data.lowStockThreshold is number && data.lowStockThreshold >= 0))
         && data.categoryId is string && isValidId(data.categoryId)
+        && (!('categoryName' in data) || (data.categoryName is string && data.categoryName.size() <= 120))
+        && (!('categorySlug' in data) || (data.categorySlug is string && data.categorySlug.size() <= 140))
         && (!('weight' in data) || (data.weight is string && data.weight.size() <= 80))
         && (!('variants' in data) || (data.variants is list && data.variants.size() <= 20 && (data.variants.size() == 0 || data.variants[0] is map)))
-        && data.images is list && data.images.size() >= 1 && data.images.size() <= 20 && data.images[0] is string && data.images[0].size() <= 500
+        && data.images is list && data.images.size() >= 1 && data.images.size() <= 20 && data.images[0] is string && data.images[0].size() <= 250000
         && (!('videos' in data) || (data.videos is list && data.videos.size() <= 10 && (data.videos.size() == 0 || (data.videos[0] is string && data.videos[0].size() <= 500))))
         && (!('ingredients' in data) || (data.ingredients is string && data.ingredients.size() <= 1500))
         && (!('usageInstructions' in data) || (data.usageInstructions is string && data.usageInstructions.size() <= 1500))
+        && (!('benefits' in data) || (data.benefits is list && data.benefits.size() <= 20 && (data.benefits.size() == 0 || (data.benefits[0] is string && data.benefits[0].size() <= 500))))
         && (!('specifications' in data) || (data.specifications is list && data.specifications.size() <= 25 && (data.specifications.size() == 0 || data.specifications[0] is map)))
         && (!('ratingAvg' in data) || (data.ratingAvg is number && data.ratingAvg >= 0 && data.ratingAvg <= 5))
         && (!('reviewCount' in data) || (data.reviewCount is number && data.reviewCount >= 0))
@@ -145,7 +148,8 @@ service cloud.firestore {
         && (!('isNewArrival' in data) || data.isNewArrival is bool)
         && (!('isSpecialOffer' in data) || data.isSpecialOffer is bool)
         && data.isActive is bool
-        && (!('createdAt' in data) || data.createdAt is string || data.createdAt is timestamp);
+        && (!('createdAt' in data) || data.createdAt is string || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt is string || data.updatedAt is timestamp);
     }
 
     function isValidShippingAddressMap(addr) {

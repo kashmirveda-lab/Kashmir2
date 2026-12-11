@@ -59,6 +59,7 @@ export interface Product {
   isSpecialOffer: boolean;
   isActive: boolean;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface User {

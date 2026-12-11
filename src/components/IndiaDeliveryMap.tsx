@@ -198,12 +198,12 @@ function CourierLogoMark({ id, name }: { id: string; name: string }) {
   if (key.includes('bluedart') || key.includes('blue dart')) {
     return (
       <svg viewBox="0 0 144 30" className="h-5 w-auto" aria-label="Blue Dart">
-        <path d="M2 19 L14 8 L22 8 L13 19 Z" fill="#00796B" />
-        <path d="M9 22 L19 12 L25 12 L16 22 Z" fill="#0D3B49" />
+        <path d="M2 19 L14 8 L22 8 L13 19 Z" fill="#0369A1" />
+        <path d="M9 22 L19 12 L25 12 L16 22 Z" fill="#1D4ED8" />
         <text
           x="30"
           y="20"
-          fill="#0D3B49"
+          fill="#1E3A8A"
           fontSize="13.5"
           fontWeight="800"
           fontStyle="italic"
@@ -333,10 +333,10 @@ function CourierLogoMark({ id, name }: { id: string; name: string }) {
 
   return (
     <div className="inline-flex items-center gap-2">
-      <span className="w-6 h-6 rounded bg-[#00796B] text-white text-[10px] font-bold flex items-center justify-center tracking-tight shrink-0">
+      <span className="w-6 h-6 rounded bg-[#B90E2E] text-white text-[10px] font-bold flex items-center justify-center tracking-tight shrink-0">
         {cleanAbbr || 'CR'}
       </span>
-      <span className="text-xs font-bold text-[#0F172A] tracking-tight whitespace-nowrap">
+      <span className="text-xs font-bold text-[#222222] tracking-tight whitespace-nowrap">
         {name}
       </span>
     </div>
@@ -499,18 +499,18 @@ export function IndiaDeliveryMap() {
         {/* Left: Clean Editorial Copy + Live Vehicle Progress */}
         <div className="lg:col-span-5 space-y-5">
           <div className="space-y-2.5">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#00796B]">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B90E2E]">
               {lang === 'hi' ? 'पैन-इंडिया एक्सप्रेस डिस्पैच' : 'Pan-India Express Dispatch'}
             </p>
             <h2
               id="pan-india-delivery-heading"
-              className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A] leading-tight text-balance"
+              className="font-display text-2xl sm:text-3xl font-bold text-[#222222] leading-tight text-balance"
             >
               {lang === 'hi'
                 ? 'पाम्पोर, कश्मीर से पूरे भारत में सुरक्षित और तेज़ डिलीवरी'
                 : 'Dispatched Daily From Pampore, Kashmir Across India'}
             </h2>
-            <p className="text-sm text-[#475569] leading-relaxed">
+            <p className="text-sm text-[#5E5752] leading-relaxed">
               {lang === 'hi'
                 ? 'हमारी सील-पैक आयुर्वेदिक खेप हर दिन कश्मीर से रवाना होकर देश के हर पिन कोड तक सुरक्षित पहुंचती है।'
                 : 'Every sealed bottle and saffron box leaves our Pampore facility daily, travelling across every pin code with verified courier tracking.'}
@@ -518,34 +518,34 @@ export function IndiaDeliveryMap() {
           </div>
 
           {/* Live Vehicle Location Readout (Compact, No State Clutter) */}
-          <div className="bg-[#F6F8F9] border border-[#DCE5E8] rounded-xl p-4 space-y-3">
+          <div className="bg-[#FAF6F0] border border-[#EFE9E0] rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#00796B]">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#B90E2E]">
                 <MapPin className="w-3.5 h-3.5" />
                 {lang === 'hi' ? 'गाड़ी अभी यहाँ पहुंची है' : 'Current Vehicle Location'}
               </span>
-              <span className="font-mono font-semibold text-[#0F172A] tabular-nums">
+              <span className="font-mono font-semibold text-[#222222] tabular-nums">
                 {lang === 'hi' ? activeWaypoint.etaHi : activeWaypoint.etaEn}
               </span>
             </div>
 
             <div className="flex items-baseline justify-between gap-2">
-              <p className="font-display text-xl font-bold text-[#0F172A]">
+              <p className="font-display text-xl font-bold text-[#222222]">
                 {lang === 'hi' ? activeWaypoint.cityHi : activeWaypoint.city}
               </p>
-              <span className="text-xs text-[#475569]">
+              <span className="text-xs text-[#5E5752]">
                 {lang === 'hi' ? activeWaypoint.corridorHi : activeWaypoint.corridorEn}
               </span>
             </div>
 
             <div className="space-y-1.5">
-              <div className="h-1.5 w-full rounded-full bg-[#DCE5E8] overflow-hidden">
+              <div className="h-1.5 w-full rounded-full bg-[#EFE9E0] overflow-hidden">
                 <div
-                  className="h-full bg-[#00796B] transition-[width] duration-150"
+                  className="h-full bg-[#B90E2E] transition-[width] duration-150"
                   style={{ width: `${Math.max(4, pct)}%` }}
                 />
               </div>
-              <div className="flex items-center justify-between text-[11px] text-[#64748B] tabular-nums">
+              <div className="flex items-center justify-between text-[11px] text-[#5E5752] tabular-nums">
                 <span>{lang === 'hi' ? 'पाम्पोर (कश्मीर)' : 'Pampore (Kashmir)'}</span>
                 <span>{pct}%</span>
               </div>
@@ -557,7 +557,7 @@ export function IndiaDeliveryMap() {
             <button
               type="button"
               onClick={() => setIsPlaying((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#00796B] hover:bg-[#005B4F] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#B90E2E] hover:bg-[#8E0921] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
               <span>{isPlaying ? (lang === 'hi' ? 'रोकें' : 'Pause') : lang === 'hi' ? 'चलाएं' : 'Play'}</span>
@@ -566,7 +566,7 @@ export function IndiaDeliveryMap() {
             <button
               type="button"
               onClick={handleReplay}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#DCE5E8] bg-white hover:border-[#00796B] text-[#0F172A] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#EFE9E0] bg-white hover:border-[#B90E2E] text-[#222222] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{lang === 'hi' ? 'फिर से चलाएं' : 'Replay'}</span>
@@ -574,7 +574,7 @@ export function IndiaDeliveryMap() {
 
             <Link
               to="/track-order"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00796B] hover:text-[#005B4F] ml-auto whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B90E2E] hover:underline ml-auto whitespace-nowrap shrink-0"
             >
               <span>{lang === 'hi' ? 'ऑर्डर ट्रैक करें' : 'Track Live Order'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -583,18 +583,18 @@ export function IndiaDeliveryMap() {
         </div>
 
         {/* Right: Clean Interactive India Map Showing Live Moving Truck */}
-        <div className="lg:col-span-7 bg-[#002B36] text-[#F6F8F9] border border-[#0F4C5C] rounded-xl overflow-hidden">
-          <div className="px-4 py-3 border-b border-[#0F4C5C] flex items-center justify-between gap-3">
+        <div className="lg:col-span-7 bg-[#8E0921] text-[#FAF6F0] border border-[#D44760] rounded-2xl overflow-hidden">
+          <div className="px-4 py-3 border-b border-[#D44760] flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 min-w-0">
-              <Truck className="w-4 h-4 text-[#7DD3C0] shrink-0" />
-              <p className="text-xs font-medium text-[#F6F8F9] truncate">
+              <Truck className="w-4 h-4 text-[#E3A41B] shrink-0" />
+              <p className="text-xs font-medium text-[#FAF6F0] truncate">
                 {lang === 'hi' ? 'प्रस्थान बिंदु: ' : 'Now Passing: '}
-                <strong className="text-[#7DD3C0]">
+                <strong className="text-[#E3A41B]">
                   {lang === 'hi' ? activeWaypoint.cityHi : activeWaypoint.city}
                 </strong>
               </p>
             </div>
-            <span className="text-[11px] font-mono text-[#F6F8F9]/70 tabular-nums shrink-0">
+            <span className="text-[11px] font-mono text-[#FAF6F0]/75 tabular-nums shrink-0">
               {activeWaypoint.stepNumber} / 0{ROUTE_WAYPOINTS.length}
             </span>
           </div>
@@ -608,9 +608,9 @@ export function IndiaDeliveryMap() {
             >
               <defs>
                 <linearGradient id="kaRouteGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#7DD3C0" />
-                  <stop offset="50%" stopColor="#5EEAD4" />
-                  <stop offset="100%" stopColor="#F59E0B" />
+                  <stop offset="0%" stopColor="#FCEEEF" />
+                  <stop offset="50%" stopColor="#FDE68A" />
+                  <stop offset="100%" stopColor="#E3A41B" />
                 </linearGradient>
                 <filter id="kaRouteGlow" x="-20%" y="-20%" width="140%" height="140%">
                   <feGaussianBlur stdDeviation="2.5" result="blur" />
@@ -626,16 +626,16 @@ export function IndiaDeliveryMap() {
                 {indiaData.locations.map((loc) => {
                   const isActiveRegion = activeStateSet.has(loc.id);
                   const isReached = reachedStateIds.has(loc.id);
-                  let fill = '#003542';
-                  let stroke = '#0F4C5C';
+                  let fill = '#7E0A20';
+                  let stroke = '#D44760';
                   let strokeWidth = 1.0;
                   if (isReached) {
-                    fill = '#084754';
-                    stroke = '#1B6573';
+                    fill = '#9F0B25';
+                    stroke = '#F3D5DB';
                   }
                   if (isActiveRegion) {
-                    fill = '#0D5C6B';
-                    stroke = '#5EEAD4';
+                    fill = '#B90E2E';
+                    stroke = '#E3A41B';
                     strokeWidth = 1.4;
                   }
                   return (
@@ -653,7 +653,7 @@ export function IndiaDeliveryMap() {
               </g>
 
               {/* Feeder Routes */}
-              <g fill="none" stroke="#64748B" strokeWidth="1.3" strokeDasharray="3 4" opacity="0.45">
+              <g fill="none" stroke="#5E5752" strokeWidth="1.3" strokeDasharray="3 4" opacity="0.45">
                 {FEEDER_PATHS.map((d, i) => (
                   <path key={i} d={d} />
                 ))}
@@ -664,7 +664,7 @@ export function IndiaDeliveryMap() {
                 ref={pathRef}
                 d={HIGHWAY_PATH_D}
                 fill="none"
-                stroke="#475569"
+                stroke="#5E5752"
                 strokeWidth="2.6"
                 strokeDasharray="5 5"
                 strokeLinecap="round"
@@ -705,24 +705,24 @@ export function IndiaDeliveryMap() {
                         cy={stop.y}
                         r="12.5"
                         fill="none"
-                        stroke="#F59E0B"
+                        stroke="#E3A41B"
                         strokeWidth="1.5"
-                        opacity="0.8"
+                        opacity="0.85"
                       />
                     )}
                     <circle
                       cx={stop.x}
                       cy={stop.y}
                       r={isCurrent ? 6 : reached ? 4.8 : 4}
-                      fill={isCurrent ? '#F59E0B' : reached ? '#7DD3C0' : '#1E293B'}
-                      stroke="#002B36"
+                      fill={isCurrent ? '#E3A41B' : reached ? '#FCEEEF' : '#1E293B'}
+                      stroke="#8E0921"
                       strokeWidth="1.6"
                     />
                     <text
                       x={stop.x + offsetX}
                       y={stop.y + 3}
                       textAnchor={textAnchor}
-                      fill={isCurrent ? '#F59E0B' : reached ? '#F6F8F9' : '#94A3B8'}
+                      fill={isCurrent ? '#E3A41B' : reached ? '#FAF6F0' : '#94A3B8'}
                       fontSize={isCurrent ? '11.5' : '9.5'}
                       fontWeight={isCurrent ? '700' : '600'}
                     >
@@ -737,7 +737,7 @@ export function IndiaDeliveryMap() {
                 transform={`translate(${truckPose.x}, ${truckPose.y}) rotate(${truckPose.angle}) scale(${truckPose.movingLeft ? -1 : 1}, 1)`}
                 pointerEvents="none"
               >
-                <ellipse cx="0" cy="14" rx="28" ry="5.5" fill="#001E26" opacity="0.65" />
+                <ellipse cx="0" cy="14" rx="28" ry="5.5" fill="#560514" opacity="0.65" />
                 <g transform="translate(-28, -14)">
                   <rect
                     x="0"
@@ -745,17 +745,17 @@ export function IndiaDeliveryMap() {
                     width="42"
                     height="20"
                     rx="3"
-                    fill="#F6F8F9"
-                    stroke="#F59E0B"
+                    fill="#FAF6F0"
+                    stroke="#E3A41B"
                     strokeWidth="1.6"
                   />
-                  <rect x="0.8" y="15.2" width="40.4" height="3.8" rx="1" fill="#00796B" />
+                  <rect x="0.8" y="15.2" width="40.4" height="3.8" rx="1" fill="#B90E2E" />
                   <g transform={truckPose.movingLeft ? 'translate(42, 0) scale(-1, 1)' : undefined}>
                     <text
                       x="21"
                       y="7.4"
                       textAnchor="middle"
-                      fill="#0F172A"
+                      fill="#222222"
                       fontSize="6.4"
                       fontWeight="800"
                       letterSpacing="0.4"
@@ -766,7 +766,7 @@ export function IndiaDeliveryMap() {
                       x="21"
                       y="13.5"
                       textAnchor="middle"
-                      fill="#00796B"
+                      fill="#B90E2E"
                       fontSize="5.4"
                       fontWeight="800"
                       letterSpacing="0.3"
@@ -776,15 +776,15 @@ export function IndiaDeliveryMap() {
                   </g>
                   <path
                     d="M 42 5 L 51 5 L 55 11.5 L 55 20 L 42 20 Z"
-                    fill="#F59E0B"
-                    stroke="#002B36"
+                    fill="#E3A41B"
+                    stroke="#8E0921"
                     strokeWidth="1"
                   />
-                  <path d="M 44 7 L 50 7 L 52.8 11.5 L 44 11.5 Z" fill="#0F172A" />
-                  <polygon points="55,13.5 70,9 70,21 55,17.5" fill="#F59E0B" opacity="0.28" />
-                  <circle cx="10" cy="21" r="4.2" fill="#002B36" stroke="#F6F8F9" strokeWidth="1.4" />
-                  <circle cx="31" cy="21" r="4.2" fill="#002B36" stroke="#F6F8F9" strokeWidth="1.4" />
-                  <circle cx="48" cy="21" r="4.2" fill="#002B36" stroke="#F6F8F9" strokeWidth="1.4" />
+                  <path d="M 44 7 L 50 7 L 52.8 11.5 L 44 11.5 Z" fill="#222222" />
+                  <polygon points="55,13.5 70,9 70,21 55,17.5" fill="#E3A41B" opacity="0.28" />
+                  <circle cx="10" cy="21" r="4.2" fill="#8E0921" stroke="#FAF6F0" strokeWidth="1.4" />
+                  <circle cx="31" cy="21" r="4.2" fill="#8E0921" stroke="#FAF6F0" strokeWidth="1.4" />
+                  <circle cx="48" cy="21" r="4.2" fill="#8E0921" stroke="#FAF6F0" strokeWidth="1.4" />
                 </g>
               </g>
             </svg>
@@ -792,9 +792,9 @@ export function IndiaDeliveryMap() {
         </div>
       </div>
 
-      {/* Bottom Row: Courier Partner Logos Only (Minimal, Zero Clutter) */}
-      <div className="pt-6 border-t border-[#DCE5E8] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#64748B] shrink-0">
+      {/* Bottom Row: Courier Partner Logos Only */}
+      <div className="pt-6 border-t border-[#EFE9E0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5E5752] shrink-0">
           {lang === 'hi' ? 'हमारे कूरियर पार्टनर्स' : 'Courier Partners'}
         </p>
 
@@ -803,7 +803,7 @@ export function IndiaDeliveryMap() {
             <div
               key={partner.id}
               title={partner.name}
-              className="h-11 px-4 rounded-lg bg-[#F6F8F9] border border-[#DCE5E8] flex items-center justify-center hover:border-[#00796B]/45 transition-colors"
+              className="h-11 px-4 rounded-xl bg-white border border-[#EFE9E0] flex items-center justify-center hover:border-[#B90E2E]/45 transition-colors"
             >
               <CourierLogoMark id={partner.id} name={partner.name} />
             </div>

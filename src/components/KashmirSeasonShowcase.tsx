@@ -20,7 +20,9 @@ import {
   type KashmirWeatherType,
 } from '../lib/kashmirSeasonsAndFestivals';
 import { ProductCard } from './ProductCard';
+import { ProductQuickViewModal } from './ProductQuickViewModal';
 import { ChinarGlyph, PinjrakariCorner } from './KashmirMotifs';
+import type { Product } from '../types';
 
 function WeatherIcon({ type, className = 'w-5 h-5' }: { type: KashmirWeatherType; className?: string }) {
   switch (type) {
@@ -44,16 +46,16 @@ function getSeasonSurfaceClasses(type: KashmirWeatherType): string {
   switch (type) {
     case 'snow':
     case 'frost':
-      return 'from-[#0F172A]/94 via-[#0F172A]/84 to-[#0F172A]/74 border-[#1E5263]';
+      return 'from-[#8E0921]/95 via-[#8E0921]/85 to-[#8E0921]/75 border-[#D44760]';
     case 'blossom':
-      return 'from-[#0F172A]/94 via-[#0F172A]/84 to-[#0F172A]/74 border-[#215749]';
+      return 'from-[#8E0921]/95 via-[#8E0921]/85 to-[#B90E2E]/75 border-[#D44760]';
     case 'harvest':
-      return 'from-[#102B38]/94 via-[#102B38]/84 to-[#0F172A]/74 border-[#1D4456]';
+      return 'from-[#8E0921]/95 via-[#9F0B25]/85 to-[#8E0921]/75 border-[#D44760]';
     case 'monsoon':
-      return 'from-[#0F172A]/94 via-[#0F172A]/84 to-[#0F172A]/74 border-[#215749]';
+      return 'from-[#8E0921]/95 via-[#8E0921]/85 to-[#B90E2E]/75 border-[#D44760]';
     case 'meadow':
     default:
-      return 'from-[#0F172A]/94 via-[#215749]/84 to-[#0F172A]/74 border-[#215749]';
+      return 'from-[#8E0921]/95 via-[#B90E2E]/85 to-[#8E0921]/75 border-[#D44760]';
   }
 }
 
@@ -104,6 +106,7 @@ export function KashmirSeasonShowcase() {
 
   const liveMonthIndex = currentKashmirSeason.monthIndex;
   const [selectedMonthIdx, setSelectedMonthIdx] = useState<number>(liveMonthIndex);
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
 
   const selectedSeason = KASHMIR_MONTHLY_SEASONS[selectedMonthIdx] || currentKashmirSeason;
   const isLiveMonth = selectedSeason.monthIndex === liveMonthIndex;
@@ -124,8 +127,8 @@ export function KashmirSeasonShowcase() {
       {/* Header Row */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#A8253A] flex items-center gap-1.5">
-            <ChinarGlyph className="w-3.5 h-3.5 text-[#A8253A]" />
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B90E2E] flex items-center gap-1.5">
+            <ChinarGlyph className="w-3.5 h-3.5 text-[#B90E2E]" />
             <span>
               {lang === 'hi'
                 ? 'कश्मीर लाइव मौसम एवं मासिक फसल कैलेंडर (जनवरी – दिसंबर)'
@@ -134,7 +137,7 @@ export function KashmirSeasonShowcase() {
           </p>
           <h2
             id="kashmir-live-season-heading"
-            className="font-display text-3xl sm:text-4xl font-semibold text-[#0F172A] mt-1"
+            className="font-display text-3xl sm:text-4xl font-semibold text-[#222222] mt-1"
           >
             {lang === 'hi'
               ? `${selectedSeason.monthNameHi} में कश्मीर का मौसम और आयुर्वेद`
@@ -147,7 +150,7 @@ export function KashmirSeasonShowcase() {
             <button
               type="button"
               onClick={() => setSelectedMonthIdx(liveMonthIndex)}
-              className="px-3.5 py-2 rounded-lg border border-[#00796B] text-xs font-semibold text-[#0F172A] hover:bg-[#00796B] hover:text-[#F6F8F9] transition-colors whitespace-nowrap cursor-pointer"
+              className="px-4 py-2 rounded-full border border-[#B90E2E] text-xs font-semibold text-[#222222] hover:bg-[#B90E2E] hover:text-[#FAF6F0] transition-colors whitespace-nowrap cursor-pointer"
             >
               {lang === 'hi'
                 ? `वर्तमान माह पर लौटें (${currentKashmirSeason.monthNameHi})`
@@ -156,7 +159,7 @@ export function KashmirSeasonShowcase() {
           )}
           <Link
             to="/shop"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F172A] hover:underline whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B90E2E] hover:underline whitespace-nowrap"
           >
             {lang === 'hi' ? 'सभी उत्पाद देखें' : 'Shop Full Collection'}{' '}
             <ArrowRight className="w-4 h-4" />
@@ -180,10 +183,10 @@ export function KashmirSeasonShowcase() {
               role="tab"
               aria-selected={active}
               onClick={() => setSelectedMonthIdx(m.monthIndex)}
-              className={`relative px-2 py-2.5 rounded-lg border text-center transition-colors cursor-pointer ${
+              className={`relative px-2 py-2.5 rounded-xl border text-center transition-colors cursor-pointer ${
                 active
-                  ? 'bg-[#00796B] text-[#F6F8F9] border-[#00796B] shadow-sm'
-                  : 'bg-[#FFFFFF] text-[#0F172A] border-[#DCE5E8] hover:border-[#00796B]'
+                  ? 'bg-[#B90E2E] text-[#FAF6F0] border-[#B90E2E] shadow-sm'
+                  : 'bg-[#FFFFFF] text-[#222222] border-[#EFE9E0] hover:border-[#B90E2E]'
               }`}
             >
               <span className="block text-xs font-semibold">
@@ -191,7 +194,7 @@ export function KashmirSeasonShowcase() {
               </span>
               <span
                 className={`block text-[10px] mt-0.5 tabular-nums truncate ${
-                  active ? 'text-[#7DD3C0]' : 'text-[#64748B]'
+                  active ? 'text-[#FCEEEF]' : 'text-[#5E5752]'
                 }`}
               >
                 {m.temperatureC.split(' to ')[0]}
@@ -200,7 +203,7 @@ export function KashmirSeasonShowcase() {
                 <span
                   title={lang === 'hi' ? 'वर्तमान महीना' : 'Live Current Month'}
                   className={`block text-[9px] font-bold uppercase tracking-wider mt-0.5 ${
-                    active ? 'text-white' : 'text-[#00796B]'
+                    active ? 'text-white' : 'text-[#B90E2E]'
                   }`}
                 >
                   {lang === 'hi' ? 'अभी' : 'Now'}
@@ -213,12 +216,12 @@ export function KashmirSeasonShowcase() {
 
       {/* Live Climate & Kashmiri Field-Work Feature Panel with Seasonal Background Image */}
       <div
-        className={`relative overflow-hidden rounded-2xl border-2 bg-[#002B36] text-[#F6F8F9] p-6 sm:p-8 lg:p-10 mb-8 ${getSeasonSurfaceClasses(
+        className={`relative overflow-hidden rounded-2xl border-2 bg-[#8E0921] text-[#FAF6F0] p-6 sm:p-8 lg:p-10 mb-8 ${getSeasonSurfaceClasses(
           selectedSeason.weatherType
         )}`}
       >
-        <PinjrakariCorner position="top-left" className="hidden sm:block absolute top-2.5 left-2.5 text-[#F59E0B]/65 z-10" />
-        <PinjrakariCorner position="bottom-right" className="hidden sm:block absolute bottom-2.5 right-2.5 text-[#F59E0B]/65 z-10" />
+        <PinjrakariCorner position="top-left" className="hidden sm:block absolute top-2.5 left-2.5 text-[#E3A41B]/70 z-10" />
+        <PinjrakariCorner position="bottom-right" className="hidden sm:block absolute bottom-2.5 right-2.5 text-[#E3A41B]/70 z-10" />
         <img
           src={seasonBg.src}
           alt={lang === 'hi' ? seasonBg.altHi : seasonBg.altEn}
@@ -234,7 +237,7 @@ export function KashmirSeasonShowcase() {
           {/* Weather & Terrain Status */}
           <div className="lg:col-span-7 space-y-4">
             <div className="flex flex-wrap items-center gap-3 text-xs">
-              <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-[0.14em] text-[#F59E0B]">
+              <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-[0.14em] text-[#E3A41B]">
                 <WeatherIcon type={selectedSeason.weatherType} className="w-4 h-4" />
                 {isLiveMonth
                   ? lang === 'hi'
@@ -247,15 +250,15 @@ export function KashmirSeasonShowcase() {
               <span className="text-white/35" aria-hidden="true">
                 ·
               </span>
-              <span className="inline-flex items-center gap-1 font-mono text-[#F6F8F9] tabular-nums">
-                <Thermometer className="w-3.5 h-3.5 text-[#F59E0B]" />
+              <span className="inline-flex items-center gap-1 font-mono text-[#FAF6F0] tabular-nums">
+                <Thermometer className="w-3.5 h-3.5 text-[#E3A41B]" />
                 {selectedSeason.temperatureC}
               </span>
               <span className="text-white/35" aria-hidden="true">
                 ·
               </span>
-              <span className="inline-flex items-center gap-1 text-[#F6F8F9]/85">
-                <Wind className="w-3.5 h-3.5 text-[#F59E0B]" />
+              <span className="inline-flex items-center gap-1 text-[#FAF6F0]/85">
+                <Wind className="w-3.5 h-3.5 text-[#E3A41B]" />
                 {lang === 'hi' ? selectedSeason.weatherBadgeHi : selectedSeason.weatherBadge}
               </span>
             </div>
@@ -264,37 +267,37 @@ export function KashmirSeasonShowcase() {
               {lang === 'hi' ? selectedSeason.seasonNameHi : selectedSeason.seasonName}
             </h3>
 
-            <p className="text-xs font-medium text-[#F59E0B]">
+            <p className="text-xs font-medium text-[#E3A41B]">
               {lang === 'hi' ? selectedSeason.precipitationNoteHi : selectedSeason.precipitationNote}
             </p>
 
-            <p className="text-sm sm:text-base text-[#F6F8F9]/88 leading-relaxed">
+            <p className="text-sm sm:text-base text-[#FAF6F0]/90 leading-relaxed">
               {lang === 'hi' ? selectedSeason.whatHappensInKashmirHi : selectedSeason.whatHappensInKashmir}
             </p>
           </div>
 
           {/* Ayurvedic Ritual Guidance + Active Pan-India Festival Code Tie-in */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="rounded-xl bg-[#002B36]/80 border border-white/15 p-5 space-y-2.5">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7DD3C0] flex items-center gap-1.5">
+            <div className="rounded-xl bg-[#8E0921]/85 border border-white/15 p-5 space-y-2.5">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FCEEEF] flex items-center gap-1.5">
                 <Leaf className="w-3.5 h-3.5" />
                 {lang === 'hi' ? 'इस मौसम का आयुर्वेदिक सुझाव' : 'Seasonal Ayurveda Prescription'}
               </p>
-              <p className="text-sm text-[#F6F8F9] leading-relaxed">
+              <p className="text-sm text-[#FAF6F0] leading-relaxed">
                 {lang === 'hi' ? selectedSeason.ayurvedicRitualTipHi : selectedSeason.ayurvedicRitualTip}
               </p>
             </div>
 
             {festival && (
-              <div className="rounded-xl bg-[#003B46]/85 border border-[#7DD3C0]/35 p-5 flex items-center justify-between gap-4">
+              <div className="rounded-xl bg-[#9F0B25]/90 border border-[#FCEEEF]/35 p-5 flex items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7DD3C0]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FCEEEF]">
                     {lang === 'hi' ? 'सक्रिय भारतीय त्यौहार ऑफर' : 'Active Pan-India Festival Code'}
                   </p>
                   <p className="text-sm font-semibold text-white mt-0.5 truncate">
                     {lang === 'hi' ? festival.nameHi : festival.nameEn}
                   </p>
-                  <p className="text-xs text-[#F6F8F9]/80 mt-0.5 tabular-nums">
+                  <p className="text-xs text-[#FAF6F0]/80 mt-0.5 tabular-nums">
                     {lang === 'hi'
                       ? `${festival.discountPercent}% छूट स्वतः लागू (कोड: ${activePromoCode || festival.code})`
                       : `${festival.discountPercent}% OFF Auto-Applied (${activePromoCode || festival.code})`}
@@ -302,7 +305,7 @@ export function KashmirSeasonShowcase() {
                 </div>
                 <Link
                   to="/cart"
-                  className="px-3.5 py-2 rounded-lg bg-[#00796B] text-white text-xs font-bold hover:bg-[#005B4F] transition-colors whitespace-nowrap shrink-0"
+                  className="px-4 py-2 rounded-full bg-[#B90E2E] text-white text-xs font-bold hover:bg-[#D44760] transition-colors whitespace-nowrap shrink-0"
                 >
                   {lang === 'hi' ? 'लागू ऑफर देखें' : 'View Offer'}
                 </Link>
@@ -316,22 +319,31 @@ export function KashmirSeasonShowcase() {
       {seasonalProducts.length > 0 && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="font-display text-2xl font-semibold text-[#0F172A]">
+            <h3 className="font-display text-2xl font-semibold text-[#222222]">
               {lang === 'hi'
                 ? `${selectedSeason.monthNameHi} के मौसम के लिए उपयुक्त उत्पाद`
                 : `Automatically Curated for Kashmir’s ${selectedSeason.monthName} Climate`}
             </h3>
-            <span className="text-xs text-[#64748B] tabular-nums">
+            <span className="text-xs text-[#5E5752] tabular-nums">
               {seasonalProducts.length} {lang === 'hi' ? 'सिफारिशें' : 'seasonal picks'}
             </span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {seasonalProducts.map((product) => (
-              <ProductCard key={`${selectedSeason.monthIndex}-${product.id}`} product={product} />
+              <ProductCard
+                key={`${selectedSeason.monthIndex}-${product.id}`}
+                product={product}
+                onQuickView={setQuickViewProduct}
+              />
             ))}
           </div>
         </div>
       )}
+
+      <ProductQuickViewModal
+        product={quickViewProduct}
+        onClose={() => setQuickViewProduct(null)}
+      />
     </section>
   );
 }

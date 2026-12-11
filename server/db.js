@@ -414,6 +414,10 @@ function ensureProductMediaEnriched() {
   const kehwaStudioFront = "/src/assets/images/kehwa_sugarfree_studio_front_1795979796809.jpg";
   const kehwaCleanPack = "/src/assets/images/kehwa_sugarfree_clean_packshot_1795979795423.jpg";
   const kehwaLidLifestyle = "/src/assets/images/kehwa_sugarfree_lid_lifestyle_1795979796209.jpg";
+  const kehwaRealPhoto1 = "/assets/aistudio/IMG20261128143948_f0b80e12.jpg";
+  const kehwaRealPhoto2 = "/assets/aistudio/IMG20261129100637_129cc53f.jpg";
+  const kehwaRealPhoto3 = "/assets/aistudio/IMG20261129102123_7c8621a8.jpg";
+  const kehwaRealPhoto4 = "/assets/aistudio/IMG20261129102148_b61cc66d.jpg";
 
   const sugarFreeKehwaExists = db.prepare("SELECT id FROM products WHERE id = ?").get("prod_kashmiri_kehwa_sugarfree");
   if (!sugarFreeKehwaExists) {
@@ -447,7 +451,15 @@ function ensureProductMediaEnriched() {
         { label: "100g Sugar-Free Tin", weight: "100g", mrp: 750, sellingPrice: 599, sku: "KA-KHW-SF100", stock: 75 },
         { label: "Twin Tin Pack (2 x 100g)", weight: "200g", mrp: 1450, sellingPrice: 1120, sku: "KA-KHW-SF200", stock: 40 }
       ]),
-      JSON.stringify([kehwaStudioFront, kehwaCleanPack, kehwaLidLifestyle]),
+      JSON.stringify([
+        kehwaRealPhoto1,
+        kehwaStudioFront,
+        kehwaRealPhoto2,
+        kehwaRealPhoto3,
+        kehwaRealPhoto4,
+        kehwaCleanPack,
+        kehwaLidLifestyle
+      ]),
       JSON.stringify([]),
       "Himalayan Green Tea Leaves, Pampore Grade-A1 Mongra Saffron, Green Cardamom (Elaichi), Ceylon Cinnamon, Cloves, Almond Bits & Dried Rose Petals (100% Sugar Free · Zero Refined Sugar)",
       "Add 1 level teaspoon (2g) of Kashmiri Kehwa Tea to 150ml hot water (85–90°C). Simmer or steep for 2–3 minutes, strain into a cup, and serve warm. Enjoy Sugar Free as-is or garnish with crushed almonds.",
@@ -576,7 +588,7 @@ function ensureProductMediaEnriched() {
       JSON.stringify([
         "/src/assets/images/wellness_combo_box_hero_1796053809566.jpg",
         "/src/assets/images/shilajit_4product_combo_1796051069077.jpg",
-        "/src/assets/images/shilajit_gold_resin_real_1796051068620.jpg",
+        "/assets/aistudio/file_00000000c5588208b02cce5a84f9af0c_f13fb1c5.png",
         "/src/assets/images/cat_saffron_1795009090608.jpg",
         "/src/assets/images/wellness_mixed_dry_fruits_1796053809942.jpg",
         "/src/assets/images/wellness_seabuckthorn_juice_1796053809920.jpg"
@@ -608,6 +620,18 @@ function ensureProductMediaEnriched() {
 
   const updates = [
     {
+      id: "prod_kashmiri_kehwa_sugarfree",
+      prependImages: [kehwaRealPhoto1],
+      addImages: [kehwaRealPhoto2, kehwaRealPhoto3, kehwaRealPhoto4, kehwaStudioFront, kehwaCleanPack, kehwaLidLifestyle],
+      addVideos: [],
+    },
+    {
+      id: "prod_kashmiri_kehwa_immunity_duo",
+      prependImages: [],
+      addImages: [kehwaRealPhoto1, kehwaRealPhoto2],
+      addVideos: [],
+    },
+    {
       id: "prod_royal_kahwa",
       prependImages: [],
       addImages: [kehwaStudioFront, kehwaCleanPack],
@@ -627,8 +651,81 @@ function ensureProductMediaEnriched() {
     },
     {
       id: "prod_himalayan_shilajit",
-      prependImages: [],
-      addImages: [shilajitBatchPhoto],
+      replaceImages: [
+        "/assets/aistudio/file_00000000c5588208b02cce5a84f9af0c_f13fb1c5.png",
+        "/assets/aistudio/IMG-20261112-WA0031_f3577d2e.jpg",
+        "/assets/aistudio/IMG-20260803-WA0032_c49b103d.jpg",
+        shilajitBatchPhoto
+      ],
+      addVideos: [],
+    },
+    {
+      id: "prod_badam_almond_oil",
+      replaceImages: [
+        "/src/assets/images/sweet_almond_oil_studio_1796992678636.jpg",
+        "/assets/aistudio/file_000000009408820ba34386a1cb7e76f1_12e4b92e.png",
+        almondPhoto
+      ],
+      addVideos: [],
+    },
+    {
+      id: "prod_akhrot_walnut_oil",
+      replaceImages: [
+        "/assets/aistudio/file_000000005c68820790cd7c6f3ab42848_04615ed9.png",
+        walnutPhoto
+      ],
+      addVideos: [],
+    },
+    {
+      id: "prod_lavender_essential_oil",
+      replaceImages: [
+        "/src/assets/images/lavender_oil_studio_1796992677612.jpg",
+        "/assets/aistudio/file_00000000a47482119c5b4f81615f6045_e6108853.png",
+        lavenderOrchardPhoto
+      ],
+      addVideos: [],
+    },
+    {
+      id: "prod_acacia_honey",
+      replaceImages: [
+        "/src/assets/images/acacia_honey_jar_studio_1796992678801.jpg",
+        "/assets/aistudio/file_00000000242482119bb1adca83825f5d_5a409f81.png",
+        "/assets/aistudio/file_00000000269c821197631d0deb3c386b_1d710ea2.png"
+      ],
+      addVideos: [],
+    },
+    {
+      id: "prod_saffron_face_wash",
+      replaceImages: [
+        "/assets/aistudio/1793285620929_ce2a9222.png"
+      ],
+      addVideos: [],
+    },
+    {
+      id: "prod_kashmiri_rose_water",
+      replaceImages: [
+        "/src/assets/images/rose_water_bottle_studio_1796992679078.jpg",
+        "/src/assets/images/rose_water_box_studio_1796992678654.jpg",
+        "/assets/aistudio/file_00000000285c8210ae2426bc7d16ddb6_95c0df9f.png",
+        "/assets/aistudio/file_0000000073648210a43548950e4ffba6_d1873a23.png"
+      ],
+      addVideos: [],
+    },
+    {
+      id: "prod_pure_cow_ghee",
+      replaceImages: [
+        "/assets/aistudio/file_00000000b56482119e3c4a9a2f453a7f_a6a105da.png",
+        "/assets/aistudio/file_00000000898c821186c6c2e6f2b6014a_12b40562.png"
+      ],
+      addVideos: [],
+    },
+    {
+      id: "prod_kashmiri_apple_chips",
+      replaceImages: [
+        "/assets/aistudio/file_000000009f2881fa8e39a8e132f9c001_850649f1.png",
+        "/src/assets/images/apple_chips_tin_studio_1796992681139.jpg",
+        "/assets/aistudio/file_00000000587c820b9f816bf659bf1168_1d3c173f.png"
+      ],
       addVideos: [],
     },
     {
@@ -688,19 +785,27 @@ function ensureProductMediaEnriched() {
       vids = [];
     }
     let changed = false;
-    for (const img of u.prependImages) {
-      if (!imgs.includes(img)) {
-        imgs.unshift(img);
+    if (Array.isArray(u.replaceImages) && u.replaceImages.length > 0) {
+      if (JSON.stringify(imgs) !== JSON.stringify(u.replaceImages)) {
+        imgs = [...u.replaceImages];
         changed = true;
       }
-    }
-    for (const img of u.addImages) {
-      if (!imgs.includes(img)) {
-        imgs.push(img);
-        changed = true;
+    } else {
+      for (const img of [...(u.prependImages || [])].reverse()) {
+        if (imgs[0] !== img) {
+          imgs = imgs.filter((x) => x !== img);
+          imgs.unshift(img);
+          changed = true;
+        }
+      }
+      for (const img of u.addImages || []) {
+        if (!imgs.includes(img)) {
+          imgs.push(img);
+          changed = true;
+        }
       }
     }
-    for (const vid of u.addVideos) {
+    for (const vid of u.addVideos || []) {
       if (!vids.includes(vid)) {
         vids.push(vid);
         changed = true;
@@ -714,6 +819,7 @@ function ensureProductMediaEnriched() {
       updateStmt.run(JSON.stringify(imgs), JSON.stringify(vids), u.id);
     }
   }
+  db.prepare("UPDATE products SET is_featured = 1, is_best_seller = 1, is_new_arrival = 1 WHERE id = ?").run("prod_acacia_honey");
 
   const benefitsCatalog = {
     prod_royal_kahwa: [
@@ -1281,6 +1387,78 @@ function ensureProductMediaEnriched() {
         comment: "Zero bitterness or artificial dye—turns bedtime badam milk naturally fragrant and soothing.",
         daysAgo: 10
       }
+    ],
+    prod_kashmiri_rose_water: [
+      {
+        id: "rev_rsw_01",
+        name: "Ankita Sharma · New Delhi",
+        rating: 5,
+        title: "Soothing pure Kashmiri rose mist without synthetic perfume",
+        comment: "Fine gentle spray that instantly cools and refreshes skin after sun exposure. Smells like fresh morning Damask rose petals.",
+        daysAgo: 2
+      },
+      {
+        id: "rev_rsw_02",
+        name: "Roshni Nair · Kochi",
+        rating: 5,
+        title: "Clean Ayurvedic toner for daily face packs",
+        comment: "Mixed with sandalwood powder and used daily as an evening facial mist. Non-sticky and super gentle on sensitive skin.",
+        daysAgo: 6
+      }
+    ],
+    prod_saffron_face_wash: [
+      {
+        id: "rev_sfw_01",
+        name: "Neha Kapoor · Gurugram",
+        rating: 5,
+        title: "Leaves skin bright and hydrated without tightness",
+        comment: "Love the gentle golden saffron gel lather—cleanses sunscreen cleanly while leaving skin soft and radiant.",
+        daysAgo: 3
+      },
+      {
+        id: "rev_sfw_02",
+        name: "Sana Parvez · Srinagar",
+        rating: 5,
+        title: "Mild Kashmiri saffron fragrance & generous 200ml pump",
+        comment: "A single pump gives a soft soothing wash every morning and night without drying winter cheeks.",
+        daysAgo: 8
+      }
+    ],
+    prod_pure_cow_ghee: [
+      {
+        id: "rev_ghe_01",
+        name: "Dr. Rajeev Malhotra · Chandigarh",
+        rating: 5,
+        title: "Rich granular danedar texture & nostalgic homemade aroma",
+        comment: "You can tell immediately this is slow-churned pure cow ghee—sweet nutty aroma in warm dal, rotis, and morning Ayurveda routines.",
+        daysAgo: 2
+      },
+      {
+        id: "rev_ghe_02",
+        name: "Priyanka Joshi · Pune",
+        rating: 5,
+        title: "Clean 500g jar with authentic golden color",
+        comment: "Melts cleanly in hot khichdi and stays naturally granular at room temperature. Will definitely reorder.",
+        daysAgo: 5
+      }
+    ],
+    prod_kashmiri_apple_chips: [
+      {
+        id: "rev_apl_01",
+        name: "Megha Verma · Bengaluru",
+        rating: 5,
+        title: "Crispy, naturally sweet & zero added sugar",
+        comment: "My kids finished the 50g jar in two days! Clean dehydrated Kashmiri apple slices with authentic orchard crunch and tang.",
+        daysAgo: 2
+      },
+      {
+        id: "rev_apl_02",
+        name: "Vikram Sethi · Mumbai",
+        rating: 5,
+        title: "Healthy tea-time snack packed in an airtight jar",
+        comment: "Way better than fried chips—pure dehydrated apple rings with great fiber and zero preservatives.",
+        daysAgo: 7
+      }
     ]
   };
 
@@ -1303,7 +1481,7 @@ function ensureProductMediaEnriched() {
         { label: "200ml Family Value Bottle", weight: "200ml", mrp: 1290, sellingPrice: 990, sku: "KA-BDM-200", stock: 32 }
       ],
       images: [
-        "/src/assets/images/product_badam_almond_oil_1796572535134.jpg",
+        "/src/assets/images/sweet_almond_oil_studio_1796992678636.jpg",
         "/assets/aistudio/IMG20250512161041_ed5842ee.jpg"
       ],
       ingredients: "100% Pure Cold Wood-Pressed Kashmiri Mamra Sweet Almond Kernels (Prunus amygdalus dulcis) — Zero Hexane, Zero Mineral Oil",
@@ -1344,7 +1522,7 @@ function ensureProductMediaEnriched() {
         { label: "200ml Value Bottle", weight: "200ml", mrp: 1450, sellingPrice: 1150, sku: "KA-AKH-200", stock: 24 }
       ],
       images: [
-        "/src/assets/images/product_akhrot_walnut_oil_1796572535178.jpg",
+        "/assets/aistudio/file_000000005c68820790cd7c6f3ab42848_04615ed9.png",
         "/assets/aistudio/IMG20260610183908_280cbbcb.jpg"
       ],
       ingredients: "100% Pure Cold-Pressed Kashmiri Kagzi Walnut Kernels (Juglans regia) — Unrefined & Solvent-Free",
@@ -1423,7 +1601,7 @@ function ensureProductMediaEnriched() {
         { label: "30ml Apothecary Dropper", weight: "30ml", mrp: 980, sellingPrice: 749, sku: "KA-LAV-30", stock: 34 }
       ],
       images: [
-        "/src/assets/images/product_lavender_essential_oil_1796572536573.jpg",
+        "/src/assets/images/lavender_oil_studio_1796992677612.jpg",
         "/assets/aistudio/WhatsApp_Image_2026-11-19_at_11.54.28_PM_1200b144.jpeg"
       ],
       ingredients: "100% Pure Steam-Distilled Kashmiri Lavender Flower Oil (Lavandula angustifolia) — Undiluted & Synthetic-Free",
@@ -2019,6 +2197,173 @@ function ensureProductMediaEnriched() {
       seoTitle: "Premium Kashmiri Saffron (1g–5g) | First-Bloom Gundbal Pampore Reserve",
       seoDesc: "Buy Premium Kashmiri Saffron Reserve direct from Gundbal, Pampore. Extra-long pure red threads for royal biryani, warm milk & glow.",
       related: ["prod_mongra_saffron", "prod_kashmiri_gi_tag_saffron", "prod_royal_reserve_mongra_saffron"]
+    },
+    {
+      id: "prod_kashmiri_rose_water",
+      name: "Kashmir Ayurveda Pure Rose Water — Ayurvedic Mist Toner (100 ml)",
+      slug: "kashmir-ayurveda-pure-rose-water-100ml",
+      shortDesc: "100% pure steam-distilled Kashmiri Rose Water (गुलाब जल) mist that refreshes, soothes & nourishes all skin types.",
+      desc: "Steam-distilled in copper degs from fresh morning-picked Damask rose petals across Kashmir's fragrant valley gardens, Kashmir Ayurveda Pure Rose Water (100 ml Mist Spray) balances skin pH, tightens pores naturally, and cools redness without alcohol, artificial fragrance, or synthetic preservatives. Gentle enough for sensitive skin, daily facial toning, herbal face packs, and calming eye compresses.",
+      mrp: 399,
+      price: 299,
+      sku: "KA-RSW-100",
+      stock: 80,
+      catId: "cat_oils",
+      weight: "100ml Mist Spray Bottle",
+      variants: [
+        { label: "100ml Mist Spray Bottle", weight: "100ml", mrp: 399, sellingPrice: 299, sku: "KA-RSW-100", stock: 80 },
+        { label: "Twin Value Pack (2 x 100ml)", weight: "200ml", mrp: 750, sellingPrice: 549, sku: "KA-RSW-200", stock: 36 }
+      ],
+      images: [
+        "/src/assets/images/rose_water_bottle_studio_1796992679078.jpg",
+        "/src/assets/images/rose_water_box_studio_1796992678654.jpg",
+        "/assets/aistudio/file_00000000285c8210ae2426bc7d16ddb6_95c0df9f.png",
+        "/assets/aistudio/file_0000000073648210a43548950e4ffba6_d1873a23.png"
+      ],
+      videos: [],
+      ingredients: "100% Pure Steam-Distilled Kashmiri Rose Hydrosol (Rosa damascena / Gulab Jal) — Alcohol-Free & Paraben-Free",
+      usage: "Spray 2–3 light mists directly onto a clean face morning and evening, or blend with sandalwood/ubtan powder as an Ayurvedic cooling mask.",
+      benefits: [
+        "Refreshes, Soothes & Nourishes: Instantly cools sun-stressed or tired skin without stickiness.",
+        "100% Natural Alcohol-Free Hydrosol: Restores healthy skin pH and tightens visible pores gently.",
+        "Copper-Vessel Steam Distilled: Retains authentic floral aroma of fresh valley rose petals.",
+        "Multipurpose Ayurvedic Care: Ideal as a daily mist toner, makeup setter, and ubtan mixer."
+      ],
+      specs: [
+        { key: "Net Volume", value: "100 ml Fine Mist Spray + Box" },
+        { key: "Extraction", value: "Traditional Copper Deg Steam Distillation" },
+        { key: "Formulation", value: "100% Pure · Alcohol & Paraben Free" },
+        { key: "Shelf Life", value: "24 Months" }
+      ],
+      rating: 4.9,
+      reviews: 34,
+      seoTitle: "Buy Kashmir Ayurveda Pure Rose Water 100ml | Natural Gulab Jal Toner Mist",
+      seoDesc: "Shop 100% pure steam-distilled Kashmir Ayurveda Rose Water (100 ml mist). Alcohol-free Ayurvedic gulab jal that refreshes, soothes & nourishes glowing skin.",
+      related: ["prod_saffron_face_wash", "prod_almond_saffron_oil", "prod_badam_almond_oil"]
+    },
+    {
+      id: "prod_saffron_face_wash",
+      name: "Kashmiri Saffron Natural Glow Face Wash — Herbal Radiance Cleanser (200 ml)",
+      slug: "kashmiri-saffron-natural-glow-face-wash-200ml",
+      shortDesc: "Sulfate-free Kashmiri Saffron Face Wash infused with Pampore Kesar & floral extracts for clear, luminous daily glow.",
+      desc: "Crafted with real GI-tagged Pampore saffron extracts and gentle botanical cleansers, Kashmir Ayurveda Kashmiri Saffron Face Wash (200 ml) lifts away urban pollution, excess sebum, and dull surface impurities while locking in soft moisture. Packed with crocin antioxidants to visibly brighten uneven tone and support natural radiance without harsh SLS, parabens, or artificial dyes.",
+      mrp: 549,
+      price: 429,
+      sku: "KA-SFW-200",
+      stock: 68,
+      catId: "cat_oils",
+      weight: "200ml Pump Bottle",
+      variants: [
+        { label: "200ml Pump Bottle", weight: "200ml", mrp: 549, sellingPrice: 429, sku: "KA-SFW-200", stock: 68 },
+        { label: "Twin Pack (2 x 200ml)", weight: "400ml", mrp: 1050, sellingPrice: 799, sku: "KA-SFW-400", stock: 28 }
+      ],
+      images: [
+        "/assets/aistudio/1793285620929_ce2a9222.png"
+      ],
+      videos: [],
+      ingredients: "Kashmiri Pampore Saffron Extract (Crocus sativus), Rose Hydrosol, Aloe Vera Gel, Liquorice Root (Yashtimadhu) & Mild Coconut Cleansers (SLS & Paraben Free)",
+      usage: "Pump a coin-sized amount onto wet palms, massage gently over damp face and neck for 45 seconds, and rinse cleanly with cool water morning and night.",
+      benefits: [
+        "Natural Saffron Radiance: Pampore crocin antioxidants help brighten dullness and even skin tone.",
+        "Non-Drying Gentle Cleanse: Mild coconut-derived foam removes dirt without stripping natural oils.",
+        "Soothing Herbal Botanicals: Aloe vera and Yashtimadhu calm redness and post-sun fatigue.",
+        "Clean Everyday Formula: Zero parabens, zero harsh sulfates, and suitable for all skin types."
+      ],
+      specs: [
+        { key: "Net Volume", value: "200 ml Hygienic Pump Bottle" },
+        { key: "Key Botanical", value: "Pampore Kashmiri Saffron & Liquorice" },
+        { key: "Formulation", value: "SLS-Free · Paraben-Free Daily Gel" },
+        { key: "Shelf Life", value: "24 Months" }
+      ],
+      rating: 4.9,
+      reviews: 29,
+      seoTitle: "Kashmiri Saffron Face Wash 200ml | Natural Glow Ayurvedic Cleanser",
+      seoDesc: "Buy Kashmir Ayurveda Kashmiri Saffron Face Wash (200 ml) infused with pure Pampore kesar extract for bright, soft, naturally glowing skin.",
+      related: ["prod_kashmiri_rose_water", "prod_almond_saffron_oil", "prod_mongra_saffron"]
+    },
+    {
+      id: "prod_pure_cow_ghee",
+      name: "Kashmir Ayurveda 100% Pure Cow Ghee — Homemade Danedar Ghee (500g)",
+      slug: "kashmir-ayurveda-pure-homemade-cow-ghee-500g",
+      shortDesc: "100% pure, aromatic homemade Kashmiri Cow Ghee slow-simmered in small batches with zero additives or preservatives.",
+      desc: "Prepared in small traditional batches from fresh cultured grass-fed cow butter in Kashmir's green meadows, Kashmir Ayurveda 100% Pure Cow Ghee (Net Wt. 500g) captures the golden danedar granularity, rich nutty aroma, and clean digestibility prized across Ayurvedic nutrition. Completely free from preservatives, vegetable fats, or artificial color—ideal for daily meals, saffron milk, children's growth, and classical Ayurvedic Panchakarma rituals.",
+      mrp: 990,
+      price: 849,
+      sku: "KA-GHE-500",
+      stock: 44,
+      catId: "cat_herbs",
+      weight: "500g Airtight Jar",
+      variants: [
+        { label: "500g Airtight Jar", weight: "500g", mrp: 990, sellingPrice: 849, sku: "KA-GHE-500", stock: 44 },
+        { label: "1kg Family Value (2 x 500g)", weight: "1kg", mrp: 1890, sellingPrice: 1590, sku: "KA-GHE-1000", stock: 20 }
+      ],
+      images: [
+        "/assets/aistudio/file_00000000b56482119e3c4a9a2f453a7f_a6a105da.png",
+        "/assets/aistudio/file_00000000898c821186c6c2e6f2b6014a_12b40562.png"
+      ],
+      videos: [],
+      ingredients: "100% Pure Cultured Cow Milk Fat (Homemade Clarified Cow Ghee — Zero Additives)",
+      usage: "Drizzle 1 teaspoon over warm rice, khichdi, rotis, or blend a drop with warm milk and saffron threads; suitable for high-heat tadka and daily nutrition.",
+      benefits: [
+        "Pure & Natural Danedar Texture: Slow-clarified small batches with authentic granular grain.",
+        "Rich in Fat-Soluble Vitamins A, D, E & K: Nourishes digestion, immunity, and joint lubrication.",
+        "Zero Additives or Preservatives: Pure cultured grass-fed cow butter with clean high smoke point.",
+        "Authentic Ayurvedic Anupana: Enhances absorption of saffron, shilajit, and herbal churnas."
+      ],
+      specs: [
+        { key: "Net Weight", value: "500g Sealed Jar" },
+        { key: "Preparation", value: "Small-Batch Traditional Cultured Cow Ghee" },
+        { key: "Purity", value: "100% Pure · No Additives · Veg Certified" },
+        { key: "Shelf Life", value: "12 Months (Store Cool & Dry)" }
+      ],
+      rating: 4.9,
+      reviews: 32,
+      seoTitle: "Buy Kashmir Ayurveda 100% Pure Homemade Cow Ghee 500g | Cultured Danedar",
+      seoDesc: "Order 100% Pure Homemade Cow Ghee (500g) from Kashmir Ayurveda. Rich golden aroma, zero additives, and naturally granular texture for daily wellness.",
+      related: ["prod_himalayan_shilajit", "prod_white_sulai_honey", "prod_mongra_saffron"]
+    },
+    {
+      id: "prod_kashmiri_apple_chips",
+      name: "Kashmiri Apple Chips Dehydrated — 100% Natural Crisp Fruit Snacks (50g)",
+      slug: "kashmiri-apple-chips-dehydrated-50g",
+      shortDesc: "Handpicked valley Kashmiri apples gently dehydrated with zero added sugar, zero frying, and zero preservatives.",
+      desc: "Handpicked during peak autumn harvest in Shopian and Pulwama apple orchards, Kashmir Ayurveda Kashmiri Apple Chips (Net Wt. 50g) are sliced thin and gently low-temperature dehydrated to preserve natural crispiness, bright sweet-tart orchard flavor, and wholesome dietary fiber. With zero added sugar, zero oil frying, and zero preservatives, it makes the purest guilt-free crunch for kids' tiffins, office desks, and evening Kahwa pairings.",
+      mrp: 349,
+      price: 269,
+      sku: "KA-APL-50",
+      stock: 72,
+      catId: "cat_dryfruits",
+      weight: "50g Collector Jar / Tin",
+      variants: [
+        { label: "50g Jar / Tin", weight: "50g", mrp: 349, sellingPrice: 269, sku: "KA-APL-50", stock: 72 },
+        { label: "Twin Pack (2 x 50g)", weight: "100g", mrp: 660, sellingPrice: 499, sku: "KA-APL-100", stock: 34 },
+        { label: "Family Pantry Pack (4 x 50g)", weight: "200g", mrp: 1290, sellingPrice: 949, sku: "KA-APL-200", stock: 18 }
+      ],
+      images: [
+        "/assets/aistudio/file_000000009f2881fa8e39a8e132f9c001_850649f1.png",
+        "/src/assets/images/apple_chips_tin_studio_1796992681139.jpg",
+        "/assets/aistudio/file_00000000587c820b9f816bf659bf1168_1d3c173f.png"
+      ],
+      videos: [],
+      ingredients: "100% Pure Dehydrated Kashmiri Apples (Zero Added Sugar, Zero Oil, Zero Preservatives)",
+      usage: "Enjoy straight from the jar as a crisp anytime snack, pack in lunchboxes, or crumble over morning oatmeal and yogurt bowls.",
+      benefits: [
+        "100% Pure Fruit — Zero Added Sugar or Oil: Air-dehydrated crisp rings, never deep-fried.",
+        "Rich in Natural Dietary Fiber (10g/100g): Supports clean digestion and sustained light snacking.",
+        "Handpicked Kashmir Valley Apples: Preserves orchard sweetness, vitamins & crisp crunch.",
+        "Resealable Freshness Pack: Stays crunchy without chemical preservatives or sulfites."
+      ],
+      specs: [
+        { key: "Net Weight", value: "50g Resealable Jar / Tin" },
+        { key: "Ingredient", value: "100% Dehydrated Kashmiri Red Apples" },
+        { key: "Nutrition Highlights", value: "10g Fiber / 100g · Zero Added Sugar" },
+        { key: "Shelf Life", value: "9 Months (Keep Tightly Sealed)" }
+      ],
+      rating: 4.9,
+      reviews: 27,
+      seoTitle: "Buy Kashmiri Apple Chips Dehydrated 50g | 100% Natural No Added Sugar",
+      seoDesc: "Shop crispy 100% natural Kashmiri Apple Chips (Dehydrated, Net Wt. 50g). Handpicked Kashmir orchard apples with zero added sugar and zero preservatives.",
+      related: ["prod_mamra_almonds", "prod_snow_walnuts", "prod_kashmiri_kehwa_sugarfree"]
     }
   ];
 
@@ -2248,20 +2593,28 @@ function ensureProductMediaEnriched() {
     );
   }
 
-  // Deactivate duplicate/overlapping saffron listings to eliminate SEO keyword cannibalization (handled via 301 redirects)
-  const deprecatedSaffronIds = [
-    "prod_organic_mogra_kashmiri_saffron",
-    "prod_pure_red_fresh_saffron",
+  // Ensure distinctive curated saffron & gift products remain active
+  const restoredSaffronIds = [
     "prod_royal_reserve_mongra_saffron",
-    "prod_buy_now_kashmiri_saffron",
-    "prod_kashmiri_gi_tag_saffron",
-    "prod_natural_kashmiri_saffron",
-    "prod_ka_premium_pure_kesari",
-    "prod_organic_premium_kashmiri_saffron",
     "prod_maternal_kesar_wellness",
     "prod_saffron_ritual_box",
     "prod_saffron_half_cut",
     "prod_super_negin_saffron"
+  ];
+  const restoreSaffronStmt = db.prepare("UPDATE products SET is_active = 1 WHERE id = ?");
+  for (const resId of restoredSaffronIds) {
+    restoreSaffronStmt.run(resId);
+  }
+
+  // Deactivate duplicate/overlapping saffron listings to eliminate SEO keyword cannibalization (handled via 301 redirects)
+  const deprecatedSaffronIds = [
+    "prod_organic_mogra_kashmiri_saffron",
+    "prod_pure_red_fresh_saffron",
+    "prod_buy_now_kashmiri_saffron",
+    "prod_kashmiri_gi_tag_saffron",
+    "prod_natural_kashmiri_saffron",
+    "prod_ka_premium_pure_kesari",
+    "prod_organic_premium_kashmiri_saffron"
   ];
   const deactivateSaffronStmt = db.prepare("UPDATE products SET is_active = 0 WHERE id = ?");
   for (const depId of deprecatedSaffronIds) {
@@ -2396,6 +2749,15 @@ function ensureProductMediaEnriched() {
     updateCatSeoStmt.run(c.seoTitle, c.seoDesc, c.id);
   }
 
+  db.prepare("UPDATE categories SET image_url = ? WHERE id = ?").run(
+    "/assets/aistudio/file_00000000c5588208b02cce5a84f9af0c_f13fb1c5.png",
+    "cat_shilajit"
+  );
+  db.prepare("UPDATE categories SET image_url = ? WHERE id = ?").run(
+    "/src/assets/images/acacia_honey_jar_studio_1796992678801.jpg",
+    "cat_honey"
+  );
+
   // Upgrade home page SEO title/description cleanly in existing SQLite site_settings
   const siteRow = db.prepare("SELECT value FROM site_settings WHERE key = 'main'").get();
   if (siteRow && siteRow.value) {
@@ -2441,7 +2803,7 @@ function ensureProductMediaEnriched() {
       slug: "organic-kashmiri-essential-oils-lavender-badam-walnut-guide",
       excerpt: "Complete Ayurvedic guide to steam-distilled Bhaderwah Lavender Essential Oil and cold wood-pressed Kashmiri Badam Rogan, Kagzi Walnut, and Himalayan Apricot kernel oils.",
       content: "Why Wood-Pressed & Steam-Distilled Oils Preserve Potency\nRefined supermarket oils use high heat and hexane solvents that strip away delicate Vitamin E, plant Omega-3, and soothing volatile esters. At Kashmir Ayurveda, nuts are cold-pressed below 35°C in traditional kolhus while Kashmiri Lavender (Lavandula angustifolia) is copper steam-distilled in Pampore and Bhaderwah.\n\nDaily Ritual Guide by Oil\n• Kashmiri Badam Almond Oil (बादाम का तेल / Badam Rogan): Unrefined Pulwama Mamra almond oil for infant massage, under-eye radiance, hair roots, and 1 tsp in warm saffron milk.\n• Kagzi Walnut Oil (अखरोट का तेल): Rich in plant Omega-3 and biotin to nourish dry hair follicles and warm stiff winter joints.\n• Himalayan Wild Apricot Oil (खुबानी का तेल / Chulli): Feather-light non-comedogenic oil rich in Vitamins A & E for facial hydration.\n• Kashmir Lavender Essential Oil & Buds: Undiluted calming linalool aroma for sleep diffusers, pillow sachets, and caffeine-free herbal teas.",
-      imageUrl: "/src/assets/images/product_lavender_essential_oil_1796572536573.jpg",
+      imageUrl: "/src/assets/images/lavender_oil_studio_1796992677612.jpg",
       author: "Kashmir Ayurveda Apothecary Editorial",
       daysAgo: 1
     },
@@ -2546,15 +2908,15 @@ function seedIfEmpty() {
       name: "Himalayan Shilajit",
       slug: "himalayan-shilajit",
       description: "Gold-grade sun-purified Himalayan Shilajit resin rich in fulvic acid and trace minerals.",
-      image: "/src/assets/images/cat_shilajit_1795009091144.jpg",
+      image: "/assets/aistudio/file_00000000c5588208b02cce5a84f9af0c_f13fb1c5.png",
       order: 2
     },
     {
       id: "cat_honey",
       name: "Natural Honey",
       slug: "natural-honey",
-      description: "Raw, unheated single-origin Kashmiri White Sulai and wild forest honeys.",
-      image: "/src/assets/images/cat_honey_1795009091555.jpg",
+      description: "Raw, unheated single-origin Kashmiri White Sulai and Acacia forest honeys.",
+      image: "/src/assets/images/acacia_honey_jar_studio_1796992678801.jpg",
       order: 3
     },
     {
@@ -2667,7 +3029,12 @@ function seedIfEmpty() {
         { label: "20g Jar + Brass Spoon", weight: "20g", mrp: 1990, sellingPrice: 1490, sku: "KA-SHL-20G", stock: 48 },
         { label: "40g Value Jar + Brass Spoon", weight: "40g", mrp: 3600, sellingPrice: 2790, sku: "KA-SHL-40G", stock: 19 }
       ],
-      images: ["/src/assets/images/cat_shilajit_1795009091144.jpg"],
+      images: [
+        "/assets/aistudio/file_00000000c5588208b02cce5a84f9af0c_f13fb1c5.png",
+        "/assets/aistudio/IMG-20261112-WA0031_f3577d2e.jpg",
+        "/assets/aistudio/IMG-20260803-WA0032_c49b103d.jpg",
+        "/assets/aistudio/IMG20260617091409_052fcc56.jpg"
+      ],
       ingredients: "100% Purified Asphaltum punjabianum (Himalayan Shilajit Mineral Pitch)",
       usage: "Dissolve a pea-sized portion (250mg) using the included brass spoon in lukewarm water or milk once daily.",
       specs: [
@@ -2995,7 +3362,11 @@ function seedIfEmpty() {
       variants: [
         { label: "450g Glass Jar", weight: "450g", mrp: 820, sellingPrice: 690, sku: "KA-ACH-450", stock: 8 }
       ],
-      images: ["/src/assets/images/cat_honey_1795009091555.jpg"],
+      images: [
+        "/src/assets/images/acacia_honey_jar_studio_1796992678801.jpg",
+        "/assets/aistudio/file_00000000242482119bb1adca83825f5d_5a409f81.png",
+        "/assets/aistudio/file_00000000269c821197631d0deb3c386b_1d710ea2.png"
+      ],
       ingredients: "100% Pure Unheated Kashmiri Acacia Blossom Honey",
       usage: "Stir into lukewarm herbal tea, warm water with lemon, or morning porridge.",
       specs: [
@@ -3005,9 +3376,9 @@ function seedIfEmpty() {
       rating: 4.7,
       reviews: 11,
       related: ["prod_white_sulai_honey", "prod_royal_kahwa"],
-      featured: 0,
-      bestSeller: 0,
-      newArrival: 0,
+      featured: 1,
+      bestSeller: 1,
+      newArrival: 1,
       specialOffer: 1
     },
     {
@@ -3275,7 +3646,7 @@ function seedIfEmpty() {
         variantLabel: "20g Jar + Brass Spoon",
         price: 1490,
         quantity: 1,
-        image: "/src/assets/images/cat_shilajit_1795009091144.jpg"
+        image: "/assets/aistudio/file_00000000c5588208b02cce5a84f9af0c_f13fb1c5.png"
       }
     ]),
     1490,
@@ -3353,7 +3724,7 @@ function seedIfEmpty() {
     "identify-pure-himalayan-shilajit",
     "Four traditional Ayurvedic purity tests\u2014from flame resilience to warm-water solubility\u2014explained clearly.",
     "Authentic Shilajit is a mineral-rich exudate formed over centuries from compressed high-altitude botanical matter. Genuine resin softens gently in warm palms, dissolves completely in lukewarm water into a clear reddish-gold tea without gritty sediment, and never catches fire when exposed to a flame. Always insist on NABL heavy-metal lab verification and Triphala-decocted Shodhana.",
-    "/src/assets/images/cat_shilajit_1795009091144.jpg",
+    "/assets/aistudio/file_00000000c5588208b02cce5a84f9af0c_f13fb1c5.png",
     "Vaidya Sunita Raina",
     daysAgo(6)
   );

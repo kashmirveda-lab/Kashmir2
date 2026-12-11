@@ -61,6 +61,78 @@ function toIsoString(value: unknown): string {
   return new Date().toISOString();
 }
 
+function slugifyForFirestore(raw: string, fallbackId = 'item'): string {
+  const slug = String(raw || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 180);
+  return slug || fallbackId.toLowerCase().replace(/[^a-z0-9-]+/g, '-');
+}
+
+function mapFirestoreCategoryDoc(id: string, data: Record<string, unknown>): Category {
+  return {
+    id: String(data.id || id),
+    name: String(data.name || ''),
+    slug: String(data.slug || id),
+    description: String(data.description || ''),
+    imageUrl: String(data.imageUrl || '/src/assets/images/cat_herbs_1795009092952.jpg'),
+    sortOrder: Number(data.sortOrder ?? 0),
+    isActive: data.isActive !== false,
+    seoTitle: String(data.seoTitle || ''),
+    seoDescription: String(data.seoDescription || ''),
+  };
+}
+
+function mapFirestoreProductDoc(id: string, data: Record<string, unknown>): Product {
+  const mrp = Math.max(1, Number(data.mrp ?? data.sellingPrice ?? 1));
+  const sellingPrice = Math.min(mrp, Math.max(1, Number(data.sellingPrice ?? mrp)));
+  return {
+    id: String(data.id || id),
+    name: String(data.name || ''),
+    slug: String(data.slug || id),
+    shortDescription: String(data.shortDescription || ''),
+    description: String(data.description || ''),
+    mrp,
+    sellingPrice,
+    discountPercent: Number(
+      data.discountPercent ?? (mrp > 0 ? Math.max(0, Math.round(((mrp - sellingPrice) / mrp) * 100)) : 0)
+    ),
+    sku: String(data.sku || id.toUpperCase()),
+    stockQuantity: Number(data.stockQuantity ?? 0),
+    lowStockThreshold: Number(data.lowStockThreshold ?? 10),
+    categoryId: String(data.categoryId || 'cat_saffron'),
+    categoryName: data.categoryName ? String(data.categoryName) : undefined,
+    categorySlug: data.categorySlug ? String(data.categorySlug) : undefined,
+    weight: String(data.weight || ''),
+    variants: Array.isArray(data.variants) ? (data.variants as Product['variants']) : [],
+    images:
+      Array.isArray(data.images) && data.images.length > 0
+        ? data.images.map((img) => String(img))
+        : ['/src/assets/images/cat_saffron_1795009090608.jpg'],
+    videos: Array.isArray(data.videos) ? data.videos.map((v) => String(v)) : [],
+    ingredients: String(data.ingredients || ''),
+    usageInstructions: String(data.usageInstructions || ''),
+    benefits: Array.isArray(data.benefits) ? data.benefits.map((b) => String(b)) : [],
+    specifications: Array.isArray(data.specifications)
+      ? (data.specifications as Product['specifications'])
+      : [],
+    ratingAvg: Number(data.ratingAvg ?? 4.9),
+    reviewCount: Number(data.reviewCount ?? 0),
+    seoTitle: String(data.seoTitle || ''),
+    seoDescription: String(data.seoDescription || ''),
+    relatedIds: Array.isArray(data.relatedIds) ? data.relatedIds.map((r) => String(r)) : [],
+    isFeatured: Boolean(data.isFeatured),
+    isBestSeller: Boolean(data.isBestSeller),
+    isNewArrival: Boolean(data.isNewArrival),
+    isSpecialOffer: Boolean(data.isSpecialOffer),
+    isActive: data.isActive !== false,
+    createdAt: toIsoString(data.createdAt),
+    updatedAt: data.updatedAt ? toIsoString(data.updatedAt) : undefined,
+  };
+}
+
 function buildReferralCode(name: string, uid: string): string {
   const letters = name
     .toUpperCase()
@@ -249,7 +321,7 @@ export async function fetchFirestoreCatalogOverrides(): Promise<{
     );
     if (!catSnap.empty) {
       categories = catSnap.docs
-        .map((d) => d.data() as Category)
+        .map((d) => mapFirestoreCategoryDoc(d.id, d.data() as Record<string, unknown>))
         .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
     }
   } catch {
@@ -261,7 +333,9 @@ export async function fetchFirestoreCatalogOverrides(): Promise<{
       query(collection(db, 'products'), where('isActive', '==', true))
     );
     if (!prodSnap.empty) {
-      products = prodSnap.docs.map((d) => d.data() as Product);
+      products = prodSnap.docs
+        .map((d) => mapFirestoreProductDoc(d.id, d.data() as Record<string, unknown>))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     }
   } catch {
     // Fallback cleanly
@@ -965,5 +1039,231 @@ export async function subscribeNewsletterInFirestore(
   return {
     ok: true,
     message: 'Subscribed to Kashmir Ayurveda wellness notes and seasonal offers.',
+  };
+}
+
+function buildCategoryFirestorePayload(input: Partial<Category> & { id: string }): Record<string, unknown> {
+  const id = sanitizeId(input.id, 'cat');
+  const name = clip(input.name || 'Herbal Category', 120) || 'Herbal Category';
+  const slug = slugifyForFirestore(input.slug || name, id).slice(0, 140);
+  return {
+    id,
+    name,
+    slug,
+    description: clip(input.description || '', 1000),
+    imageUrl: clip(input.imageUrl || '/src/assets/images/cat_herbs_1795009092952.jpg', 500),
+    sortOrder: Number(input.sortOrder ?? 0),
+    isActive: input.isActive !== false,
+    seoTitle: clip(input.seoTitle || `${name} | Kashmir Ayurveda`, 160),
+    seoDescription: clip(input.seoDescription || input.description || '', 320),
+  };
+}
+
+function buildProductFirestorePayload(
+  input: Partial<Product> & { id: string },
+  categoryLookup?: Category
+): Record<string, unknown> {
+  const id = sanitizeId(input.id, 'prod');
+  const name = clip(input.name || 'Kashmir Ayurveda Product', 180) || 'Kashmir Ayurveda Product';
+  const slug = slugifyForFirestore(input.slug || name, id).slice(0, 200);
+  const mrp = Math.max(1, Number(input.mrp || input.sellingPrice || 1));
+  const sellingPrice = Math.min(mrp, Math.max(1, Number(input.sellingPrice || mrp)));
+  const discountPercent = Math.min(
+    100,
+    Math.max(0, Math.round(mrp > 0 ? ((mrp - sellingPrice) / mrp) * 100 : 0))
+  );
+  const shortDescription =
+    clip(input.shortDescription || input.description || name, 400) || clip(name, 400);
+  const description =
+    clip(input.description || shortDescription || name, 4000) || clip(name, 4000);
+  const rawImages = Array.isArray(input.images)
+    ? input.images
+        .filter((img): img is string => typeof img === 'string' && img.trim().length > 0)
+        .map((img) => img.trim().slice(0, 250000))
+        .slice(0, 20)
+    : [];
+  const images =
+    rawImages.length > 0 ? rawImages : ['/src/assets/images/cat_saffron_1795009090608.jpg'];
+  const videos = Array.isArray(input.videos)
+    ? input.videos
+        .filter((v): v is string => typeof v === 'string' && v.trim().length > 0 && v.length <= 500)
+        .slice(0, 10)
+    : [];
+  const benefits = Array.isArray(input.benefits)
+    ? input.benefits
+        .map((b) => clip(String(b), 500))
+        .filter(Boolean)
+        .slice(0, 20)
+    : [];
+
+  return {
+    id,
+    name,
+    slug,
+    shortDescription,
+    description,
+    mrp,
+    sellingPrice,
+    discountPercent,
+    sku: clip(input.sku || id.toUpperCase(), 64) || id.toUpperCase(),
+    stockQuantity: Math.max(0, Math.round(Number(input.stockQuantity ?? 20))),
+    lowStockThreshold: Math.max(0, Math.round(Number(input.lowStockThreshold ?? 10))),
+    categoryId: sanitizeId(input.categoryId || categoryLookup?.id || 'cat_saffron', 'cat'),
+    categoryName: clip(input.categoryName || categoryLookup?.name || '', 120),
+    categorySlug: clip(input.categorySlug || categoryLookup?.slug || '', 140),
+    weight: clip(input.weight || '', 80),
+    variants: Array.isArray(input.variants) ? input.variants.slice(0, 20) : [],
+    images,
+    videos,
+    ingredients: clip(input.ingredients || '', 1500),
+    usageInstructions: clip(input.usageInstructions || '', 1500),
+    benefits,
+    specifications: Array.isArray(input.specifications) ? input.specifications.slice(0, 25) : [],
+    ratingAvg: Math.min(5, Math.max(0, Number(input.ratingAvg ?? 4.9))),
+    reviewCount: Math.max(0, Math.round(Number(input.reviewCount ?? 0))),
+    seoTitle: clip(input.seoTitle || `${name} | Kashmir Ayurveda`, 160),
+    seoDescription: clip(input.seoDescription || shortDescription, 320),
+    relatedIds: Array.isArray(input.relatedIds)
+      ? input.relatedIds.map((r) => String(r)).slice(0, 20)
+      : [],
+    isFeatured: Boolean(input.isFeatured),
+    isBestSeller: Boolean(input.isBestSeller),
+    isNewArrival: Boolean(input.isNewArrival),
+    isSpecialOffer: Boolean(input.isSpecialOffer),
+    isActive: input.isActive !== false,
+    createdAt:
+      typeof input.createdAt === 'string' && input.createdAt
+        ? input.createdAt
+        : new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+export async function fetchAllAdminCategoriesFromFirestore(): Promise<Category[]> {
+  if (!isBootstrappedAdmin(auth.currentUser)) return [];
+  const path = 'categories';
+  try {
+    const snap = await getDocs(collection(db, path));
+    return snap.docs
+      .map((d) => mapFirestoreCategoryDoc(d.id, d.data() as Record<string, unknown>))
+      .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function fetchAllAdminProductsFromFirestore(): Promise<Product[]> {
+  if (!isBootstrappedAdmin(auth.currentUser)) return [];
+  const path = 'products';
+  try {
+    const snap = await getDocs(collection(db, path));
+    return snap.docs
+      .map((d) => mapFirestoreProductDoc(d.id, d.data() as Record<string, unknown>))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function saveCategoryInFirestore(
+  input: Partial<Category> & { id?: string }
+): Promise<Category> {
+  if (!isBootstrappedAdmin(auth.currentUser)) {
+    throw new Error('Admin authentication required for cloud category sync.');
+  }
+  const catId = sanitizeId(
+    input.id || `cat_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    'cat'
+  );
+  const payload = buildCategoryFirestorePayload({ ...input, id: catId });
+  const path = `categories/${catId}`;
+  try {
+    await setDoc(doc(db, 'categories', catId), payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+  return mapFirestoreCategoryDoc(catId, payload);
+}
+
+export async function deleteCategoryInFirestore(categoryId: string): Promise<void> {
+  if (!isBootstrappedAdmin(auth.currentUser)) return;
+  const cleanId = sanitizeId(categoryId, 'cat');
+  const path = `categories/${cleanId}`;
+  try {
+    await deleteDoc(doc(db, 'categories', cleanId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function saveProductInFirestore(
+  input: Partial<Product> & { id?: string },
+  categoryLookup?: Category
+): Promise<Product> {
+  if (!isBootstrappedAdmin(auth.currentUser)) {
+    throw new Error('Admin authentication required for cloud product sync.');
+  }
+  const prodId = sanitizeId(
+    input.id || `prod_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    'prod'
+  );
+  const payload = buildProductFirestorePayload({ ...input, id: prodId }, categoryLookup);
+  const path = `products/${prodId}`;
+  try {
+    await setDoc(doc(db, 'products', prodId), payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+  return mapFirestoreProductDoc(prodId, payload);
+}
+
+export async function deleteProductInFirestore(productId: string): Promise<void> {
+  if (!isBootstrappedAdmin(auth.currentUser)) return;
+  const cleanId = sanitizeId(productId, 'prod');
+  const path = `products/${cleanId}`;
+  try {
+    await deleteDoc(doc(db, 'products', cleanId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function syncCatalogToFirestore(
+  categories: Category[],
+  products: Product[]
+): Promise<{ categoriesSynced: number; productsSynced: number }> {
+  if (!isBootstrappedAdmin(auth.currentUser)) {
+    throw new Error('Sign in with Google Admin (kashmirveda@gmail.com) to sync catalog to cloud.');
+  }
+  const catById = new Map(categories.map((c) => [c.id, c]));
+  const operations: { col: 'categories' | 'products'; id: string; payload: Record<string, unknown> }[] = [];
+
+  for (const cat of categories) {
+    const payload = buildCategoryFirestorePayload(cat);
+    operations.push({ col: 'categories', id: String(payload.id), payload });
+  }
+  for (const prod of products) {
+    const payload = buildProductFirestorePayload(prod, catById.get(prod.categoryId));
+    operations.push({ col: 'products', id: String(payload.id), payload });
+  }
+
+  // Commit in chunks cleanly under Firestore's 500 writes/batch cap
+  const CHUNK_SIZE = 350;
+  for (let i = 0; i < operations.length; i += CHUNK_SIZE) {
+    const slice = operations.slice(i, i + CHUNK_SIZE);
+    const batch = writeBatch(db);
+    for (const op of slice) {
+      batch.set(doc(db, op.col, op.id), op.payload);
+    }
+    try {
+      await batch.commit();
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, 'products');
+    }
+  }
+
+  return {
+    categoriesSynced: categories.length,
+    productsSynced: products.length,
   };
 }

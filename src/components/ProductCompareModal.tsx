@@ -26,7 +26,7 @@ export function ProductCompareBar({
 
   return (
     <div
-      className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-5xl bg-white/95 backdrop-blur-md border-2 border-[#00796B]/40 rounded-2xl shadow-[0_18px_40px_-14px_rgba(0,43,54,0.28)] px-4 py-3 sm:px-5 sm:py-3.5"
+      className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-5xl bg-white/95 backdrop-blur-md border-2 border-[#B90E2E]/40 rounded-2xl shadow-[0_18px_40px_-14px_rgba(22,60,37,0.28)] px-4 py-3 sm:px-5 sm:py-3.5"
       role="region"
       aria-label={lang === 'hi' ? 'उत्पाद तुलना पट्टी' : 'Product comparison tray'}
     >
@@ -38,17 +38,17 @@ export function ProductCompareBar({
             return (
               <div
                 key={prod.id}
-                className="flex items-center gap-2.5 bg-[#F6F8F9] border border-[#DCE5E8] rounded-xl p-2 pr-2.5"
+                className="flex items-center gap-2.5 bg-[#FAF6F0] border border-[#EFE9E0] rounded-xl p-2 pr-2.5"
               >
                 <img
                   src={prod.images[0]}
                   alt={loc.name}
                   referrerPolicy="no-referrer"
-                  className="w-10 h-10 rounded-lg object-cover bg-white shrink-0 border border-[#DCE5E8]"
+                  className="w-10 h-10 rounded-lg object-cover bg-white shrink-0 border border-[#EFE9E0]"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold text-[#0F172A] truncate">{loc.name}</p>
-                  <p className="text-[11px] font-bold text-[#00796B] tabular-nums">
+                  <p className="text-xs font-semibold text-[#222222] truncate">{loc.name}</p>
+                  <p className="text-[11px] font-bold text-[#B90E2E] tabular-nums">
                     {formatINR(price)}
                   </p>
                 </div>
@@ -56,7 +56,7 @@ export function ProductCompareBar({
                   type="button"
                   onClick={() => onRemove(prod.id)}
                   aria-label={`Remove ${loc.name} from compare`}
-                  className="w-6 h-6 rounded-full hover:bg-[#DCE5E8]/70 flex items-center justify-center text-[#64748B] hover:text-[#0F172A] shrink-0 cursor-pointer"
+                  className="w-6 h-6 rounded-full hover:bg-[#EFE9E0]/70 flex items-center justify-center text-[#5E5752] hover:text-[#222222] shrink-0 cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -67,22 +67,22 @@ export function ProductCompareBar({
           {Array.from({ length: emptySlots }).map((_, idx) => (
             <div
               key={`empty-${idx}`}
-              className="hidden sm:flex items-center justify-center border border-dashed border-[#DCE5E8] rounded-xl px-3 py-2 text-[11px] text-[#64748B] bg-[#F8FAFC]"
+              className="hidden sm:flex items-center justify-center border border-dashed border-[#EFE9E0] rounded-xl px-3 py-2 text-[11px] text-[#5E5752] bg-[#FAF6F0]"
             >
               {lang === 'hi' ? 'तुलना के लिए उत्पाद चुनें' : 'Select another product'}
             </div>
           ))}
         </div>
 
-        <div className="flex items-center justify-between lg:justify-end gap-2.5 shrink-0 border-t lg:border-t-0 pt-2.5 lg:pt-0 border-[#EEF4F3]">
-          <span className="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-[#E6F4F1] text-[#00695C] tabular-nums">
+        <div className="flex items-center justify-between lg:justify-end gap-2.5 shrink-0 border-t lg:border-t-0 pt-2.5 lg:pt-0 border-[#FCEEEF]">
+          <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#FCEEEF] text-[#8E0921] tabular-nums">
             {products.length} / 3
           </span>
 
           <button
             type="button"
             onClick={onClear}
-            className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-[#DCE5E8] text-xs font-medium text-[#475569] hover:text-red-700 hover:border-red-200 cursor-pointer"
+            className="inline-flex items-center gap-1 px-3 py-2 rounded-full border border-[#EFE9E0] text-xs font-medium text-[#5E5752] hover:text-red-700 hover:border-red-200 cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
             {lang === 'hi' ? 'साफ़ करें' : 'Clear'}
@@ -99,7 +99,7 @@ export function ProductCompareBar({
                 ? 'तुलना करने के लिए कम से कम 2 उत्पाद चुनें'
                 : 'Select at least 2 products to compare'
             }
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#00796B] hover:bg-[#005B4F] disabled:opacity-50 text-white text-xs font-semibold cursor-pointer disabled:cursor-not-allowed transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#B90E2E] hover:bg-[#8E0921] disabled:opacity-50 text-white text-xs font-semibold cursor-pointer disabled:cursor-not-allowed transition-colors"
           >
             <Scale className="w-3.5 h-3.5" />
             <span>
@@ -310,25 +310,25 @@ export function ProductCompareModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#002B36]/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+      className="fixed inset-0 z-50 bg-[#8E0921]/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={lang === 'hi' ? 'उत्पाद तुलना तालिका' : 'Product Side-by-Side Comparison'}
     >
-      <div className="bg-white border border-[#DCE5E8] rounded-2xl w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div className="bg-[#FFFFFF] border border-[#EFE9E0] rounded-2xl w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
         {/* Top Header */}
-        <div className="px-5 py-4 bg-[#F6F8F9] border-b border-[#DCE5E8] flex flex-wrap items-center justify-between gap-3">
+        <div className="px-5 py-4 bg-[#FAF6F0] border-b border-[#EFE9E0] flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-[#00796B] text-white flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-full bg-[#B90E2E] text-white flex items-center justify-center shrink-0">
               <Scale className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0F172A]">
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#222222]">
                 {lang === 'hi'
                   ? `उत्पाद तुलना (${products.length})`
                   : `Side-by-Side Formulation Comparison (${products.length})`}
               </h2>
-              <p className="text-xs text-[#475569]">
+              <p className="text-xs text-[#5E5752]">
                 {lang === 'hi'
                   ? 'शुद्धता, वज़न, सामग्री और कीमत की तुलना करें'
                   : 'Compare potency, ingredients, pack variants, ratings, and value'}
@@ -337,12 +337,12 @@ export function ProductCompareModal({
           </div>
 
           <div className="flex items-center gap-3">
-            <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-[#DCE5E8] text-xs font-semibold text-[#0F172A] cursor-pointer">
+            <label className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#EFE9E0] text-xs font-semibold text-[#222222] cursor-pointer">
               <input
                 type="checkbox"
                 checked={differencesOnly}
                 onChange={(e) => setDifferencesOnly(e.target.checked)}
-                className="accent-[#00796B]"
+                className="accent-[#B90E2E]"
               />
               <span>
                 {lang === 'hi' ? 'केवल अंतर दिखाएं' : 'Highlight Differences Only'}
@@ -353,7 +353,7 @@ export function ProductCompareModal({
               type="button"
               onClick={onClose}
               aria-label="Close comparison modal"
-              className="w-9 h-9 rounded-lg border border-[#DCE5E8] bg-white hover:bg-[#EEF4F3] flex items-center justify-center text-[#0F172A] cursor-pointer"
+              className="w-9 h-9 rounded-full border border-[#EFE9E0] bg-white hover:bg-[#FCEEEF] flex items-center justify-center text-[#222222] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -364,8 +364,8 @@ export function ProductCompareModal({
         <div className="flex-1 overflow-auto">
           <table className="w-full min-w-[680px] border-collapse text-left">
             <thead>
-              <tr className="bg-white border-b border-[#DCE5E8] align-top">
-                <th className="w-44 sm:w-52 p-4 sm:p-5 bg-[#F6F8F9] border-r border-[#DCE5E8] text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+              <tr className="bg-white border-b border-[#EFE9E0] align-top">
+                <th className="w-44 sm:w-52 p-4 sm:p-5 bg-[#FAF6F0] border-r border-[#EFE9E0] text-xs font-semibold uppercase tracking-wider text-[#5E5752]">
                   {lang === 'hi' ? 'मुख्य विशेषताएं' : 'Formulation Specs'}
                 </th>
                 {localizedProducts.map(({ raw, loc }) => {
@@ -374,10 +374,10 @@ export function ProductCompareModal({
                   return (
                     <th
                       key={raw.id}
-                      className="p-4 sm:p-5 border-r last:border-r-0 border-[#DCE5E8] min-w-[200px] font-normal"
+                      className="p-4 sm:p-5 border-r last:border-r-0 border-[#EFE9E0] min-w-[200px] font-normal"
                     >
                       <div className="space-y-3">
-                        <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-[#F8FAFC] border border-[#DCE5E8]">
+                        <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-[#FAF6F0] border border-[#EFE9E0]">
                           <Link to={`/product/${raw.slug}`} onClick={onClose}>
                             <img
                               src={raw.images[0]}
@@ -390,20 +390,20 @@ export function ProductCompareModal({
                             type="button"
                             onClick={() => onRemove(raw.id)}
                             aria-label={`Remove ${loc.name}`}
-                            className="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/95 border border-[#DCE5E8] flex items-center justify-center text-[#475569] hover:text-red-700 cursor-pointer"
+                            className="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/95 border border-[#EFE9E0] flex items-center justify-center text-[#5E5752] hover:text-red-700 cursor-pointer"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
                         </div>
 
                         <div>
-                          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#00796B]">
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B90E2E]">
                             {loc.categoryName || 'Kashmir Ayurveda'}
                           </p>
                           <Link
                             to={`/product/${raw.slug}`}
                             onClick={onClose}
-                            className="font-display text-base font-bold text-[#0F172A] hover:text-[#00796B] line-clamp-2 mt-0.5 block"
+                            className="font-display text-base font-bold text-[#222222] hover:text-[#B90E2E] line-clamp-2 mt-0.5 block"
                           >
                             {loc.name}
                           </Link>
@@ -414,7 +414,7 @@ export function ProductCompareModal({
                             type="button"
                             disabled={outOfStock}
                             onClick={() => addToCart(raw, defaultVariant?.label, 1, false)}
-                            className="flex-1 py-2 px-3 rounded-lg bg-[#00796B] hover:bg-[#005B4F] disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                            className="flex-1 py-2 px-3 rounded-full bg-[#B90E2E] hover:bg-[#8E0921] disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                           >
                             <ShoppingCart className="w-3.5 h-3.5" />
                             {outOfStock
@@ -429,7 +429,7 @@ export function ProductCompareModal({
                             to={`/product/${raw.slug}`}
                             onClick={onClose}
                             aria-label={`View details for ${loc.name}`}
-                            className="p-2 rounded-lg border border-[#DCE5E8] hover:border-[#00796B] text-[#0F172A] hover:text-[#00796B]"
+                            className="p-2 rounded-full border border-[#EFE9E0] hover:border-[#B90E2E] text-[#222222] hover:text-[#B90E2E]"
                           >
                             <ArrowRight className="w-3.5 h-3.5" />
                           </Link>
@@ -441,22 +441,22 @@ export function ProductCompareModal({
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-[#DCE5E8] text-xs">
+            <tbody className="divide-y divide-[#EFE9E0] text-xs">
               {visibleRows.map((row, idx) => (
-                <tr key={row.id} className={idx % 2 === 0 ? 'bg-white' : 'bg-[#F8FAFC]/70'}>
-                  <td className="p-4 bg-[#F6F8F9] border-r border-[#DCE5E8] font-semibold text-[#0F172A] align-top">
+                <tr key={row.id} className={idx % 2 === 0 ? 'bg-white' : 'bg-[#FAF6F0]/70'}>
+                  <td className="p-4 bg-[#FAF6F0] border-r border-[#EFE9E0] font-semibold text-[#222222] align-top">
                     {row.label}
                   </td>
                   {row.values.map((cell, cIdx) => (
                     <td
                       key={`${row.id}-${cIdx}`}
-                      className="p-4 border-r last:border-r-0 border-[#DCE5E8] align-top text-[#374151] leading-relaxed"
+                      className="p-4 border-r last:border-r-0 border-[#EFE9E0] align-top text-[#5E5752] leading-relaxed"
                     >
                       {cell.bullets ? (
                         <ul className="space-y-1.5">
                           {cell.bullets.map((b, bIdx) => (
                             <li key={bIdx} className="flex items-start gap-1.5">
-                              <Check className="w-3.5 h-3.5 text-[#00796B] shrink-0 mt-0.5" />
+                              <Check className="w-3.5 h-3.5 text-[#B90E2E] shrink-0 mt-0.5" />
                               <span>{b}</span>
                             </li>
                           ))}
@@ -465,26 +465,26 @@ export function ProductCompareModal({
                         <div className="space-y-1">
                           <span
                             className={`inline-flex items-center gap-1.5 font-semibold tabular-nums ${
-                              cell.isBest ? 'text-[#00796B]' : 'text-[#0F172A]'
+                              cell.isBest ? 'text-[#B90E2E]' : 'text-[#222222]'
                             }`}
                           >
                             {row.id === 'rating' && (
-                              <Star className="w-3.5 h-3.5 fill-[#F59E0B] text-[#F59E0B]" />
+                              <Star className="w-3.5 h-3.5 fill-[#E3A41B] text-[#E3A41B]" />
                             )}
                             {cell.display}
                             {cell.isBest && row.id === 'price' && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#E6F4F1] text-[#00695C] border border-[#B2DFDB]">
+                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#FCEEEF] text-[#8E0921] border border-[#F3D5DB]">
                                 {lang === 'hi' ? 'सर्वोत्तम कीमत' : 'Best Value'}
                               </span>
                             )}
                             {cell.isBest && row.id === 'rating' && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#E6F4F1] text-[#00695C] border border-[#B2DFDB]">
+                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#FCEEEF] text-[#8E0921] border border-[#F3D5DB]">
                                 {lang === 'hi' ? 'शीर्ष रेटेड' : 'Top Rated'}
                               </span>
                             )}
                           </span>
                           {cell.subtext && (
-                            <p className="text-[11px] text-[#64748B] tabular-nums">{cell.subtext}</p>
+                            <p className="text-[11px] text-[#5E5752] tabular-nums">{cell.subtext}</p>
                           )}
                         </div>
                       )}

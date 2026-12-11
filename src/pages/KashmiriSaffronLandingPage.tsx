@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Check, ChevronDown, ShieldCheck, ShoppingBag, Sparkles, Truck, RotateCcw } from 'lucide-react';
+import { ChevronDown, ShoppingBag, Sparkles } from 'lucide-react';
 import { api, formatINR } from '../lib/api';
 import { useStore } from '../context/StoreContext';
 import { useLanguage } from '../context/LanguageContext';
 import { KashmiriSaffronSeoMeta } from '../components/SeoMetaManager';
+import { CrimsonMarqueeTicker } from '../components/CrimsonMarqueeTicker';
+import { SaffronBannerShowcase } from '../components/SaffronBannerShowcase';
 import type { Product } from '../types';
 
 const RETAIL_PACKS = [
@@ -166,154 +168,155 @@ export function KashmiriSaffronLandingPage() {
   };
 
   return (
-    <div className="bg-[#faf5e9] text-[#2b2b2b] min-h-screen">
+    <div className="bg-[#FAF6F0] text-[#222222] min-h-screen">
       <KashmiriSaffronSeoMeta />
 
-      {/* Hero Section (Deep Green + Cream + Saffron Orange + Gold) */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pt-12 sm:pb-16">
-        <nav className="text-xs text-[#1f3d2b]/75 mb-6 flex items-center gap-2">
-          <Link to="/" className="hover:text-[#e8772e] font-medium">
-            {lang === 'hi' ? 'होम' : 'Home'}
-          </Link>
-          <span>/</span>
-          <Link to="/category/kashmiri-saffron" className="hover:text-[#e8772e] font-medium">
-            {lang === 'hi' ? 'कश्मीरी केसर' : 'Kashmiri Saffron'}
-          </Link>
-          <span>/</span>
-          <span className="text-[#1f3d2b] font-semibold">
-            {lang === 'hi' ? 'पम्पोर शुद्ध केसर' : 'Pure Pampore Saffron'}
-          </span>
-        </nav>
+      {/* Hero Section (Compact Full-Bleed Studio Poster Matching Homepage & Reference) */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#B99352]/40 via-[#EFE2C6] to-[#D9BC84] text-[#1E1C1B]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-24 top-8 w-[340px] h-[340px] sm:w-[500px] sm:h-[500px] rounded-full border-[26px] sm:border-[38px] border-white/25"
+        />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          <div className="lg:col-span-6">
-            <div className="rounded-2xl overflow-hidden border-2 border-[#c9a24b]/60 shadow-[0_14px_34px_-12px_rgba(31,61,43,0.28)] bg-white">
-              <img
-                src="/src/assets/images/cat_saffron_1795009090608.jpg"
-                alt="Pure Kashmiri Saffron Threads Kashmir Ayurveda"
-                loading="eager"
-                fetchPriority="high"
-                className="w-full aspect-[4/3] object-cover"
-              />
+        <div className="relative z-20 max-w-2xl mx-auto px-4 pt-4 sm:pt-6 pb-2 text-center space-y-2.5 sm:space-y-3">
+          <nav className="text-[11px] text-[#3A3532] flex items-center justify-center gap-1.5">
+            <Link to="/" className="hover:text-[#B90E2E] font-medium">
+              {lang === 'hi' ? 'होम' : 'Home'}
+            </Link>
+            <span>/</span>
+            <Link to="/category/kashmiri-saffron" className="hover:text-[#B90E2E] font-medium">
+              {lang === 'hi' ? 'कश्मीरी केसर' : 'Kashmiri Saffron'}
+            </Link>
+            <span>/</span>
+            <span className="text-[#1A1817] font-semibold">
+              {lang === 'hi' ? 'पम्पोर शुद्ध केसर' : 'Pure Pampore Saffron'}
+            </span>
+          </nav>
+
+          <h1 className="font-display text-[1.75rem] sm:text-[2.65rem] lg:text-[3rem] font-bold text-[#1A1817] leading-[1.08] tracking-[-0.02em] [text-wrap:balance]">
+            {lang === 'hi' ? '100% असली ' : 'Pure Kashmiri '}
+            <span className="text-[#B90E2E]">
+              {lang === 'hi' ? 'कश्मीरी केसर' : 'Saffron'}
+            </span>
+          </h1>
+
+          <p className="text-[12px] sm:text-[14px] text-[#2F2B28] max-w-lg mx-auto leading-snug font-medium">
+            {lang === 'hi'
+              ? 'गुंदबल, पाम्पोर से हाथ से चुना >250 क्रोसिन शुद्ध केसर · ₹499 से शुरू'
+              : 'Handpicked Grade-A1 Pampore Saffron (>250 Crocin) · Glow, Warm Milk & Culinary Purity'}
+          </p>
+
+          {/* Compact Pack Size & Live Price Switcher */}
+          <div className="space-y-2 pt-0.5">
+            <div className="flex items-baseline justify-center gap-2 tabular-nums">
+              <span className="text-lg sm:text-xl font-bold text-[#B90E2E]">
+                From Rs. {activePack.price.toFixed(2)}
+              </span>
+              <span className="text-xs text-[#4A4541] line-through">
+                Regular Rs. {activePack.mrp.toFixed(2)}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-1.5">
+              {RETAIL_PACKS.map((pack, idx) => (
+                <button
+                  key={pack.weight}
+                  type="button"
+                  onClick={() => setSelectedPackIdx(idx)}
+                  className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer tabular-nums ${
+                    selectedPackIdx === idx
+                      ? 'bg-[#B90E2E] text-white border-[#B90E2E] shadow-xs'
+                      : 'bg-white/90 text-[#222222] border-[#EFE9E0] hover:border-[#B90E2E]'
+                  }`}
+                >
+                  {pack.weight} · ₹{pack.price.toLocaleString('en-IN')}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="lg:col-span-6 space-y-5">
-            <span className="inline-block text-xs font-semibold uppercase tracking-[0.14em] text-[#1f3d2b] bg-white border border-[#c9a24b] px-3 py-1 rounded-md">
+          <div className="pt-1 flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => handleAction(true)}
+              className="min-h-[40px] px-6 py-2 rounded-full bg-[#B90E2E] hover:bg-[#8E0921] text-white font-bold text-xs uppercase tracking-[0.06em] shadow-md transition-transform active:scale-95 cursor-pointer"
+            >
               {lang === 'hi'
-                ? 'गुंदबल, पाम्पोर · 100% शुद्ध ऑर्गेनिक सुपरफूड'
-                : 'Gundbal, Pampore · 100% Pure Organic Superfood'}
+                ? `अभी खरीदें — ${formatINR(activePack.price)}`
+                : `SHOP NOW — ${formatINR(activePack.price)}`}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleAction(false)}
+              className="min-h-[40px] px-5 py-2 rounded-full border border-[#B90E2E] bg-white/95 hover:bg-[#FCEEEF] text-[#B90E2E] font-semibold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+            >
+              <ShoppingBag className="w-3.5 h-3.5" />
+              <span>{lang === 'hi' ? 'बैग में जोड़ें' : 'Add to Bag'}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Lower Full-Bleed Studio Showcase Stage */}
+        <div className="relative z-10 max-w-3xl mx-auto px-3 sm:px-6 pt-3 flex items-end justify-center">
+          <div className="relative w-full h-[175px] sm:h-[235px] rounded-t-2xl overflow-hidden shadow-[0_-4px_26px_-8px_rgba(25,20,18,0.22)] border-t border-x border-white/50">
+            <img
+              src="/src/assets/images/hero_pedestal_saffron_1796875671387.jpg"
+              alt="Pure Kashmiri Saffron Threads Kashmir Ayurveda"
+              loading="eager"
+              fetchPriority="high"
+              className="w-full h-full object-cover object-center"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/40 to-transparent"
+            />
+          </div>
+
+          <div className="absolute right-5 sm:right-9 bottom-8 sm:bottom-10 z-20 w-[68px] h-[68px] sm:w-[82px] sm:h-[82px] rounded-full bg-[#8E0921]/92 text-white border-2 border-white/75 ring-4 ring-[#8E0921]/20 shadow-xl flex flex-col items-center justify-center text-center p-1">
+            <span className="font-display text-sm sm:text-base font-bold leading-none tabular-nums">
+              {formatINR(activePack.price)}
             </span>
+            <span className="text-[7px] sm:text-[8px] font-semibold uppercase tracking-wider text-white/90 mt-1">
+              ISO-3632
+            </span>
+          </div>
 
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#1f3d2b] leading-[1.18] [text-wrap:balance]">
-              {lang === 'hi'
-                ? '100% असली कश्मीरी केसर ऑनलाइन खरीदें | पाम्पोर केसर'
-                : 'Buy Kashmiri Saffron(Kesar) Online at Best Price'}
-            </h1>
-
-            <p className="text-sm sm:text-base text-[#2b2b2b]/85 leading-relaxed">
-              {lang === 'hi'
-                ? 'कश्मीर आयुर्वेद से 100% असली कश्मीरी केसर खरीदें (₹499.00 से · नियमित कीमत ₹599.00)। गुंदबल, पाम्पोर से हाथ से चुना 100% शुद्ध ऑर्गेनिक सुपरफूड—बिरयानी, खीर, गुनगुने दूध, कहवा और त्वचा निखार के लिए सर्वोत्तम। फ्री डिलीवरी · 7-दिन रिटर्न।'
-                : 'Buy 100% original Kashmiri Saffron directly from Gundbal, Pampore, Kashmir. Our GI-tagged threads are a 100% Pure Organic Superfood harvested at dawn with zero yellow fillers—crafted for biryani, kheer, warm milk, Kahwa tea, and radiant skincare.'}
-            </p>
-
-            {/* Price & Weight Selector */}
-            <div className="bg-white border border-[#c9a24b]/60 rounded-xl p-4 space-y-3">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <div>
-                  <p className="text-xs uppercase tracking-wider font-semibold text-[#1f3d2b]/75">
-                    {lang === 'hi' ? 'सेल कीमत (Sale Price) · फ्री डिलीवरी · 7-दिन रिटर्न' : 'Sale price · Free delivery · 7-day returns'}
-                  </p>
-                  <div className="flex flex-wrap items-baseline gap-2.5 mt-0.5 tabular-nums">
-                    <span className="text-2xl sm:text-3xl font-bold text-[#e8772e]">
-                      From Rs. {activePack.price.toFixed(2)}
-                    </span>
-                    <span className="text-sm text-[#2b2b2b]/60 line-through">
-                      Regular price Rs. {activePack.mrp.toFixed(2)}
-                    </span>
-                  </div>
-                </div>
-                <span className="text-xs font-semibold text-[#1f3d2b] bg-[#faf5e9] border border-[#c9a24b]/70 px-2.5 py-1 rounded">
-                  {lang === 'hi' ? `${activePack.weight} पैक · 1g ₹749` : `${activePack.weight} · 1g @ Rs. 749`}
-                </span>
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                {RETAIL_PACKS.map((pack, idx) => (
-                  <button
-                    key={pack.weight}
-                    type="button"
-                    onClick={() => setSelectedPackIdx(idx)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                      selectedPackIdx === idx
-                        ? 'bg-[#1f3d2b] text-[#faf5e9] border-[#1f3d2b]'
-                        : 'bg-[#faf5e9] text-[#1f3d2b] border-[#c9a24b]/70 hover:border-[#e8772e]'
-                    }`}
-                  >
-                    {pack.weight} · Rs. {pack.price.toLocaleString('en-IN')}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Trust Badges */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-semibold text-[#1f3d2b]">
-              <div className="bg-white border border-[#c9a24b] rounded-md px-3 py-2 flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#e8772e] shrink-0" />
-                <span>{lang === 'hi' ? '100% शुद्ध ऑर्गेनिक' : '100% Pure Organic Superfood'}</span>
-              </div>
-              <div className="bg-white border border-[#c9a24b] rounded-md px-3 py-2 flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#e8772e] shrink-0" />
-                <span>{lang === 'hi' ? '100% असली GI टैग' : '100% Original · GI Tagged'}</span>
-              </div>
-              <div className="bg-white border border-[#c9a24b] rounded-md px-3 py-2 flex items-center gap-1.5">
-                <Truck className="w-3.5 h-3.5 text-[#e8772e] shrink-0" />
-                <span>{lang === 'hi' ? 'फ्री डिलीवरी' : 'Free delivery'}</span>
-              </div>
-              <div className="bg-white border border-[#c9a24b] rounded-md px-3 py-2 flex items-center gap-1.5">
-                <RotateCcw className="w-3.5 h-3.5 text-[#e8772e] shrink-0" />
-                <span>{lang === 'hi' ? '7-दिन रिटर्न' : '7-day returns'}</span>
-              </div>
-            </div>
-
-            {/* Primary Buy Now & Add to Bag CTA */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+          <div
+            aria-label="Pack preview dots"
+            className="absolute right-5 sm:right-9 bottom-3 z-20 flex items-center gap-1.5"
+          >
+            {RETAIL_PACKS.slice(0, 3).map((pack, pIdx) => (
               <button
+                key={pack.weight}
                 type="button"
-                onClick={() => handleAction(true)}
-                className="min-h-[48px] px-8 py-3 rounded-lg bg-[#e8772e] hover:bg-[#cf641f] text-white font-semibold text-sm sm:text-base shadow-sm transition-colors cursor-pointer"
-              >
-                {lang === 'hi' ? `अभी खरीदें — ${formatINR(activePack.price)}` : `Buy Now — ${formatINR(activePack.price)}`}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAction(false)}
-                className="min-h-[48px] px-6 py-3 rounded-lg bg-[#1f3d2b] hover:bg-[#162d1f] text-[#faf5e9] font-semibold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
-              >
-                <ShoppingBag className="w-4 h-4" />
-                <span>{lang === 'hi' ? 'बैग में जोड़ें' : 'Add to Bag'}</span>
-              </button>
-              <Link
-                to="/product/pampore-grade-a1-mongra-saffron"
-                className="text-xs sm:text-sm font-semibold text-[#1f3d2b] underline underline-offset-4 hover:text-[#e8772e]"
-              >
-                {lang === 'hi' ? 'लैब रिपोर्ट व विवरण देखें →' : 'View Full Specifications →'}
-              </Link>
-            </div>
+                onClick={() => setSelectedPackIdx(pIdx)}
+                aria-label={`Select ${pack.weight}`}
+                className={`h-2 rounded-full cursor-pointer transition-all ${
+                  selectedPackIdx === pIdx
+                    ? 'w-5 bg-white shadow-xs'
+                    : 'w-2 bg-white/60 hover:bg-white/90'
+                }`}
+              />
+            ))}
           </div>
         </div>
       </section>
 
+      {/* Sliding Crimson All-Product Highlights Ticker */}
+      <CrimsonMarqueeTicker />
+
+      {/* Interactive 3-Poster Kashmiri Saffron Banner Showcase */}
+      <SaffronBannerShowcase selectedVariantLabel={activePack.label} compact />
+
       {/* Why Choose Kashmir Ayurveda Saffron + Uses Grid */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="border-b-2 border-[#c9a24b] pb-3 mb-5">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1f3d2b]">
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="border-b border-[#EFE9E0] pb-3 mb-5">
+          <h2 className="font-display text-2xl sm:text-3xl font-normal text-[#222222]">
             {lang === 'hi'
               ? 'कश्मीर आयुर्वेद का पम्पोर केसर क्यों चुनें?'
               : 'Why Choose Kashmir Ayurveda Kashmiri Saffron?'}
           </h2>
         </div>
-        <p className="text-sm sm:text-base text-[#2b2b2b]/85 leading-relaxed mb-6">
+        <p className="text-sm sm:text-base text-[#5E5752] leading-relaxed mb-6">
           {lang === 'hi'
             ? 'हमारा GI टैग कश्मीरी केसर (GI Tagged Kashmiri Saffron) सीधे गुंदबल, पाम्पोर के हमारे अपने खेतों व किसान समूहों से आता है। फूलों के गहरे लाल स्टिग्मा को भोर में हाथ से तोड़कर छाया में सुखाया जाता है ताकि बिना किसी कृत्रिम रंग के लंबी और सुगंधित पंखुड़ियाँ मिलें। यह 0.5g, 1g, 2g, 5g व 10g के साथ थोक किलो पैक में भी उपलब्ध है।'
             : 'Our GI Tagged Kashmiri Saffron comes straight from our base in Gundbal, Pampore—the historic heart of Kashmir’s saffron valley. Stigmas are handpicked at dawn and shade-dried with zero added dye, delivering thick deep-red threads in 0.5g, 1g, 2g, 5g, and 10g jars as well as bulk 1 kg harvest lots.'}
@@ -348,13 +351,13 @@ export function KashmiriSaffronLandingPage() {
           ].map((use) => (
             <div
               key={use.titleEn}
-              className="bg-white rounded-xl p-5 border border-[#c9a24b]/40 border-t-4 border-t-[#e8772e] text-center shadow-sm"
+              className="bg-[#FFFFFF] rounded-2xl p-5 border border-[#EFE9E0] text-center shadow-sm"
             >
-              <Sparkles className="w-5 h-5 text-[#e8772e] mx-auto mb-2" />
-              <h3 className="font-display text-base font-bold text-[#1f3d2b]">
+              <Sparkles className="w-5 h-5 text-[#B90E2E] mx-auto mb-2" />
+              <h3 className="font-display text-base font-bold text-[#222222]">
                 {lang === 'hi' ? use.titleHi : use.titleEn}
               </h3>
-              <p className="text-xs text-[#2b2b2b]/75 mt-1">
+              <p className="text-xs text-[#5E5752] mt-1">
                 {lang === 'hi' ? use.descHi : use.descEn}
               </p>
             </div>
@@ -364,14 +367,14 @@ export function KashmiriSaffronLandingPage() {
 
       {/* 1 Kg & Gram Pure Saffron Price Table */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="border-b-2 border-[#c9a24b] pb-3 mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div className="border-b border-[#EFE9E0] pb-3 mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1f3d2b]">
+            <h2 className="font-display text-2xl sm:text-3xl font-normal text-[#222222]">
               {lang === 'hi'
                 ? 'कश्मीरी केसर की कीमत — 1 किलो (Kg) व ग्राम के हिसाब से रेट'
                 : 'Pure Saffron Price List — 1 Kg Bulk & Gram Retail Rates'}
             </h2>
-            <p className="text-xs sm:text-sm text-[#2b2b2b]/75 mt-1">
+            <p className="text-xs sm:text-sm text-[#5E5752] mt-1">
               {lang === 'hi'
                 ? 'फार्म-डायरेक्ट पाम्पोर कटाई · खुदरा जार और 1 किलोग्राम थोक दरें'
                 : 'Transparent farm-direct Pampore rates across Mongra, Organic & Premium grades.'}
@@ -379,7 +382,7 @@ export function KashmiriSaffronLandingPage() {
           </div>
           <Link
             to="/wholesale"
-            className="text-xs font-semibold px-4 py-2 rounded-lg bg-[#1f3d2b] text-[#faf5e9] hover:bg-[#162d1f] transition-colors"
+            className="text-xs font-semibold px-4 py-2 rounded-full bg-[#B90E2E] text-[#FAF6F0] hover:bg-[#8E0921] transition-colors"
           >
             {lang === 'hi' ? '1 kg थोक ऑर्डर पूछताछ →' : 'Bulk 1 Kg Enquiry →'}
           </Link>
@@ -389,26 +392,26 @@ export function KashmiriSaffronLandingPage() {
           {KG_AND_RETAIL_RATES.map((item) => (
             <div
               key={item.gradeEn}
-              className="bg-white rounded-xl p-5 border border-[#c9a24b]/60 border-l-4 border-l-[#1f3d2b] flex flex-col justify-between gap-3 shadow-sm"
+              className="bg-[#FFFFFF] rounded-2xl p-5 border border-[#EFE9E0] flex flex-col justify-between gap-3 shadow-sm"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
-                  <h3 className="font-display text-lg font-bold text-[#1f3d2b]">
+                  <h3 className="font-display text-lg font-bold text-[#222222]">
                     {lang === 'hi' ? item.gradeHi : item.gradeEn}
                   </h3>
-                  <span className="shrink-0 text-sm sm:text-base font-bold text-[#e8772e] bg-[#faf5e9] border border-[#c9a24b] px-3 py-1 rounded-md tabular-nums">
+                  <span className="shrink-0 text-sm sm:text-base font-bold text-[#B90E2E] bg-[#FCEEEF] border border-[#F3D5DB] px-3 py-1 rounded-md tabular-nums">
                     {item.kgPrice}
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm text-[#2b2b2b]/80 mt-2 leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#5E5752] mt-2 leading-relaxed">
                   {lang === 'hi' ? item.noteHi : item.noteEn}
                 </p>
               </div>
-              <div className="pt-3 border-t border-[#faf5e9] flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-medium text-[#1f3d2b] tabular-nums">{item.retailRange}</span>
+              <div className="pt-3 border-t border-[#EFE9E0] flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-medium text-[#222222] tabular-nums">{item.retailRange}</span>
                 <Link
                   to={item.to}
-                  className="font-semibold text-[#e8772e] hover:underline shrink-0"
+                  className="font-semibold text-[#B90E2E] hover:underline shrink-0"
                 >
                   {lang === 'hi' ? 'खरीदें →' : 'Shop Grade →'}
                 </Link>
@@ -420,13 +423,13 @@ export function KashmiriSaffronLandingPage() {
 
       {/* How to Identify Real Kashmiri Saffron */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="bg-[#1f3d2b] text-[#faf5e9] rounded-2xl p-6 sm:p-8 border border-[#c9a24b]/50 space-y-4">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#faf5e9]">
+        <div className="bg-[#8E0921] text-[#FAF6F0] rounded-2xl p-6 sm:p-8 border border-[#D44760] space-y-4">
+          <h2 className="font-display text-2xl sm:text-3xl font-normal text-[#FAF6F0]">
             {lang === 'hi'
               ? 'असली कश्मीरी केसर की पहचान कैसे करें?'
               : 'How to Identify Real Kashmiri Saffron'}
           </h2>
-          <p className="text-sm sm:text-base text-[#faf5e9]/90 leading-relaxed">
+          <p className="text-sm sm:text-base text-[#FAF6F0]/90 leading-relaxed">
             {lang === 'hi'
               ? 'असली पाम्पोर कश्मीरी केसर के रेशे गहरे लाल रंग के होते हैं जिनका ऊपरी सिरा हल्का नारंगी-तुरही के आकार का होता है। गुनगुने पानी या दूध में 3–4 रेशे डालने पर असली केसर 10–15 मिनट में धीरे-धीरे सुनहरा रंग छोड़ता है और रेशा खुद लाल बना रहता है। नकली केसर पानी को तुरंत लाल कर देता है और रेशे सफेद पड़ जाते हैं।'
               : 'Real Pampore Kashmiri saffron threads are deep red with a slightly lighter trumpet-shaped orange tip. Steep a few threads in warm water or milk: genuine threads release golden-amber colour slowly over 10–15 minutes while the filament itself stays red. Fake dyed saffron colours water instantly and turns white.'}
@@ -436,8 +439,8 @@ export function KashmiriSaffronLandingPage() {
 
       {/* FAQ Section (<details> accordion) */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16">
-        <div className="border-b-2 border-[#c9a24b] pb-3 mb-6">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1f3d2b]">
+        <div className="border-b border-[#EFE9E0] pb-3 mb-6">
+          <h2 className="font-display text-2xl sm:text-3xl font-normal text-[#222222]">
             {lang === 'hi'
               ? 'अक्सर पूछे जाने वाले प्रश्न (Kashmiri Saffron FAQ)'
               : 'Frequently Asked Questions (Kashmiri Saffron FAQ)'}
@@ -449,15 +452,17 @@ export function KashmiriSaffronLandingPage() {
             <details
               key={idx}
               open={idx === 0 || idx === 1}
-              className="group bg-white rounded-xl px-5 py-4 border border-[#c9a24b]/40 border-l-4 border-l-[#c9a24b] shadow-sm"
+              className="group bg-[#FFFFFF] rounded-[20px] px-5 py-4 border border-[#EFE9E0] shadow-xs"
             >
-              <summary className="cursor-pointer list-none flex items-center justify-between gap-4 font-display text-base sm:text-lg font-bold text-[#1f3d2b]">
+              <summary className="cursor-pointer list-none flex items-center justify-between gap-4 font-display text-base sm:text-lg font-medium text-[#222222]">
                 <span>
                   {lang === 'hi' ? `${item.qHi} (${item.qEn})` : `${item.qEn} — ${item.qHi}`}
                 </span>
-                <ChevronDown className="w-4 h-4 text-[#e8772e] shrink-0 transition-transform group-open:rotate-180" />
+                <span className="w-7 h-7 rounded-full border-[1.5px] border-[#B90E2E] text-[#B90E2E] bg-white flex items-center justify-center shrink-0">
+                  <ChevronDown className="w-4 h-4 transition-transform group-open:rotate-180" />
+                </span>
               </summary>
-              <p className="mt-3 text-sm text-[#2b2b2b]/85 leading-relaxed">
+              <p className="mt-3 text-sm text-[#5E5752] leading-relaxed">
                 {lang === 'hi' ? item.aHi : item.aEn}
               </p>
             </details>

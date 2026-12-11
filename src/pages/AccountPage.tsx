@@ -160,12 +160,12 @@ export function AccountPage() {
     return (
       <div className="max-w-md mx-auto px-4 py-16">
         <NoIndexMeta title="Customer Account" />
-        <div className="bg-white border border-[#DCE5E8] rounded-xl p-8 space-y-6">
+        <div className="bg-[#FFFFFF] border border-[#EFE9E0] rounded-2xl p-8 space-y-6">
           <div className="text-center">
-            <h1 className="font-display text-3xl font-semibold text-[#0F172A]">
+            <h1 className="font-display text-3xl font-semibold text-[#222222]">
               {mode === 'login' ? 'Customer Sign In' : 'Create Account'}
             </h1>
-            <p className="text-xs text-[#475569] mt-1">
+            <p className="text-xs text-[#5E5752] mt-1">
               Manage orders, saved addresses, and referral rewards.
             </p>
           </div>
@@ -174,7 +174,7 @@ export function AccountPage() {
             type="button"
             onClick={handleGoogleAuth}
             disabled={authLoading}
-            className="w-full py-3 px-4 bg-white border border-[#DCE5E8] hover:border-[#00796B] hover:bg-[#F6F8F9] text-[#0F172A] text-sm font-medium rounded-lg flex items-center justify-center gap-2.5 transition-colors cursor-pointer"
+            className="w-full py-3 px-4 bg-[#FFFFFF] border border-[#EFE9E0] hover:border-[#B90E2E] hover:bg-[#FAF6F0] text-[#222222] text-sm font-medium rounded-full flex items-center justify-center gap-2.5 transition-colors cursor-pointer"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -198,17 +198,17 @@ export function AccountPage() {
           </button>
 
           <div className="relative flex items-center py-1">
-            <div className="flex-grow border-t border-[#DCE5E8]" />
-            <span className="px-3 text-[11px] uppercase tracking-wider text-[#64748B]">or email</span>
-            <div className="flex-grow border-t border-[#DCE5E8]" />
+            <div className="flex-grow border-t border-[#EFE9E0]" />
+            <span className="px-3 text-[11px] uppercase tracking-wider text-[#5E5752]">or email</span>
+            <div className="flex-grow border-t border-[#EFE9E0]" />
           </div>
 
-          <div className="grid grid-cols-2 gap-1 p-1 bg-[#EEF4F3] rounded-lg">
+          <div className="grid grid-cols-2 gap-1 p-1 bg-[#FCEEEF] rounded-lg">
             <button
               type="button"
               onClick={() => setMode('login')}
               className={`py-2 text-xs font-medium rounded-md cursor-pointer ${
-                mode === 'login' ? 'bg-[#00796B] text-[#F6F8F9]' : 'text-[#475569]'
+                mode === 'login' ? 'bg-[#B90E2E] text-[#FAF6F0]' : 'text-[#5E5752]'
               }`}
             >
               Sign In
@@ -217,7 +217,7 @@ export function AccountPage() {
               type="button"
               onClick={() => setMode('register')}
               className={`py-2 text-xs font-medium rounded-md cursor-pointer ${
-                mode === 'register' ? 'bg-[#00796B] text-[#F6F8F9]' : 'text-[#475569]'
+                mode === 'register' ? 'bg-[#B90E2E] text-[#FAF6F0]' : 'text-[#5E5752]'
               }`}
             >
               Register
@@ -228,53 +228,53 @@ export function AccountPage() {
             {mode === 'register' && (
               <>
                 <div>
-                  <label className="block text-xs font-medium text-[#475569] mb-1">Full Name</label>
+                  <label className="block text-xs font-medium text-[#5E5752] mb-1">Full Name</label>
                   <input
                     type="text"
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
+                    className="w-full px-3.5 py-2.5 text-sm bg-[#FAF6F0] border border-[#EFE9E0] rounded-lg focus:outline-none focus:border-[#B90E2E] text-[#222222]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#475569] mb-1">Phone</label>
+                  <label className="block text-xs font-medium text-[#5E5752] mb-1">Phone</label>
                   <input
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
+                    className="w-full px-3.5 py-2.5 text-sm bg-[#FAF6F0] border border-[#EFE9E0] rounded-lg focus:outline-none focus:border-[#B90E2E] text-[#222222]"
                   />
                 </div>
               </>
             )}
 
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1">Email</label>
+              <label className="block text-xs font-medium text-[#5E5752] mb-1">Email</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#FAF6F0] border border-[#EFE9E0] rounded-lg focus:outline-none focus:border-[#B90E2E] text-[#222222]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1">Password</label>
+              <label className="block text-xs font-medium text-[#5E5752] mb-1">Password</label>
               <input
                 type="password"
                 required
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#FAF6F0] border border-[#EFE9E0] rounded-lg focus:outline-none focus:border-[#B90E2E] text-[#222222]"
               />
             </div>
 
             {mode === 'register' && (
               <div>
-                <label className="block text-xs font-medium text-[#475569] mb-1">
+                <label className="block text-xs font-medium text-[#5E5752] mb-1">
                   Referral Code (Optional)
                 </label>
                 <input
@@ -282,7 +282,7 @@ export function AccountPage() {
                   value={referredBy}
                   onChange={(e) => setReferredBy(e.target.value)}
                   placeholder="e.g. MEERA10"
-                  className="w-full px-3.5 py-2.5 text-sm font-mono uppercase bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
+                  className="w-full px-3.5 py-2.5 text-sm font-mono uppercase bg-[#FAF6F0] border border-[#EFE9E0] rounded-lg focus:outline-none focus:border-[#B90E2E] text-[#222222]"
                 />
               </div>
             )}
@@ -290,14 +290,14 @@ export function AccountPage() {
             <button
               type="submit"
               disabled={authLoading}
-              className="w-full py-3 bg-[#00796B] text-[#F6F8F9] text-sm font-medium rounded-lg hover:bg-[#005B4F] cursor-pointer"
+              className="w-full py-3 bg-[#B90E2E] text-[#FAF6F0] text-sm font-semibold rounded-full hover:bg-[#8E0921] cursor-pointer transition-colors"
             >
               {authLoading ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
             </button>
           </form>
 
           {mode === 'login' && (
-            <div className="pt-4 border-t border-[#DCE5E8] text-xs text-[#64748B]">
+            <div className="pt-4 border-t border-[#EFE9E0] text-xs text-[#5E5752]">
               <p>Sign in with Google or your registered Kashmir Ayurveda email to view orders and live shipment updates.</p>
             </div>
           )}
@@ -309,16 +309,16 @@ export function AccountPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-10">
       <NoIndexMeta title="My Account" />
-      <div className="bg-white border border-[#DCE5E8] rounded-xl p-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-[#FFFFFF] border border-[#EFE9E0] rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-full bg-[#00796B] text-[#F6F8F9] flex items-center justify-center">
+          <div className="w-12 h-12 rounded-full bg-[#B90E2E] text-[#FAF6F0] flex items-center justify-center">
             <UserIcon className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="font-display text-3xl font-semibold text-[#0F172A]">{user.name}</h1>
-            <p className="text-xs text-[#475569]">
+            <h1 className="font-display text-3xl font-semibold text-[#222222]">{user.name}</h1>
+            <p className="text-xs text-[#5E5752]">
               {user.email} · Referral Code:{' '}
-              <span className="font-mono font-semibold text-[#00796B]">{user.referralCode}</span>
+              <span className="font-mono font-semibold text-[#B90E2E]">{user.referralCode}</span>
             </p>
           </div>
         </div>
@@ -326,7 +326,7 @@ export function AccountPage() {
           {user.role === 'admin' && (
             <Link
               to="/admin"
-              className="px-4 py-2 bg-[#00796B] text-[#F6F8F9] text-xs font-medium rounded-lg hover:bg-[#005B4F]"
+              className="px-4 py-2 bg-[#B90E2E] text-[#FAF6F0] text-xs font-medium rounded-full hover:bg-[#8E0921]"
             >
               Open Admin Dashboard
             </Link>
@@ -334,7 +334,7 @@ export function AccountPage() {
           <button
             type="button"
             onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#DCE5E8] text-xs font-medium rounded-lg hover:bg-[#F6F8F9] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#EFE9E0] text-[#222222] text-xs font-medium rounded-full hover:bg-[#FAF6F0] cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" /> Sign Out
           </button>
@@ -345,50 +345,50 @@ export function AccountPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Order History */}
-        <div className="lg:col-span-7 bg-white border border-[#DCE5E8] rounded-xl p-6 space-y-4">
-          <h2 className="font-display text-2xl font-semibold text-[#0F172A] flex items-center gap-2">
-            <Package className="w-5 h-5 text-[#0F172A]" /> Order History ({orders.length})
+        <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#EFE9E0] rounded-2xl p-6 space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#222222] flex items-center gap-2">
+            <Package className="w-5 h-5 text-[#B90E2E]" /> Order History ({orders.length})
           </h2>
 
           {orders.length === 0 ? (
-            <p className="text-sm text-[#475569]">You haven&apos;t placed any orders yet.</p>
+            <p className="text-sm text-[#5E5752]">You haven&apos;t placed any orders yet.</p>
           ) : (
-            <div className="divide-y divide-[#DCE5E8]">
+            <div className="divide-y divide-[#EFE9E0]">
               {orders.map((ord) => {
                 const invMeta = resolveOrderInvoiceMeta(ord, settings.gstRatePercent);
                 return (
                   <div key={ord.id} className="py-4 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <span className="font-mono text-sm font-semibold text-[#0F172A]">
+                        <span className="font-mono text-sm font-semibold text-[#222222]">
                           {ord.orderNumber}
                         </span>
-                        <span className="text-[11px] font-mono text-[#0F172A] ml-2.5">
+                        <span className="text-[11px] font-mono text-[#5E5752] ml-2.5">
                           ({invMeta.invoiceNumber})
                         </span>
-                        <span className="text-xs text-[#64748B] ml-2.5">
+                        <span className="text-xs text-[#5E5752] ml-2.5">
                           {new Date(ord.createdAt).toLocaleDateString('en-IN')}
                         </span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-xs font-medium uppercase px-2.5 py-0.5 rounded bg-[#EEF4F3] text-[#0F172A]">
+                        <span className="text-xs font-medium uppercase px-2.5 py-0.5 rounded bg-[#FCEEEF] text-[#B90E2E]">
                           {ord.orderStatus.replace('_', ' ')}
                         </span>
-                        <span className="text-sm font-semibold tabular-nums">
+                        <span className="text-sm font-semibold tabular-nums text-[#222222]">
                           {formatINR(ord.totalAmount)}
                         </span>
                       </div>
                     </div>
-                    <p className="text-xs text-[#475569]">
+                    <p className="text-xs text-[#5E5752]">
                       {ord.items.map((i) => `${i.name} (${i.quantity})`).join(', ')}
                     </p>
                     <div className="flex flex-wrap items-center gap-4 pt-1">
                       <button
                         type="button"
                         onClick={() => toggleLiveTracking(ord.orderNumber)}
-                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F172A] hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#222222] hover:underline cursor-pointer"
                       >
-                        <Truck className="w-3.5 h-3.5" />
+                        <Truck className="w-3.5 h-3.5 text-[#B90E2E]" />
                         {expandedTrackingOrder === ord.orderNumber
                           ? 'Hide Live Tracking'
                           : 'Live Courier Tracking'}
@@ -396,31 +396,31 @@ export function AccountPage() {
                       <button
                         type="button"
                         onClick={() => setInvoiceOrder(ord)}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#475569] hover:text-[#00796B] hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#5E5752] hover:text-[#B90E2E] hover:underline cursor-pointer"
                       >
                         <FileText className="w-3.5 h-3.5" /> View Order Bill
                       </button>
                       <button
                         type="button"
                         onClick={() => downloadGstInvoiceHtml(ord, settings)}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#00796B] hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#B90E2E] hover:underline cursor-pointer"
                       >
                         <Download className="w-3.5 h-3.5" /> Download Bill
                       </button>
                       <Link
                         to={`/track-order?order=${ord.orderNumber}`}
-                        className="text-xs font-medium text-[#0F172A] hover:underline"
+                        className="text-xs font-medium text-[#222222] hover:underline"
                       >
                         Track / Return
                       </Link>
                     </div>
 
                     {expandedTrackingOrder === ord.orderNumber && (
-                      <div className="mt-3 p-4 rounded-xl bg-[#F6F8F9] border border-[#DCE5E8] space-y-3">
+                      <div className="mt-3 p-4 rounded-xl bg-[#FAF6F0] border border-[#EFE9E0] space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2 text-xs">
-                            <span className="font-medium text-[#0F172A] inline-flex items-center gap-1.5">
-                              <Truck className="w-3.5 h-3.5 text-[#0F172A]" />
+                            <span className="font-medium text-[#222222] inline-flex items-center gap-1.5">
+                              <Truck className="w-3.5 h-3.5 text-[#B90E2E]" />
                               {liveTrackingMap[ord.orderNumber]?.courierPartner ||
                                 ord.shippingPartner ||
                                 settings.defaultShippingPartner ||
@@ -429,7 +429,7 @@ export function AccountPage() {
                             {(liveTrackingMap[ord.orderNumber]?.trackingNumber || ord.trackingNumber) && (
                               <>
                                 <span aria-hidden="true">·</span>
-                                <span className="font-mono text-[#0F172A]">
+                                <span className="font-mono text-[#222222]">
                                   AWB: {liveTrackingMap[ord.orderNumber]?.trackingNumber || ord.trackingNumber}
                                 </span>
                               </>
@@ -440,7 +440,7 @@ export function AccountPage() {
                             type="button"
                             disabled={Boolean(trackingLoadingMap[ord.orderNumber])}
                             onClick={() => handleFetchLiveTracking(ord.orderNumber)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#DCE5E8] text-[11px] font-medium text-[#0F172A] hover:bg-[#EEF4F3] cursor-pointer disabled:opacity-60"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#EFE9E0] text-[11px] font-medium text-[#222222] hover:bg-[#FCEEEF] cursor-pointer disabled:opacity-60"
                           >
                             <RefreshCw
                               className={`w-3 h-3 ${
@@ -452,7 +452,7 @@ export function AccountPage() {
                         </div>
 
                         {trackingErrorMap[ord.orderNumber] && (
-                          <p className="text-xs text-red-700">{trackingErrorMap[ord.orderNumber]}</p>
+                          <p className="text-xs text-[#B90E2E]">{trackingErrorMap[ord.orderNumber]}</p>
                         )}
 
                         {liveTrackingMap[ord.orderNumber] ? (
@@ -465,23 +465,23 @@ export function AccountPage() {
                             return (
                               <div className="space-y-3">
                                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                                  <span className="font-semibold text-[#0F172A]">
+                                  <span className="font-semibold text-[#222222]">
                                     {tr.carrierStatus || ord.orderStatus.replace('_', ' ').toUpperCase()} ·{' '}
-                                    <span className="font-normal text-[#475569]">{tr.currentLocation}</span>
+                                    <span className="font-normal text-[#5E5752]">{tr.currentLocation}</span>
                                   </span>
-                                  <span className="font-semibold text-[#0F172A] tabular-nums">
+                                  <span className="font-semibold text-[#222222] tabular-nums">
                                     ETA: {tr.estimatedDelivery}
                                   </span>
                                 </div>
 
-                                <div className="h-1.5 w-full bg-[#DCE5E8] rounded-full overflow-hidden">
+                                <div className="h-1.5 w-full bg-[#EFE9E0] rounded-full overflow-hidden">
                                   <div
-                                    className="h-full bg-[#00796B] transition-all duration-300"
+                                    className="h-full bg-[#B90E2E] transition-all duration-300"
                                     style={{ width: `${Math.min(100, Math.max(10, tr.progressPercent || 20))}%` }}
                                   />
                                 </div>
 
-                                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#64748B]">
+                                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5E5752]">
                                   <span>
                                     {tr.liveProviderSynced ? 'Live Carrier API Synced' : 'Dispatch Timeline'}
                                     {tr.providerMessage ? ` · ${tr.providerMessage}` : ''}
@@ -496,30 +496,30 @@ export function AccountPage() {
                                     href={safeUrl}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="inline-flex items-center gap-1 text-xs font-medium text-[#0F172A] hover:underline"
+                                    className="inline-flex items-center gap-1 text-xs font-medium text-[#B90E2E] hover:underline"
                                   >
                                     Open Carrier Portal <ExternalLink className="w-3 h-3" />
                                   </a>
                                 )}
 
-                                <div className="space-y-2 pt-2 border-t border-[#DCE5E8]">
+                                <div className="space-y-2 pt-2 border-t border-[#EFE9E0]">
                                   {tr.checkpoints.map((cp) => (
                                     <div key={cp.id} className="flex items-start gap-2.5 text-xs">
                                       {cp.completed ? (
-                                        <CheckCircle2 className="w-4 h-4 text-[#0F172A] shrink-0 mt-0.5" />
+                                        <CheckCircle2 className="w-4 h-4 text-[#B90E2E] shrink-0 mt-0.5" />
                                       ) : (
-                                        <Clock className="w-4 h-4 text-[#64748B] shrink-0 mt-0.5" />
+                                        <Clock className="w-4 h-4 text-[#5E5752] shrink-0 mt-0.5" />
                                       )}
                                       <div className="flex-1 min-w-0">
                                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                                           <span
                                             className={`font-medium ${
-                                              cp.completed ? 'text-[#0F172A]' : 'text-[#64748B]'
+                                              cp.completed ? 'text-[#222222]' : 'text-[#5E5752]'
                                             }`}
                                           >
                                             {cp.title}
                                           </span>
-                                          <span className="text-[11px] font-mono text-[#64748B] tabular-nums">
+                                          <span className="text-[11px] font-mono text-[#5E5752] tabular-nums">
                                             {Number.isNaN(Date.parse(cp.timestamp))
                                               ? cp.timestamp
                                               : new Date(cp.timestamp).toLocaleDateString('en-IN', {
@@ -528,7 +528,7 @@ export function AccountPage() {
                                                 })}
                                           </span>
                                         </div>
-                                        <p className="text-[11px] text-[#475569]">
+                                        <p className="text-[11px] text-[#5E5752]">
                                           {cp.location} · {cp.detail}
                                         </p>
                                       </div>
@@ -539,8 +539,8 @@ export function AccountPage() {
                             );
                           })()
                         ) : (
-                          <p className="text-xs text-[#64748B]">
-                            Loading carrier checkpoint telemetry...
+                          <p className="text-xs text-[#5E5752]">
+                            Loading carrier checkpoint updates...
                           </p>
                         )}
                       </div>
@@ -553,22 +553,22 @@ export function AccountPage() {
         </div>
 
         {/* Address Book */}
-        <div className="lg:col-span-5 bg-white border border-[#DCE5E8] rounded-xl p-6 space-y-4">
+        <div className="lg:col-span-5 bg-[#FFFFFF] border border-[#EFE9E0] rounded-2xl p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-2xl font-semibold text-[#0F172A] flex items-center gap-2">
-              <MapPin className="w-5 h-5 text-[#0F172A]" /> Saved Addresses
+            <h2 className="font-display text-2xl font-semibold text-[#222222] flex items-center gap-2">
+              <MapPin className="w-5 h-5 text-[#B90E2E]" /> Saved Addresses
             </h2>
             <button
               type="button"
               onClick={() => setShowAddAddr(!showAddAddr)}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#0F172A] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#B90E2E] hover:underline cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" /> Add New
             </button>
           </div>
 
           {showAddAddr && (
-            <form onSubmit={handleAddAddress} className="p-4 bg-[#F6F8F9] rounded-xl border border-[#DCE5E8] space-y-3">
+            <form onSubmit={handleAddAddress} className="p-4 bg-[#FAF6F0] rounded-xl border border-[#EFE9E0] space-y-3">
               <div className="grid grid-cols-2 gap-2">
                 <input
                   type="text"
@@ -576,7 +576,7 @@ export function AccountPage() {
                   placeholder="Label (Home/Work)"
                   value={newAddr.label}
                   onChange={(e) => setNewAddr({ ...newAddr, label: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#DCE5E8] rounded-lg"
+                  className="px-3 py-2 text-xs bg-[#FFFFFF] border border-[#EFE9E0] rounded-lg text-[#222222]"
                 />
                 <input
                   type="text"
@@ -584,7 +584,7 @@ export function AccountPage() {
                   placeholder="Full Name"
                   value={newAddr.fullName}
                   onChange={(e) => setNewAddr({ ...newAddr, fullName: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#DCE5E8] rounded-lg"
+                  className="px-3 py-2 text-xs bg-[#FFFFFF] border border-[#EFE9E0] rounded-lg text-[#222222]"
                 />
                 <input
                   type="tel"
@@ -592,7 +592,7 @@ export function AccountPage() {
                   placeholder="Phone"
                   value={newAddr.phone}
                   onChange={(e) => setNewAddr({ ...newAddr, phone: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#DCE5E8] rounded-lg"
+                  className="px-3 py-2 text-xs bg-[#FFFFFF] border border-[#EFE9E0] rounded-lg text-[#222222]"
                 />
                 <input
                   type="text"
@@ -601,7 +601,7 @@ export function AccountPage() {
                   placeholder="Pincode"
                   value={newAddr.pincode}
                   onChange={(e) => setNewAddr({ ...newAddr, pincode: e.target.value })}
-                  className="px-3 py-2 text-xs font-mono bg-white border border-[#DCE5E8] rounded-lg"
+                  className="px-3 py-2 text-xs font-mono bg-[#FFFFFF] border border-[#EFE9E0] rounded-lg text-[#222222]"
                 />
               </div>
               <input
@@ -610,7 +610,7 @@ export function AccountPage() {
                 placeholder="Street Address"
                 value={newAddr.line1}
                 onChange={(e) => setNewAddr({ ...newAddr, line1: e.target.value })}
-                className="w-full px-3 py-2 text-xs bg-white border border-[#DCE5E8] rounded-lg"
+                className="w-full px-3 py-2 text-xs bg-[#FFFFFF] border border-[#EFE9E0] rounded-lg text-[#222222]"
               />
               <div className="grid grid-cols-2 gap-2">
                 <input
@@ -619,7 +619,7 @@ export function AccountPage() {
                   placeholder="City"
                   value={newAddr.city}
                   onChange={(e) => setNewAddr({ ...newAddr, city: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#DCE5E8] rounded-lg"
+                  className="px-3 py-2 text-xs bg-[#FFFFFF] border border-[#EFE9E0] rounded-lg text-[#222222]"
                 />
                 <input
                   type="text"
@@ -627,12 +627,12 @@ export function AccountPage() {
                   placeholder="State"
                   value={newAddr.state}
                   onChange={(e) => setNewAddr({ ...newAddr, state: e.target.value })}
-                  className="px-3 py-2 text-xs bg-white border border-[#DCE5E8] rounded-lg"
+                  className="px-3 py-2 text-xs bg-[#FFFFFF] border border-[#EFE9E0] rounded-lg text-[#222222]"
                 />
               </div>
               <button
                 type="submit"
-                className="w-full py-2 bg-[#00796B] text-[#F6F8F9] text-xs font-medium rounded-lg hover:bg-[#005B4F] cursor-pointer"
+                className="w-full py-2.5 bg-[#B90E2E] text-[#FAF6F0] text-xs font-semibold rounded-full hover:bg-[#8E0921] cursor-pointer transition-colors"
               >
                 Save Address
               </button>
@@ -643,16 +643,16 @@ export function AccountPage() {
             {addresses.map((addr) => (
               <div
                 key={addr.id}
-                className="p-4 rounded-xl bg-[#F6F8F9] border border-[#DCE5E8] flex justify-between gap-3 text-xs"
+                className="p-4 rounded-xl bg-[#FAF6F0] border border-[#EFE9E0] flex justify-between gap-3 text-xs"
               >
                 <div>
-                  <p className="font-medium text-[#0F172A]">
+                  <p className="font-medium text-[#222222]">
                     {addr.label} · {addr.fullName}
                   </p>
-                  <p className="text-[#475569] mt-1">
+                  <p className="text-[#5E5752] mt-1">
                     {addr.line1}, {addr.city}, {addr.state} – {addr.pincode}
                   </p>
-                  <p className="text-[#64748B] mt-0.5">{addr.phone}</p>
+                  <p className="text-[#5E5752] mt-0.5">{addr.phone}</p>
                 </div>
                 <button
                   type="button"
@@ -661,7 +661,7 @@ export function AccountPage() {
                     setAddresses((prev) => prev.filter((a) => a.id !== addr.id));
                   }}
                   aria-label="Delete address"
-                  className="text-[#64748B] hover:text-red-700 self-start cursor-pointer"
+                  className="text-[#5E5752] hover:text-[#B90E2E] self-start cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>

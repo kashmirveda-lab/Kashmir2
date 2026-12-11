@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import {
   CheckCircle2,
@@ -25,9 +25,12 @@ import {
   PrintableInvoiceDocument,
   resolveOrderInvoiceMeta,
 } from '../components/InvoiceAndLabel';
-import { IndiaDeliveryMap } from '../components/IndiaDeliveryMap';
 import { ContentSeoMeta, NoIndexMeta } from '../components/SeoMetaManager';
 import type { Order, OrderTrackingInfo } from '../types';
+
+const IndiaDeliveryMap = React.lazy(() =>
+  import('../components/IndiaDeliveryMap').then((m) => ({ default: m.IndiaDeliveryMap }))
+);
 
 export function OrderConfirmationPage() {
   const { orderNumber } = useParams<{ orderNumber: string }>();
@@ -50,7 +53,7 @@ export function OrderConfirmationPage() {
   if (!order) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-20 text-center">
-        <p className="text-sm text-[#475569]">Loading order confirmation &amp; order bill...</p>
+        <p className="text-sm text-[#5E5752]">Loading order confirmation &amp; order bill...</p>
       </div>
     );
   }
@@ -62,35 +65,35 @@ export function OrderConfirmationPage() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8">
       <NoIndexMeta title={`Order Confirmed ${order.orderNumber}`} />
       {/* Order Success Summary Card */}
-      <div className="relative bg-white border border-[#DCE5E8] rounded-2xl p-6 sm:p-8 space-y-6 overflow-hidden no-print">
-        <div className="flex items-start gap-4 pb-6 border-b border-[#DCE5E8]">
-          <div className="w-11 h-11 rounded-full bg-[#00796B] text-[#F6F8F9] flex items-center justify-center shrink-0">
+      <div className="relative bg-[#FFFFFF] border border-[#EFE9E0] rounded-2xl p-6 sm:p-8 space-y-6 overflow-hidden no-print">
+        <div className="flex items-start gap-4 pb-6 border-b border-[#EFE9E0]">
+          <div className="w-11 h-11 rounded-full bg-[#B90E2E] text-[#FAF6F0] flex items-center justify-center shrink-0">
             <CheckCircle2 className="w-6 h-6" />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#00796B]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#B90E2E]">
               Order Confirmed · Order Bill Auto-Generated
             </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#0F172A] mt-0.5">
+            <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#222222] mt-0.5">
               Thank you, {order.customerName}
             </h1>
-            <p className="text-sm text-[#475569] mt-1">
-              Order <span className="font-mono font-semibold text-[#0F172A]">{order.orderNumber}</span>{' '}
-              (Bill <span className="font-mono font-semibold text-[#0F172A]">{invoiceMeta.invoiceNumber}</span>)
+            <p className="text-sm text-[#5E5752] mt-1">
+              Order <span className="font-mono font-semibold text-[#222222]">{order.orderNumber}</span>{' '}
+              (Bill <span className="font-mono font-semibold text-[#222222]">{invoiceMeta.invoiceNumber}</span>)
               is now queued at our Gundbal, Pampore dispatch facility.
             </p>
           </div>
         </div>
 
         {/* Auto-Bill Confirmation Strip */}
-        <div className="bg-[#F6F8F9] border border-[#DCE5E8] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-[#FCEEEF] border border-[#F3D5DB] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
-            <Sparkles className="w-4 h-4 text-[#00796B] shrink-0 mt-0.5" />
+            <Sparkles className="w-4 h-4 text-[#B90E2E] shrink-0 mt-0.5" />
             <div className="text-xs">
-              <p className="font-semibold text-[#0F172A]">
+              <p className="font-semibold text-[#222222]">
                 Automatic Order Bill Issued ({invoiceMeta.invoiceNumber})
               </p>
-              <p className="text-[#475569] mt-0.5">
+              <p className="text-[#5E5752] mt-0.5">
                 Generated automatically on purchase (without GST). Print or download your bill below anytime.
               </p>
             </div>
@@ -99,15 +102,15 @@ export function OrderConfirmationPage() {
             <button
               type="button"
               onClick={() => downloadGstInvoiceHtml(order, settings)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#00796B] text-[#F6F8F9] text-xs font-medium rounded-lg hover:bg-[#005B4F] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#B90E2E] text-[#FAF6F0] text-xs font-medium rounded-full hover:bg-[#8E0921] cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5 text-[#7DD3C0]" />
+              <Download className="w-3.5 h-3.5 text-[#FCEEEF]" />
               Download Bill
             </button>
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-[#DCE5E8] text-[#0F172A] text-xs font-medium rounded-lg hover:bg-[#EEF4F3] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#FFFFFF] border border-[#EFE9E0] text-[#222222] text-xs font-medium rounded-full hover:bg-[#FCEEEF] cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
               Print / Save PDF
@@ -117,49 +120,49 @@ export function OrderConfirmationPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Delivery Address</p>
-            <p className="font-medium text-[#0F172A] mt-1">{order.shippingAddress.fullName}</p>
-            <p className="text-[#475569] text-xs mt-0.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#5E5752]">Delivery Address</p>
+            <p className="font-medium text-[#222222] mt-1">{order.shippingAddress.fullName}</p>
+            <p className="text-[#5E5752] text-xs mt-0.5">
               {order.shippingAddress.line1}, {order.shippingAddress.city},{' '}
               {order.shippingAddress.state} – {order.shippingAddress.pincode}
             </p>
-            <p className="text-[#475569] text-xs mt-0.5">Phone: {order.customerPhone}</p>
+            <p className="text-[#5E5752] text-xs mt-0.5">Phone: {order.customerPhone}</p>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Payment &amp; Totals</p>
-            <p className="text-xs text-[#475569] mt-1">
-              Method: <span className="font-semibold text-[#0F172A]">{order.paymentMethod.toUpperCase()}</span>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#5E5752]">Payment &amp; Totals</p>
+            <p className="text-xs text-[#5E5752] mt-1">
+              Method: <span className="font-semibold text-[#222222]">{order.paymentMethod.toUpperCase()}</span>
             </p>
-            <p className="text-xs text-[#475569]">
-              Status: <span className="font-semibold text-[#0F172A]">{order.paymentStatus}</span>
+            <p className="text-xs text-[#5E5752]">
+              Status: <span className="font-semibold text-[#222222]">{order.paymentStatus}</span>
             </p>
-            <p className="text-base font-semibold text-[#0F172A] mt-1 tabular-nums">
+            <p className="text-base font-semibold text-[#222222] mt-1 tabular-nums">
               Total Paid / Payable: {formatINR(order.totalAmount)}
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-3 pt-4 border-t border-[#DCE5E8]">
+        <div className="flex flex-wrap gap-3 pt-4 border-t border-[#EFE9E0]">
           <button
             type="button"
             onClick={() => setShowInvoiceModal(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#00796B] text-[#F6F8F9] text-xs font-medium rounded-lg hover:bg-[#005B4F] cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#B90E2E] text-[#FAF6F0] text-xs font-medium rounded-full hover:bg-[#8E0921] cursor-pointer"
           >
-            <FileText className="w-4 h-4 text-[#7DD3C0]" />
+            <FileText className="w-4 h-4 text-[#FCEEEF]" />
             Open Fullscreen Bill View
           </button>
           <a
             href={buildWhatsAppLink(settings.whatsappNumber, whatsappSummary)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 border border-[#00796B] text-[#0F172A] text-xs font-medium rounded-lg hover:bg-[#EEF4F3]"
+            className="inline-flex items-center gap-2 px-5 py-2.5 border border-[#B90E2E] text-[#B90E2E] text-xs font-medium rounded-full hover:bg-[#FCEEEF]"
           >
             <MessageCircle className="w-4 h-4" />
             WhatsApp Order Updates
           </a>
           <Link
             to={`/track-order?order=${order.orderNumber}`}
-            className="inline-flex items-center gap-2 px-5 py-2.5 border border-[#DCE5E8] text-[#0F172A] text-xs font-medium rounded-lg hover:bg-[#EEF4F3]"
+            className="inline-flex items-center gap-2 px-5 py-2.5 border border-[#EFE9E0] text-[#222222] text-xs font-medium rounded-full hover:bg-[#FCEEEF]"
           >
             <Truck className="w-4 h-4" />
             Track Shipment
@@ -170,11 +173,11 @@ export function OrderConfirmationPage() {
       {/* Auto-Generated Official Order Bill Section */}
       <section aria-label="Auto-Generated Order Bill" className="space-y-3">
         <div className="flex items-center justify-between px-1 no-print">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0F172A] flex items-center gap-1.5">
-            <FileText className="w-4 h-4 text-[#00796B]" />
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#222222] flex items-center gap-1.5">
+            <FileText className="w-4 h-4 text-[#B90E2E]" />
             Official Order Bill · {invoiceMeta.invoiceNumber}
           </p>
-          <span className="text-[11px] font-mono text-[#64748B]">
+          <span className="text-[11px] font-mono text-[#5E5752]">
             Auto-generated on {new Date(invoiceMeta.invoiceGeneratedAt).toLocaleDateString('en-IN')}
           </span>
         </div>
@@ -318,45 +321,48 @@ export function TrackOrderPage() {
       <div className="max-w-4xl mx-auto">
       <div className="text-center max-w-xl mx-auto mb-10">
         <div className="flex justify-center mb-4">
-          <img
-            src="/assets/aistudio/WhatsApp_Image_2026-11-19_at_7.53.57_PM_a9ed166b.jpeg"
-            alt="Kashmir Ayurveda"
-            className="h-12 w-auto object-contain mix-blend-multiply"
-          />
+          <div className="leading-none text-center">
+            <span className="font-display text-2xl font-bold tracking-tight text-[#B90E2E]">
+              kashmirayurveda.
+            </span>
+            <span className="block text-[9px] tracking-[0.24em] text-[#B90E2E]/80 font-medium mt-0.5">
+              pure himalayan wellness
+            </span>
+          </div>
         </div>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#00796B]">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B90E2E]">
           Real-Time Shipment Concierge
         </p>
-        <h1 className="font-display text-4xl font-semibold tracking-tight text-[#0F172A] mt-1">
+        <h1 className="font-display text-4xl font-normal tracking-tight text-[#222222] mt-1">
           Track Your Order
         </h1>
-        <p className="text-sm text-[#475569] mt-2">
+        <p className="text-sm text-[#5E5752] mt-2">
           Enter your Kashmir Ayurveda order number to inspect live dispatch checkpoints, courier AWB, or request a return.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 flex gap-2">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#5E5752] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               required
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Order Number (e.g. KA-2026-1002)"
-              className="w-full pl-10 pr-4 py-3 text-sm font-mono uppercase bg-white border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
+              className="w-full pl-10 pr-4 py-3 text-sm font-mono uppercase bg-[#FFFFFF] border border-[#EFE9E0] rounded-full focus:outline-none focus:border-[#B90E2E] text-[#222222]"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="px-6 py-3 bg-[#00796B] text-[#F6F8F9] text-sm font-medium rounded-lg hover:bg-[#005B4F] disabled:opacity-60 transition-colors cursor-pointer"
+            className="px-6 py-3 bg-[#B90E2E] text-[#FAF6F0] text-sm font-semibold rounded-full hover:bg-[#8E0921] disabled:opacity-60 transition-colors cursor-pointer"
           >
             {loading ? 'Tracking...' : 'Track'}
           </button>
         </form>
 
         {/* Quick Demo Order IDs */}
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-[#475569]">
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-[#5E5752]">
           <span>Sample orders:</span>
           {SAMPLE_ORDER_IDS.map((sample) => (
             <button
@@ -365,8 +371,8 @@ export function TrackOrderPage() {
               onClick={() => handleSelectSample(sample.id)}
               className={`font-mono px-2.5 py-1 rounded border transition-colors cursor-pointer ${
                 order?.orderNumber === sample.id
-                  ? 'bg-[#00796B] text-[#F6F8F9] border-[#00796B]'
-                  : 'bg-white text-[#0F172A] border-[#DCE5E8] hover:border-[#00796B]'
+                  ? 'bg-[#B90E2E] text-[#FAF6F0] border-[#B90E2E]'
+                  : 'bg-[#FFFFFF] text-[#222222] border-[#EFE9E0] hover:border-[#B90E2E]'
               }`}
             >
               {sample.id} ({sample.label})
@@ -375,25 +381,25 @@ export function TrackOrderPage() {
         </div>
 
         {errorMsg && (
-          <p role="alert" className="text-xs text-red-700 mt-3 font-medium">
+          <p role="alert" className="text-xs text-[#B90E2E] mt-3 font-medium">
             {errorMsg}
           </p>
         )}
       </div>
 
       {order && (
-        <div className="bg-white border border-[#DCE5E8] rounded-xl p-6 sm:p-8 space-y-6">
+        <div className="bg-[#FFFFFF] border border-[#EFE9E0] rounded-2xl p-6 sm:p-8 space-y-6">
           {/* Header Summary + Real-Time Sync Controls */}
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#DCE5E8] pb-5">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#EFE9E0] pb-5">
             <div>
-              <p className="text-xs text-[#64748B]">Order &amp; Bill Reference</p>
+              <p className="text-xs text-[#5E5752]">Order &amp; Bill Reference</p>
               <div className="flex flex-wrap items-baseline gap-2.5">
-                <h2 className="font-mono text-xl font-semibold text-[#0F172A]">{order.orderNumber}</h2>
-                <span className="font-mono text-xs text-[#0F172A] bg-[#F6F8F9] border border-[#DCE5E8] px-2 py-0.5 rounded">
+                <h2 className="font-mono text-xl font-semibold text-[#222222]">{order.orderNumber}</h2>
+                <span className="font-mono text-xs text-[#222222] bg-[#FAF6F0] border border-[#EFE9E0] px-2 py-0.5 rounded">
                   {resolveOrderInvoiceMeta(order, settings.gstRatePercent).invoiceNumber}
                 </span>
               </div>
-              <p className="text-xs text-[#475569] mt-1">
+              <p className="text-xs text-[#5E5752] mt-1">
                 Placed on{' '}
                 {new Date(order.createdAt).toLocaleDateString('en-IN', {
                   day: 'numeric',
@@ -403,7 +409,7 @@ export function TrackOrderPage() {
                 · {tracking?.courierPartner || order.shippingPartner || settings.defaultShippingPartner}
               </p>
               {(tracking?.trackingNumber || order.trackingNumber) && (
-                <div className="mt-1.5 flex items-center gap-2 text-xs text-[#0F172A]">
+                <div className="mt-1.5 flex items-center gap-2 text-xs text-[#222222]">
                   <span className="font-mono">
                     AWB: {tracking?.trackingNumber || order.trackingNumber}
                   </span>
@@ -413,7 +419,7 @@ export function TrackOrderPage() {
                       handleCopyAwb(tracking?.trackingNumber || order.trackingNumber || '')
                     }
                     aria-label="Copy AWB number"
-                    className="inline-flex items-center gap-1 text-[#00796B] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[#B90E2E] hover:underline cursor-pointer"
                   >
                     <Copy className="w-3 h-3" /> Copy
                   </button>
@@ -423,10 +429,10 @@ export function TrackOrderPage() {
 
             <div className="text-right space-y-2">
               <div>
-                <span className="text-xs font-medium uppercase tracking-wider px-3 py-1 rounded bg-[#EEF4F3] text-[#0F172A]">
+                <span className="text-xs font-medium uppercase tracking-wider px-3 py-1 rounded bg-[#FCEEEF] text-[#B90E2E]">
                   {order.orderStatus.replace('_', ' ')}
                 </span>
-                <p className="text-sm font-semibold text-[#0F172A] mt-2 tabular-nums">
+                <p className="text-sm font-semibold text-[#222222] mt-2 tabular-nums">
                   {formatINR(order.totalAmount)}
                 </p>
               </div>
@@ -434,16 +440,16 @@ export function TrackOrderPage() {
                 <button
                   type="button"
                   onClick={() => setAutoRefresh((prev) => !prev)}
-                  className="text-[11px] font-medium text-[#475569] hover:text-[#00796B] cursor-pointer"
+                  className="text-[11px] font-medium text-[#5E5752] hover:text-[#B90E2E] cursor-pointer"
                 >
                   Auto-Sync: {autoRefresh ? 'On' : 'Off'}
                 </button>
-                <span className="text-[#DCE5E8]">|</span>
+                <span className="text-[#EFE9E0]">|</span>
                 <button
                   type="button"
                   onClick={() => lookup(order.orderNumber, true)}
                   disabled={refreshing}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F172A] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#222222] hover:underline cursor-pointer"
                 >
                   <RefreshCw className={`w-3 h-3 ${refreshing ? 'animate-spin' : ''}`} />
                   {refreshing ? 'Syncing...' : 'Refresh'}
@@ -454,32 +460,32 @@ export function TrackOrderPage() {
 
           {/* Live Location & ETA Strip */}
           {tracking && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-xl bg-[#F6F8F9] border border-[#DCE5E8] text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-xl bg-[#FAF6F0] border border-[#EFE9E0] text-xs">
               <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#00796B] shrink-0 mt-0.5" />
+                <MapPin className="w-4 h-4 text-[#B90E2E] shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-[#64748B] uppercase tracking-wider text-[10px] font-semibold">
+                  <p className="text-[#5E5752] uppercase tracking-wider text-[10px] font-semibold">
                     Current Hub
                   </p>
-                  <p className="font-semibold text-[#0F172A] mt-0.5">{tracking.currentLocation}</p>
+                  <p className="font-semibold text-[#222222] mt-0.5">{tracking.currentLocation}</p>
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
-                <Truck className="w-4 h-4 text-[#0F172A] shrink-0 mt-0.5" />
+                <Truck className="w-4 h-4 text-[#B90E2E] shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-[#64748B] uppercase tracking-wider text-[10px] font-semibold">
+                  <p className="text-[#5E5752] uppercase tracking-wider text-[10px] font-semibold">
                     Estimated Delivery
                   </p>
-                  <p className="font-semibold text-[#0F172A] mt-0.5">{tracking.estimatedDelivery}</p>
+                  <p className="font-semibold text-[#222222] mt-0.5">{tracking.estimatedDelivery}</p>
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
-                <Clock className="w-4 h-4 text-[#475569] shrink-0 mt-0.5" />
+                <Clock className="w-4 h-4 text-[#5E5752] shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-[#64748B] uppercase tracking-wider text-[10px] font-semibold">
+                  <p className="text-[#5E5752] uppercase tracking-wider text-[10px] font-semibold">
                     Last Synced
                   </p>
-                  <p className="font-mono font-medium text-[#0F172A] mt-0.5 tabular-nums">
+                  <p className="font-mono font-medium text-[#222222] mt-0.5 tabular-nums">
                     {new Date(tracking.lastSyncedAt).toLocaleTimeString('en-IN')}
                   </p>
                 </div>
@@ -494,12 +500,12 @@ export function TrackOrderPage() {
                 <div key={st} className="text-center">
                   <div
                     className={`h-2 rounded-full mb-2 transition-colors ${
-                      idx <= currentStepIdx ? 'bg-[#00796B]' : 'bg-[#DCE5E8]'
+                      idx <= currentStepIdx ? 'bg-[#B90E2E]' : 'bg-[#EFE9E0]'
                     }`}
                   />
                   <span
                     className={`text-[11px] font-medium capitalize ${
-                      idx <= currentStepIdx ? 'text-[#0F172A]' : 'text-[#64748B]'
+                      idx <= currentStepIdx ? 'text-[#222222]' : 'text-[#5E5752]'
                     }`}
                   >
                     {st}
@@ -511,8 +517,8 @@ export function TrackOrderPage() {
 
           {/* Live Checkpoint Timeline */}
           {tracking?.checkpoints && (
-            <div className="pt-2 border-t border-[#DCE5E8]">
-              <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#64748B] mb-4">
+            <div className="pt-2 border-t border-[#EFE9E0]">
+              <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5E5752] mb-4">
                 Dispatch &amp; Transit Milestones
               </h3>
               <ol className="space-y-4">
@@ -521,8 +527,8 @@ export function TrackOrderPage() {
                     <div
                       className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 border ${
                         cp.completed
-                          ? 'bg-[#00796B] border-[#00796B] text-[#F6F8F9]'
-                          : 'bg-[#F6F8F9] border-[#DCE5E8] text-[#64748B]'
+                          ? 'bg-[#B90E2E] border-[#B90E2E] text-[#FAF6F0]'
+                          : 'bg-[#FAF6F0] border-[#EFE9E0] text-[#5E5752]'
                       }`}
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
@@ -531,12 +537,12 @@ export function TrackOrderPage() {
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <p
                           className={`font-medium ${
-                            cp.completed ? 'text-[#0F172A]' : 'text-[#64748B]'
+                            cp.completed ? 'text-[#222222]' : 'text-[#5E5752]'
                           }`}
                         >
                           {cp.title}
                         </p>
-                        <time className="text-xs font-mono text-[#64748B] tabular-nums">
+                        <time className="text-xs font-mono text-[#5E5752] tabular-nums">
                           {cp.completed
                             ? new Date(cp.timestamp).toLocaleString('en-IN', {
                                 day: 'numeric',
@@ -547,8 +553,8 @@ export function TrackOrderPage() {
                             : 'Pending'}
                         </time>
                       </div>
-                      <p className="text-xs text-[#475569] mt-0.5">{cp.location}</p>
-                      <p className="text-xs text-[#64748B] mt-0.5">{cp.detail}</p>
+                      <p className="text-xs text-[#5E5752] mt-0.5">{cp.location}</p>
+                      <p className="text-xs text-[#5E5752] mt-0.5">{cp.detail}</p>
                     </div>
                   </li>
                 ))}
@@ -557,36 +563,36 @@ export function TrackOrderPage() {
           )}
 
           {/* Line Items */}
-          <div className="divide-y divide-[#EEF4F3] border-t border-[#DCE5E8]">
+          <div className="divide-y divide-[#EFE9E0] border-t border-[#EFE9E0]">
             {order.items.map((it) => (
               <div key={it.sku} className="py-3 flex items-center justify-between text-sm">
                 <div className="flex items-center gap-3">
-                  <Package className="w-4 h-4 text-[#64748B]" />
+                  <Package className="w-4 h-4 text-[#5E5752]" />
                   <div>
-                    <p className="font-medium text-[#0F172A]">{it.name}</p>
-                    <p className="text-xs text-[#64748B]">
+                    <p className="font-medium text-[#222222]">{it.name}</p>
+                    <p className="text-xs text-[#5E5752]">
                       {it.variantLabel} × {it.quantity}
                     </p>
                   </div>
                 </div>
-                <span className="font-semibold tabular-nums">{formatINR(it.price * it.quantity)}</span>
+                <span className="font-semibold tabular-nums text-[#222222]">{formatINR(it.price * it.quantity)}</span>
               </div>
             ))}
           </div>
 
           {/* Actions */}
-          <div className="flex flex-wrap gap-3 pt-4 border-t border-[#DCE5E8]">
+          <div className="flex flex-wrap gap-3 pt-4 border-t border-[#EFE9E0]">
             <button
               type="button"
               onClick={() => setShowInvoice(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-[#00796B] text-[#F6F8F9] text-xs font-medium rounded-lg hover:bg-[#005B4F] cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-[#B90E2E] text-[#FAF6F0] text-xs font-medium rounded-full hover:bg-[#8E0921] cursor-pointer"
             >
-              <FileText className="w-4 h-4 text-[#7DD3C0]" /> View Order Bill
+              <FileText className="w-4 h-4 text-[#FCEEEF]" /> View Order Bill
             </button>
             <button
               type="button"
               onClick={() => downloadGstInvoiceHtml(order, settings)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-[#EEF4F3] text-[#0F172A] border border-[#DCE5E8] text-xs font-medium rounded-lg hover:bg-[#DCE5E8]/60 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-[#FCEEEF] text-[#222222] border border-[#F3D5DB] text-xs font-medium rounded-full hover:bg-[#F3D5DB]/40 cursor-pointer"
             >
               <Download className="w-4 h-4" /> Download Bill
             </button>
@@ -596,7 +602,7 @@ export function TrackOrderPage() {
                 href={tracking.trackingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-[#E6F4F1] text-[#00695C] border border-[#B2DFDB] text-xs font-semibold rounded-lg hover:bg-[#B2DFDB]/40"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-[#FCEEEF] text-[#B90E2E] border border-[#F3D5DB] text-xs font-semibold rounded-full hover:bg-[#F3D5DB]/40"
               >
                 <ExternalLink className="w-4 h-4" /> Track on {tracking.courierPartner}
               </a>
@@ -609,9 +615,9 @@ export function TrackOrderPage() {
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 border border-[#DCE5E8] text-[#0F172A] text-xs font-medium rounded-lg hover:bg-[#F6F8F9]"
+              className="inline-flex items-center gap-2 px-4 py-2 border border-[#EFE9E0] text-[#222222] text-xs font-medium rounded-full hover:bg-[#FAF6F0]"
             >
-              <MessageCircle className="w-4 h-4 text-[#00796B]" /> WhatsApp Support
+              <MessageCircle className="w-4 h-4 text-[#B90E2E]" /> WhatsApp Support
             </a>
 
             {order.orderStatus !== 'cancelled' &&
@@ -620,7 +626,7 @@ export function TrackOrderPage() {
                 <button
                   type="button"
                   onClick={() => setReturnOpen(!returnOpen)}
-                  className="inline-flex items-center gap-2 px-4 py-2 border border-[#DCE5E8] text-[#0F172A] text-xs font-medium rounded-lg hover:bg-[#F6F8F9] cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 border border-[#EFE9E0] text-[#222222] text-xs font-medium rounded-full hover:bg-[#FAF6F0] cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" /> Request Return / Refund
                 </button>
@@ -628,19 +634,19 @@ export function TrackOrderPage() {
           </div>
 
           {returnOpen && (
-            <form onSubmit={handleReturnSubmit} className="p-4 bg-[#F6F8F9] rounded-xl border border-[#DCE5E8] space-y-3">
-              <p className="text-xs font-semibold text-[#0F172A]">Return &amp; Refund Request</p>
+            <form onSubmit={handleReturnSubmit} className="p-4 bg-[#FAF6F0] rounded-xl border border-[#EFE9E0] space-y-3">
+              <p className="text-xs font-semibold text-[#222222]">Return &amp; Refund Request</p>
               <textarea
                 rows={3}
                 required
                 value={returnReason}
                 onChange={(e) => setReturnReason(e.target.value)}
                 placeholder="Please describe the reason for return or refund..."
-                className="w-full px-3 py-2 text-sm bg-white border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
+                className="w-full px-3 py-2 text-sm bg-[#FFFFFF] border border-[#EFE9E0] rounded-lg focus:outline-none focus:border-[#B90E2E] text-[#222222]"
               />
               <button
                 type="submit"
-                className="px-4 py-2 bg-[#00796B] text-[#F6F8F9] text-xs font-medium rounded-lg cursor-pointer"
+                className="px-5 py-2 bg-[#B90E2E] text-[#FAF6F0] text-xs font-semibold rounded-full hover:bg-[#8E0921] cursor-pointer"
               >
                 Submit Return Request
               </button>
@@ -659,8 +665,10 @@ export function TrackOrderPage() {
       )}
       </div>
 
-      <div className="mt-16 pt-12 border-t border-[#DCE5E8]">
-        <IndiaDeliveryMap />
+      <div className="mt-16 pt-12 border-t border-[#EFE9E0]">
+        <Suspense fallback={<div className="h-[340px] rounded-xl bg-[#FCEEEF]/60 animate-pulse" />}>
+          <IndiaDeliveryMap />
+        </Suspense>
       </div>
     </div>
   );

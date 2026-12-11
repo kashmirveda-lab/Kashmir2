@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowRight, Check, ChevronDown, Copy, Mail, MapPin, Phone, Share2 } from 'lucide-react';
+import { ArrowRight, Check, Copy, Mail, MapPin, Minus, Phone, Plus, Share2 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useStore } from '../context/StoreContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -20,15 +20,15 @@ export function AboutPage() {
         path="/about"
       />
       <div className="space-y-4">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#00796B]">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B90E2E]">
           {ui.content.aboutKicker}
         </p>
-        <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-[#0F172A]">
+        <h1 className="font-display text-4xl sm:text-5xl font-normal tracking-tight text-[#222222]">
           {lang === 'hi'
             ? 'पाम्पोर की करेवा पहाड़ियों और लद्दाख से प्रेरित विरासत'
             : settings.storyTitle}
         </h1>
-        <p className="text-base text-[#475569] leading-relaxed">
+        <p className="text-base text-[#5E5752] leading-relaxed">
           {lang === 'hi'
             ? 'भारत की ऐतिहासिक केसर राजधानी गुंदबल, पाम्पोर में जन्मे कश्मीर आयुर्वेद की साझेदारी पीढ़ी-दर-पीढ़ी केसर उत्पादकों, जंगली शहद संग्रहकर्ताओं और आयुर्वेदिक वैद्यों से जुड़ी है। हर जार कम तापमान पर, छोटे बैचों में और लैब-परीक्षण के बाद पैक किया जाता है।'
             : settings.storyBody}
@@ -36,15 +36,15 @@ export function AboutPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="relative aspect-[16/10] rounded-xl overflow-hidden border border-[#DCE5E8] bg-[#EEF4F3]">
+        <div className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-[#EFE9E0] bg-[#FAF6F0]">
           <img
             src={settings.storyImageUrl}
             alt="Pampore Saffron Fields, Kashmir"
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-[#002B36]/85 to-transparent text-[#F6F8F9]">
-            <p className="text-[10px] uppercase tracking-[0.16em] text-[#7DD3C0] font-semibold">
+          <div className="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-[#8E0921]/90 to-transparent text-[#FAF6F0]">
+            <p className="text-[10px] uppercase tracking-[0.16em] text-[#FCEEEF] font-semibold">
               {ui.home.pamporeLabel}
             </p>
             <p className="font-display text-lg">
@@ -52,15 +52,15 @@ export function AboutPage() {
             </p>
           </div>
         </div>
-        <div className="relative aspect-[16/10] rounded-xl overflow-hidden border border-[#DCE5E8] bg-[#EEF4F3]">
+        <div className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-[#EFE9E0] bg-[#FAF6F0]">
           <img
             src="/src/assets/images/real_ladakh_seabuckthorn_1795109970332.jpg"
             alt="Leh-Ladakh Sea Buckthorn Valleys"
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-[#002B36]/85 to-transparent text-[#F6F8F9]">
-            <p className="text-[10px] uppercase tracking-[0.16em] text-[#7DD3C0] font-semibold">
+          <div className="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-[#8E0921]/90 to-transparent text-[#FAF6F0]">
+            <p className="text-[10px] uppercase tracking-[0.16em] text-[#FCEEEF] font-semibold">
               {ui.home.ladakhLabel}
             </p>
             <p className="font-display text-lg">
@@ -94,14 +94,14 @@ export function AboutPage() {
             ]
           : settings.whyChooseItems
         ).map((item) => (
-          <div key={item.title} className="bg-white p-7 rounded-xl border border-[#DCE5E8]">
-            <h2 className="font-display text-2xl font-semibold text-[#0F172A]">{item.title}</h2>
-            <p className="text-sm text-[#475569] mt-2 leading-relaxed">{item.detail}</p>
+          <div key={item.title} className="bg-[#FFFFFF] p-7 rounded-[22px] border border-[#EFE9E0]">
+            <h2 className="font-display text-2xl font-medium text-[#222222]">{item.title}</h2>
+            <p className="text-sm text-[#5E5752] mt-2 leading-relaxed">{item.detail}</p>
           </div>
         ))}
       </div>
 
-      <div className="pt-8 border-t border-[#DCE5E8]">
+      <div className="pt-8 border-t border-[#EFE9E0]">
         <Artisans showStoryLink={false} />
       </div>
     </div>
@@ -142,44 +142,44 @@ export function ContactPage() {
         path="/contact"
       />
       <div className="lg:col-span-5 space-y-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#00796B]">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B90E2E]">
           {ui.content.contactKicker}
         </p>
-        <h1 className="font-display text-4xl font-semibold tracking-tight text-[#0F172A]">
+        <h1 className="font-display text-4xl font-normal tracking-tight text-[#222222]">
           {ui.content.contactTitle}
         </h1>
-        <p className="text-sm text-[#475569] leading-relaxed">{ui.content.contactSubtitle}</p>
+        <p className="text-sm text-[#5E5752] leading-relaxed">{ui.content.contactSubtitle}</p>
 
         <div className="space-y-4 pt-2 text-sm">
           <div className="flex items-start gap-3">
-            <MapPin className="w-5 h-5 text-[#0F172A] shrink-0 mt-0.5" />
+            <MapPin className="w-5 h-5 text-[#B90E2E] shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-[#0F172A]">{ui.content.harvestCenter}</p>
-              <p className="text-[#475569]">{settings.address}</p>
+              <p className="font-semibold text-[#222222]">{ui.content.harvestCenter}</p>
+              <p className="text-[#5E5752]">{settings.address}</p>
             </div>
           </div>
           <div className="flex items-start gap-3">
-            <Phone className="w-5 h-5 text-[#0F172A] shrink-0 mt-0.5" />
+            <Phone className="w-5 h-5 text-[#B90E2E] shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-[#0F172A]">{ui.content.phoneLabel}</p>
-              <p className="font-mono text-[#475569]">{settings.phone}</p>
+              <p className="font-semibold text-[#222222]">{ui.content.phoneLabel}</p>
+              <p className="font-mono text-[#5E5752]">{settings.phone}</p>
             </div>
           </div>
           <div className="flex items-start gap-3">
-            <Mail className="w-5 h-5 text-[#0F172A] shrink-0 mt-0.5" />
+            <Mail className="w-5 h-5 text-[#B90E2E] shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-[#0F172A]">{ui.content.supportLabel}</p>
-              <p className="text-[#475569]">{settings.supportEmail}</p>
+              <p className="font-semibold text-[#222222]">{ui.content.supportLabel}</p>
+              <p className="text-[#5E5752]">{settings.supportEmail}</p>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="lg:col-span-7 bg-white border border-[#DCE5E8] rounded-xl p-6 sm:p-8">
+      <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#EFE9E0] rounded-2xl p-6 sm:p-8">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1">
+              <label className="block text-xs font-medium text-[#5E5752] mb-1">
                 {ui.content.fullName}
               </label>
               <input
@@ -187,11 +187,11 @@ export function ContactPage() {
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#FAF6F0] border border-[#EFE9E0] rounded-lg focus:outline-none focus:border-[#B90E2E] text-[#222222]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1">
+              <label className="block text-xs font-medium text-[#5E5752] mb-1">
                 {ui.content.email}
               </label>
               <input
@@ -199,24 +199,24 @@ export function ContactPage() {
                 required
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#FAF6F0] border border-[#EFE9E0] rounded-lg focus:outline-none focus:border-[#B90E2E] text-[#222222]"
               />
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1">
+              <label className="block text-xs font-medium text-[#5E5752] mb-1">
                 {ui.content.phone}
               </label>
               <input
                 type="tel"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#FAF6F0] border border-[#EFE9E0] rounded-lg focus:outline-none focus:border-[#B90E2E] text-[#222222]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1">
+              <label className="block text-xs font-medium text-[#5E5752] mb-1">
                 {ui.content.subject}
               </label>
               <input
@@ -224,12 +224,12 @@ export function ContactPage() {
                 required
                 value={form.subject}
                 onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#FAF6F0] border border-[#EFE9E0] rounded-lg focus:outline-none focus:border-[#B90E2E] text-[#222222]"
               />
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#475569] mb-1">
+            <label className="block text-xs font-medium text-[#5E5752] mb-1">
               {ui.content.message}
             </label>
             <textarea
@@ -237,11 +237,11 @@ export function ContactPage() {
               required
               value={form.message}
               onChange={(e) => setForm({ ...form, message: e.target.value })}
-              className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#FAF6F0] border border-[#EFE9E0] rounded-lg focus:outline-none focus:border-[#B90E2E] text-[#222222]"
             />
           </div>
           {needsGoogle && !user && (
-            <div className="p-3 rounded-lg bg-[#F6F8F9] border border-[#DCE5E8] text-xs text-[#0F172A] flex flex-wrap items-center justify-between gap-2">
+            <div className="p-3 rounded-lg bg-[#FAF6F0] border border-[#EFE9E0] text-xs text-[#222222] flex flex-wrap items-center justify-between gap-2">
               <span>Sign in with Google to submit your contact enquiry directly.</span>
               <button
                 type="button"
@@ -254,7 +254,7 @@ export function ContactPage() {
                     notify(err instanceof Error ? err.message : 'Google sign-in failed', 'error');
                   }
                 }}
-                className="px-3 py-1.5 rounded-lg bg-[#00796B] text-[#F6F8F9] font-medium cursor-pointer"
+                className="px-4 py-1.5 rounded-full bg-[#B90E2E] text-[#FAF6F0] font-medium cursor-pointer"
               >
                 Continue with Google
               </button>
@@ -263,7 +263,7 @@ export function ContactPage() {
           <button
             type="submit"
             disabled={sending}
-            className="w-full py-3 bg-[#00796B] text-[#F6F8F9] text-sm font-medium rounded-lg hover:bg-[#005B4F] cursor-pointer"
+            className="w-full py-3 bg-[#B90E2E] text-[#FAF6F0] text-sm font-semibold rounded-full hover:bg-[#8E0921] cursor-pointer transition-colors"
           >
             {sending ? ui.content.sendingBtn : ui.content.sendBtn}
           </button>
@@ -371,14 +371,14 @@ export function BlogPage() {
         />
       )}
 
-      <div className="border-b border-[#DCE5E8] pb-6 mb-10">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#00796B]">
+      <div className="border-b border-[#EFE9E0] pb-6 mb-10">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B90E2E]">
           {ui.content.blogKicker}
         </p>
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#0F172A] mt-1 [text-wrap:balance]">
+        <h1 className="font-display text-3xl sm:text-4xl font-normal tracking-tight text-[#222222] mt-1 [text-wrap:balance]">
           {ui.content.blogTitle}
         </h1>
-        <p className="text-sm text-[#475569] mt-2 max-w-2xl leading-relaxed">
+        <p className="text-sm text-[#5E5752] mt-2 max-w-2xl leading-relaxed">
           {lang === 'hi'
             ? 'पाम्पोर मोंगरा केसर के फायदे, केसर प्राइस पर ग्राम, शुद्ध शिलाजीत जांच और ऑर्गेनिक एसेंशियल ऑयल्स पर प्रामाणिक शोध लेख।'
             : 'In-depth botanical research on Pampore Mongra kesar, saffron price per gram, NABL-tested pure Shilajit, and wood-pressed Kashmiri oils.'}
@@ -386,12 +386,12 @@ export function BlogPage() {
       </div>
 
       {selected ? (
-        <article className="bg-white border border-[#DCE5E8] rounded-xl p-6 sm:p-8 space-y-6 max-w-3xl mx-auto">
+        <article className="bg-[#FFFFFF] border border-[#EFE9E0] rounded-2xl p-6 sm:p-8 space-y-6 max-w-3xl mx-auto">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => navigate('/blog')}
-              className="min-h-[40px] inline-flex items-center text-xs font-semibold text-[#00796B] hover:underline cursor-pointer"
+              className="min-h-[40px] inline-flex items-center text-xs font-semibold text-[#B90E2E] hover:underline cursor-pointer"
             >
               ← {ui.content.backArticles}
             </button>
@@ -399,12 +399,12 @@ export function BlogPage() {
               <button
                 type="button"
                 onClick={() => handleCopyGuideLink(selected)}
-                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F6F8F9] border border-[#DCE5E8] text-xs font-medium text-[#0F172A] hover:border-[#00796B] cursor-pointer"
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#EFE9E0] text-xs font-medium text-[#222222] hover:border-[#B90E2E] cursor-pointer"
               >
                 {copiedSlug ? (
-                  <Check className="w-3.5 h-3.5 text-[#00796B]" />
+                  <Check className="w-3.5 h-3.5 text-[#B90E2E]" />
                 ) : (
-                  <Copy className="w-3.5 h-3.5 text-[#475569]" />
+                  <Copy className="w-3.5 h-3.5 text-[#5E5752]" />
                 )}
                 <span>
                   {copiedSlug
@@ -420,7 +420,7 @@ export function BlogPage() {
                 type="button"
                 onClick={() => handleShareGuide(selected)}
                 aria-label="Share article"
-                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#00796B] text-white text-xs font-semibold hover:bg-[#005B4F] cursor-pointer"
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#B90E2E] text-[#FAF6F0] text-xs font-semibold hover:bg-[#8E0921] cursor-pointer"
               >
                 <Share2 className="w-3.5 h-3.5" />
                 <span>{lang === 'hi' ? 'शेयर' : 'Share'}</span>
@@ -428,10 +428,10 @@ export function BlogPage() {
             </div>
           </div>
 
-          <h2 className="font-display text-2xl sm:text-4xl font-semibold text-[#0F172A] leading-tight [text-wrap:balance]">
+          <h2 className="font-display text-2xl sm:text-4xl font-normal text-[#222222] leading-tight [text-wrap:balance]">
             {selected.title}
           </h2>
-          <p className="text-xs text-[#64748B]">
+          <p className="text-xs text-[#5E5752]">
             {selected.author} ·{' '}
             {new Date(selected.publishedAt).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN')}
           </p>
@@ -440,22 +440,22 @@ export function BlogPage() {
             alt={selected.title}
             decoding="async"
             referrerPolicy="no-referrer"
-            className="w-full aspect-[16/9] object-cover rounded-xl bg-[#EEF4F3]"
+            className="w-full aspect-[16/9] object-cover rounded-xl bg-[#FAF6F0]"
           />
-          <p className="text-base text-[#0F172A] leading-relaxed whitespace-pre-line">
+          <p className="text-base text-[#222222] leading-relaxed whitespace-pre-line">
             {selected.content}
           </p>
 
-          <div className="pt-6 border-t border-[#DCE5E8] space-y-4">
+          <div className="pt-6 border-t border-[#EFE9E0] space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00796B]">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#B90E2E]">
                 {lang === 'hi'
                   ? 'इस गाइड से जुड़े शुद्ध और नए उत्पाद देखें'
                   : 'Featured & New Formulations From This Guide'}
               </p>
               <Link
                 to="/kashmiri-saffron"
-                className="text-xs font-semibold text-[#00796B] hover:underline"
+                className="text-xs font-semibold text-[#B90E2E] hover:underline"
               >
                 {lang === 'hi' ? 'कश्मीरी केसर गाइड हब →' : 'Kashmiri Saffron Hub →'}
               </Link>
@@ -465,22 +465,22 @@ export function BlogPage() {
                 <Link
                   key={prod.id}
                   to={`/product/${prod.slug}`}
-                  className="p-3 rounded-lg bg-[#F6F8F9] border border-[#DCE5E8] hover:border-[#00796B] text-xs font-semibold text-[#0F172A] flex items-center justify-between gap-2 transition-colors"
+                  className="p-3 rounded-lg bg-[#FAF6F0] border border-[#EFE9E0] hover:border-[#B90E2E] text-xs font-semibold text-[#222222] flex items-center justify-between gap-2 transition-colors"
                 >
                   <div className="min-w-0">
                     <span className="line-clamp-1 block">{prod.name}</span>
-                    <span className="text-[11px] font-medium text-[#00796B]">
+                    <span className="text-[11px] font-medium text-[#B90E2E] tabular-nums">
                       ₹{prod.sellingPrice.toLocaleString('en-IN')} · {prod.weight}
                     </span>
                   </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#00796B] shrink-0" />
+                  <ArrowRight className="w-3.5 h-3.5 text-[#B90E2E] shrink-0" />
                 </Link>
               ))}
             </div>
 
             {localizedBlogs.filter((b) => b.slug !== selected.slug).length > 0 && (
-              <div className="pt-4 border-t border-[#EEF4F3] flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
-                <span className="font-semibold text-[#64748B]">
+              <div className="pt-4 border-t border-[#EFE9E0] flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+                <span className="font-semibold text-[#5E5752]">
                   {lang === 'hi' ? 'अन्य शोध लेख:' : 'More Research Guides:'}
                 </span>
                 {localizedBlogs
@@ -489,7 +489,7 @@ export function BlogPage() {
                     <Link
                       key={other.id}
                       to={`/blog/${other.slug}`}
-                      className="font-semibold text-[#00796B] hover:underline"
+                      className="font-semibold text-[#B90E2E] hover:underline"
                     >
                       {other.title} →
                     </Link>
@@ -505,9 +505,9 @@ export function BlogPage() {
               <Link
                 key={post.id}
                 to={`/blog/${post.slug}`}
-                className="group bg-white border border-[#DCE5E8] rounded-xl overflow-hidden hover:border-[#00796B] transition-colors flex flex-col"
+                className="group bg-[#FFFFFF] border border-[#EFE9E0] rounded-2xl overflow-hidden hover:border-[#B90E2E] transition-colors flex flex-col"
               >
-                <div className="aspect-[4/3] bg-[#EEF4F3] overflow-hidden">
+                <div className="aspect-[4/3] bg-[#FAF6F0] overflow-hidden">
                   <img
                     src={post.imageUrl}
                     alt={post.title}
@@ -519,18 +519,18 @@ export function BlogPage() {
                 </div>
                 <div className="p-6 space-y-2 flex-1 flex flex-col justify-between">
                   <div className="space-y-2">
-                    <p className="text-xs text-[#64748B]">
+                    <p className="text-xs text-[#5E5752]">
                       {new Date(post.publishedAt).toLocaleDateString(
                         lang === 'hi' ? 'hi-IN' : 'en-IN'
                       )}{' '}
                       · {post.author}
                     </p>
-                    <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#0F172A] group-hover:text-[#00796B] transition-colors">
+                    <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#222222] group-hover:text-[#B90E2E] transition-colors">
                       {post.title}
                     </h2>
-                    <p className="text-sm text-[#475569] line-clamp-3">{post.excerpt}</p>
+                    <p className="text-sm text-[#5E5752] line-clamp-3">{post.excerpt}</p>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00796B] pt-3">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B90E2E] pt-3">
                     {lang === 'hi' ? 'पूरा गाइड पढ़ें' : 'Read Full Research Guide'}
                     <ArrowRight className="w-3.5 h-3.5" />
                   </span>
@@ -539,16 +539,16 @@ export function BlogPage() {
             ))}
           </div>
 
-          <section className="bg-white border border-[#DCE5E8] rounded-xl p-6 space-y-4">
+          <section className="bg-[#FFFFFF] border border-[#EFE9E0] rounded-2xl p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-display text-xl font-semibold text-[#0F172A]">
+              <h2 className="font-display text-xl font-semibold text-[#222222]">
                 {lang === 'hi'
                   ? 'ब्लॉग गाइड से सीधे हमारे प्रमुख व नए उत्पाद खरीदें'
                   : 'Shop Featured & New Himalayan Formulations Directly'}
               </h2>
               <Link
                 to="/kashmiri-saffron"
-                className="text-xs font-semibold text-[#00796B] hover:underline"
+                className="text-xs font-semibold text-[#B90E2E] hover:underline"
               >
                 {lang === 'hi' ? 'कश्मीरी केसर पेज →' : 'Buy Kashmiri Saffron →'}
               </Link>
@@ -560,10 +560,10 @@ export function BlogPage() {
                   <Link
                     key={rawProd.id}
                     to={`/product/${rawProd.slug}`}
-                    className="p-3 rounded-lg bg-[#F6F8F9] border border-[#DCE5E8] hover:border-[#00796B] text-xs font-semibold text-[#0F172A] flex items-center justify-between gap-2 transition-colors"
+                    className="p-3 rounded-lg bg-[#FAF6F0] border border-[#EFE9E0] hover:border-[#B90E2E] text-xs font-semibold text-[#222222] flex items-center justify-between gap-2 transition-colors"
                   >
                     <span className="truncate">{lp.name}</span>
-                    <span className="text-[11px] text-[#00796B] shrink-0">
+                    <span className="text-[11px] text-[#B90E2E] shrink-0 tabular-nums">
                       ₹{rawProd.sellingPrice.toLocaleString('en-IN')}
                     </span>
                   </Link>
@@ -590,31 +590,40 @@ export function FaqPage() {
         path="/faq"
         faqs={faqs}
       />
-      <h1 className="font-display text-4xl font-semibold tracking-tight text-[#0F172A] mb-8">
-        {ui.content.faqTitle}
-      </h1>
-      <div className="space-y-3">
-        {faqs.map((item, idx) => (
-          <div key={item.q} className="bg-white border border-[#DCE5E8] rounded-xl overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setOpenIdx(openIdx === idx ? null : idx)}
-              className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm text-[#0F172A] cursor-pointer"
+      <div className="text-center mb-10">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B90E2E] mb-2">
+          {lang === 'hi' ? 'शुद्धता और डिलीवरी सहायता' : 'Purity & Order Support'}
+        </p>
+        <h1 className="font-display text-3xl sm:text-5xl font-normal tracking-tight text-[#B90E2E]">
+          {ui.content.faqTitle}
+        </h1>
+      </div>
+      <div className="space-y-3.5">
+        {faqs.map((item, idx) => {
+          const isOpen = openIdx === idx;
+          return (
+            <div
+              key={item.q}
+              className="bg-[#FFFFFF] border border-[#EFE9E0] rounded-[20px] overflow-hidden shadow-[0_6px_18px_-10px_rgba(34,34,34,0.08)]"
             >
-              <span>{item.q}</span>
-              <ChevronDown
-                className={`w-4 h-4 shrink-0 transition-transform text-[#475569] ${
-                  openIdx === idx ? 'rotate-180' : ''
-                }`}
-              />
-            </button>
-            {openIdx === idx && (
-              <div className="px-6 pb-5 text-sm text-[#475569] leading-relaxed border-t border-[#EEF4F3] pt-3">
-                {item.a}
-              </div>
-            )}
-          </div>
-        ))}
+              <button
+                type="button"
+                onClick={() => setOpenIdx(isOpen ? null : idx)}
+                className="w-full px-6 py-4.5 text-left flex items-center justify-between gap-4 font-medium text-sm sm:text-base text-[#222222] cursor-pointer"
+              >
+                <span>{item.q}</span>
+                <span className="w-7 h-7 rounded-full border-[1.5px] border-[#B90E2E] text-[#B90E2E] bg-white flex items-center justify-center shrink-0">
+                  {isOpen ? <Minus className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                </span>
+              </button>
+              {isOpen && (
+                <div className="px-6 pb-5 text-sm text-[#5E5752] leading-relaxed border-t border-[#EFE9E0] pt-3.5">
+                  {item.a}
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -643,17 +652,17 @@ export function PolicyPage({
         description={`${policy.title} for Kashmir Ayurveda orders dispatched from Gundbal, Pampore, Jammu & Kashmir.`}
         path={pathMap[policyKey]}
       />
-      <div className="pb-6 border-b border-[#DCE5E8]">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#00796B]">
+      <div className="pb-6 border-b border-[#EFE9E0]">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B90E2E]">
           {settings.brandName} · {ui.content.legalLabel}
         </p>
-        <h1 className="font-display text-4xl font-semibold tracking-tight text-[#0F172A] mt-1">{policy.title}</h1>
+        <h1 className="font-display text-4xl font-semibold tracking-tight text-[#222222] mt-1">{policy.title}</h1>
       </div>
-      <div className="space-y-6 bg-white p-8 rounded-xl border border-[#DCE5E8]">
+      <div className="space-y-6 bg-[#FFFFFF] p-8 rounded-2xl border border-[#EFE9E0]">
         {policy.sections.map((s) => (
           <section key={s.heading} className="space-y-2">
-            <h2 className="font-display text-2xl font-semibold text-[#0F172A]">{s.heading}</h2>
-            <p className="text-sm text-[#475569] leading-relaxed">{s.body}</p>
+            <h2 className="font-display text-2xl font-semibold text-[#222222]">{s.heading}</h2>
+            <p className="text-sm text-[#5E5752] leading-relaxed">{s.body}</p>
           </section>
         ))}
       </div>

@@ -35,6 +35,9 @@ export default defineConfig(() => {
     },
     build: {
       chunkSizeWarningLimit: 600,
+      cssCodeSplit: true,
+      sourcemap: false,
+      assetsInlineLimit: 4096,
       rolldownOptions: {
         output: {
           codeSplitting: {
@@ -42,12 +45,22 @@ export default defineConfig(() => {
               {
                 name: 'react-vendor',
                 test: /node_modules\/(react|react-dom|react-router|react-router-dom|react-helmet-async|scheduler)\//,
-                priority: 20,
+                priority: 25,
               },
               {
                 name: 'ui-vendor',
                 test: /node_modules\/(lucide-react|motion|framer-motion)\//,
-                priority: 15,
+                priority: 20,
+              },
+              {
+                name: 'india-map',
+                test: /node_modules\/@svg-maps\/india\//,
+                priority: 18,
+              },
+              {
+                name: 'firebase-vendor',
+                test: /node_modules\/(firebase|@firebase)\//,
+                priority: 16,
               },
             ],
           },

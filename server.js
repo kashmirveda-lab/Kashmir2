@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import express from 'express';
 import dotenv from 'dotenv';
 import { db, initDatabase, uid } from './server/db.js';
@@ -74,12 +75,55 @@ if (!fs.existsSync(UPLOADS_DIR)) {
 
 const app = express();
 app.set('trust proxy', 1);
+app.disable('x-powered-by');
+
+// Lightweight native Brotli / Gzip response compression for fast initial load
+app.use((req, res, next) => {
+  if (req.headers.range || req.method === 'HEAD') return next();
+  const acceptEnc = String(req.headers['accept-encoding'] || '');
+  const enc = acceptEnc.includes('br') ? 'br' : acceptEnc.includes('gzip') ? 'gzip' : '';
+  if (!enc) return next();
+
+  const origSend = res.send.bind(res);
+  res.send = (body) => {
+    const contentType = String(res.getHeader('Content-Type') || '');
+    const isCompressible =
+      typeof body === 'string' ||
+      Buffer.isBuffer(body)
+        ? /text\/|application\/(?:javascript|json|xml)|image\/svg\+xml/i.test(contentType) ||
+          typeof body === 'string'
+        : false;
+    if (!isCompressible || res.headersSent || res.getHeader('Content-Encoding')) {
+      return origSend(body);
+    }
+    const rawBuf = Buffer.isBuffer(body) ? body : Buffer.from(body, 'utf-8');
+    if (rawBuf.length < 1024) {
+      return origSend(body);
+    }
+    try {
+      const compressed =
+        enc === 'br'
+          ? zlib.brotliCompressSync(rawBuf, {
+              params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 },
+            })
+          : zlib.gzipSync(rawBuf, { level: 6 });
+      res.setHeader('Content-Encoding', enc);
+      res.setHeader('Vary', 'Accept-Encoding');
+      res.setHeader('Content-Length', String(compressed.length));
+      return origSend(compressed);
+    } catch {
+      return origSend(body);
+    }
+  };
+  next();
+});
+
 app.use('/api/admin/upload', express.json({ limit: '60mb' }));
 app.use(express.json({ limit: '10mb' }));
 app.use(attachSession);
-app.use('/uploads', express.static(UPLOADS_DIR, { maxAge: '7d' }));
-app.use('/assets', express.static(path.resolve(process.cwd(), 'public', 'assets'), { dotfiles: 'allow', maxAge: '7d' }));
-app.use('/src/assets', express.static(path.resolve(process.cwd(), 'src', 'assets'), { maxAge: '7d', dotfiles: 'allow' }));
+app.use('/uploads', express.static(UPLOADS_DIR, { maxAge: '30d', etag: true }));
+app.use('/assets', express.static(path.resolve(process.cwd(), 'public', 'assets'), { dotfiles: 'allow', maxAge: '30d', etag: true }));
+app.use('/src/assets', express.static(path.resolve(process.cwd(), 'src', 'assets'), { maxAge: '30d', dotfiles: 'allow', etag: true }));
 
 // ==================== HEALTH & SEO ====================
 app.get('/api/health', (_req, res) => {
@@ -96,8 +140,6 @@ const DEPRECATED_SAFFRON_SLUG_REDIRECTS = {
   'prod_organic_mogra_kashmiri_saffron': 'pampore-grade-a1-mongra-saffron',
   'pure-red-fresh-saffron': 'pampore-grade-a1-mongra-saffron',
   'prod_pure_red_fresh_saffron': 'pampore-grade-a1-mongra-saffron',
-  'premium-kashmiri-royal-reserve-mongra-saffron': 'pampore-grade-a1-mongra-saffron',
-  'prod_royal_reserve_mongra_saffron': 'pampore-grade-a1-mongra-saffron',
   'buy-now-kashmiri-saffron': 'premium-kashmiri-saffron-reserve',
   'prod_buy_now_kashmiri_saffron': 'premium-kashmiri-saffron-reserve',
   'kashmiri-gi-tag-saffron': 'premium-kashmiri-saffron-reserve',
@@ -108,14 +150,6 @@ const DEPRECATED_SAFFRON_SLUG_REDIRECTS = {
   'prod_ka_premium_pure_kesari': 'premium-kashmiri-saffron-reserve',
   'organic-premium-kashmiri-saffron': 'premium-kashmiri-saffron-reserve',
   'prod_organic_premium_kashmiri_saffron': 'premium-kashmiri-saffron-reserve',
-  'premium-kashmiri-kesar-milk-maternal-wellness': 'premium-kashmiri-saffron-reserve',
-  'prod_maternal_kesar_wellness': 'premium-kashmiri-saffron-reserve',
-  'pampore-harvest-ritual-gift-box': 'premium-kashmiri-saffron-reserve',
-  'prod_saffron_ritual_box': 'premium-kashmiri-saffron-reserve',
-  'kashmiri-saffron-half-cut-choora': 'authentic-pampore-lacha-kashmiri-saffron',
-  'prod_saffron_half_cut': 'authentic-pampore-lacha-kashmiri-saffron',
-  'super-negin-saffron-export-grade': 'authentic-pampore-lacha-kashmiri-saffron',
-  'prod_super_negin_saffron': 'authentic-pampore-lacha-kashmiri-saffron',
 };
 
 app.get('/product/:slug', (req, res, next) => {
@@ -402,6 +436,7 @@ app.post('/api/account/wishlist/toggle', requireAuth, (req, res) => {
 
 // ==================== PUBLIC STOREFRONT & CATALOG ====================
 app.get('/api/storefront', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
   const categories = db
     .prepare(`
       SELECT c.*, COUNT(p.id) as product_count
@@ -2134,6 +2169,90 @@ app.delete('/api/admin/products/:id', requireAdmin, (req, res) => {
   res.json({ ok: true });
 });
 
+app.post('/api/admin/products/import', requireAdmin, (req, res) => {
+  const incoming = Array.isArray(req.body?.products) ? req.body.products : [];
+  let importedCount = 0;
+  const upsertStmt = db.prepare(`
+    INSERT INTO products (
+      id, name, slug, short_description, description, mrp, selling_price, discount_percent,
+      sku, stock_quantity, low_stock_threshold, category_id, weight, variants_json, images_json, videos_json,
+      ingredients, usage_instructions, benefits_json, specifications_json, rating_avg, review_count,
+      seo_title, seo_description, related_ids_json,
+      is_featured, is_best_seller, is_new_arrival, is_special_offer, is_active, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET
+      name = excluded.name,
+      short_description = excluded.short_description,
+      description = excluded.description,
+      mrp = excluded.mrp,
+      selling_price = excluded.selling_price,
+      discount_percent = excluded.discount_percent,
+      sku = excluded.sku,
+      stock_quantity = excluded.stock_quantity,
+      low_stock_threshold = excluded.low_stock_threshold,
+      category_id = excluded.category_id,
+      weight = excluded.weight,
+      variants_json = excluded.variants_json,
+      images_json = excluded.images_json,
+      videos_json = excluded.videos_json,
+      ingredients = excluded.ingredients,
+      usage_instructions = excluded.usage_instructions,
+      benefits_json = excluded.benefits_json,
+      specifications_json = excluded.specifications_json,
+      seo_title = excluded.seo_title,
+      seo_description = excluded.seo_description,
+      related_ids_json = excluded.related_ids_json,
+      is_featured = excluded.is_featured,
+      is_best_seller = excluded.is_best_seller,
+      is_new_arrival = excluded.is_new_arrival,
+      is_special_offer = excluded.is_special_offer,
+      is_active = excluded.is_active
+  `);
+
+  for (const b of incoming) {
+    if (!b?.id || !b?.name || !b?.sku || !b?.categoryId) continue;
+    const mrp = Number(b.mrp || b.sellingPrice || 1);
+    const price = Number(b.sellingPrice || mrp);
+    const discount = mrp > 0 ? Math.max(0, Math.round(((mrp - price) / mrp) * 100)) : 0;
+    const safeSlug = slugify(String(b.slug || b.name)) || `product-${String(b.id).slice(-6)}`;
+    upsertStmt.run(
+      String(b.id),
+      String(b.name),
+      safeSlug,
+      String(b.shortDescription || ''),
+      String(b.description || ''),
+      mrp,
+      price,
+      discount,
+      String(b.sku),
+      Number(b.stockQuantity ?? 20),
+      Number(b.lowStockThreshold ?? 10),
+      String(b.categoryId),
+      String(b.weight || ''),
+      JSON.stringify(Array.isArray(b.variants) ? b.variants : []),
+      JSON.stringify(Array.isArray(b.images) && b.images.length > 0 ? b.images : ['/src/assets/images/cat_saffron_1795009090608.jpg']),
+      JSON.stringify(Array.isArray(b.videos) ? b.videos : []),
+      String(b.ingredients || ''),
+      String(b.usageInstructions || ''),
+      JSON.stringify(Array.isArray(b.benefits) ? b.benefits : []),
+      JSON.stringify(Array.isArray(b.specifications) ? b.specifications : []),
+      Number(b.ratingAvg ?? 4.9),
+      Number(b.reviewCount ?? 0),
+      String(b.seoTitle || `${b.name} | Kashmir Ayurveda`),
+      String(b.seoDescription || b.shortDescription || ''),
+      JSON.stringify(Array.isArray(b.relatedIds) ? b.relatedIds : []),
+      b.isFeatured ? 1 : 0,
+      b.isBestSeller ? 1 : 0,
+      b.isNewArrival ? 1 : 0,
+      b.isSpecialOffer ? 1 : 0,
+      b.isActive !== false ? 1 : 0,
+      String(b.createdAt || new Date().toISOString())
+    );
+    importedCount++;
+  }
+  res.json({ ok: true, importedCount });
+});
+
 // Admin Categories CRUD
 app.get('/api/admin/categories', requireAdmin, (_req, res) => {
   const rows = db
@@ -2988,9 +3107,10 @@ async function startServer() {
         'Production build not found at dist/index.html. Run "npm run build" before starting in production.'
       );
     }
+    app.use('/assets', express.static(path.join(distDir, 'assets'), { maxAge: '365d', immutable: true }));
     app.use(express.static(distDir, { index: false, maxAge: '7d', dotfiles: 'allow' }));
-    app.use('/src/assets', express.static(path.join(distDir, 'src', 'assets'), { maxAge: '7d', dotfiles: 'allow' }));
-    app.use('/src/assets', express.static(path.resolve(process.cwd(), 'src', 'assets'), { maxAge: '7d', dotfiles: 'allow' }));
+    app.use('/src/assets', express.static(path.join(distDir, 'src', 'assets'), { maxAge: '30d', dotfiles: 'allow' }));
+    app.use('/src/assets', express.static(path.resolve(process.cwd(), 'src', 'assets'), { maxAge: '30d', dotfiles: 'allow' }));
     app.get('*', (req, res) => {
       if (!fs.existsSync(distIndex)) {
         res.status(503).send('Application build missing. Please run npm run build.');

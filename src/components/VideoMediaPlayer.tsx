@@ -62,11 +62,11 @@ export function VideoMediaPlayer({
   if (hasError || !src) {
     return (
       <div
-        className={`w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#002B36] text-[#F6F8F9] ${className}`}
+        className={`w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#8E0921] text-[#FAF6F0] ${className}`}
       >
-        <Film className="w-6 h-6 text-[#F59E0B] mb-2" />
+        <Film className="w-6 h-6 text-[#E3A41B] mb-2" />
         <p className="text-sm font-medium">{title}</p>
-        <p className="text-xs text-[#F6F8F9]/70 mt-1">Video stream unavailable</p>
+        <p className="text-xs text-[#FAF6F0]/70 mt-1">Video stream unavailable</p>
       </div>
     );
   }
@@ -101,7 +101,7 @@ export function VideoMediaPlayer({
   };
 
   return (
-    <div className={`relative w-full h-full bg-[#002B36] ${className}`}>
+    <div className={`relative w-full h-full bg-[#8E0921] ${className}`}>
       <video
         ref={videoRef}
         src={src}
@@ -122,10 +122,10 @@ export function VideoMediaPlayer({
           type="button"
           onClick={togglePlay}
           aria-label={`Play ${title}`}
-          className="absolute inset-0 flex items-center justify-center bg-[#002B36]/25 hover:bg-[#002B36]/15 transition-colors cursor-pointer group"
+          className="absolute inset-0 flex items-center justify-center bg-[#222222]/25 hover:bg-[#222222]/15 transition-colors cursor-pointer group"
         >
-          <span className="w-16 h-16 rounded-full bg-[#F6F8F9]/95 text-[#0F172A] flex items-center justify-center shadow-lg transition-transform duration-200 group-hover:scale-105">
-            <Play className="w-6 h-6 fill-[#0F172A] ml-0.5" />
+          <span className="w-16 h-16 rounded-full bg-[#FAF6F0]/95 text-[#B90E2E] flex items-center justify-center shadow-lg transition-transform duration-200 group-hover:scale-105">
+            <Play className="w-6 h-6 fill-[#B90E2E] ml-0.5" />
           </span>
         </button>
       )}
@@ -135,7 +135,7 @@ export function VideoMediaPlayer({
           type="button"
           onClick={toggleMute}
           aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-          className="absolute top-3 right-3 w-9 h-9 rounded-lg bg-[#002B36]/75 text-[#F6F8F9] hover:bg-[#002B36] flex items-center justify-center backdrop-blur-sm transition-colors cursor-pointer"
+          className="absolute top-3 right-3 w-9 h-9 rounded-full bg-[#222222]/70 text-[#FAF6F0] hover:bg-[#B90E2E] flex items-center justify-center backdrop-blur-sm transition-colors cursor-pointer"
         >
           {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
         </button>

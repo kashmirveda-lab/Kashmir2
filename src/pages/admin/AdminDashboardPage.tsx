@@ -5,6 +5,7 @@ import {
   BarChart3,
   Bell,
   CheckCircle2,
+  CloudUpload,
   CreditCard,
   Download,
   ExternalLink,
@@ -22,8 +23,13 @@ import {
   ShoppingCart,
   Trash2,
 } from 'lucide-react';
+import { auth } from '../../firebase';
 import { api, formatINR, mergeAdminOrders } from '../../lib/api';
-import { subscribeAdminOrdersFromFirestore } from '../../lib/firestoreStore';
+import {
+  fetchAllAdminProductsFromFirestore,
+  isBootstrappedAdmin,
+  subscribeAdminOrdersFromFirestore,
+} from '../../lib/firestoreStore';
 import { useOrderStatusNotification } from '../../hooks/useOrderStatusNotification';
 import { useStore } from '../../context/StoreContext';
 import { InvoiceModal } from '../../components/InvoiceAndLabel';
@@ -89,11 +95,13 @@ export function AdminDashboardPage() {
   const [autoSyncEnabled, setAutoSyncEnabled] = useState(true);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [syncingOrders, setSyncingOrders] = useState(false);
+  const [syncingCatalog, setSyncingCatalog] = useState(false);
 
   const expressOrdersRef = useRef<Order[]>([]);
   const firestoreOrdersRef = useRef<Order[]>([]);
   const seenOrderKeysRef = useRef<Set<string>>(new Set());
   const initialSyncDoneRef = useRef(false);
+  const catalogCloudSyncedRef = useRef(false);
 
   const [dashboard, setDashboard] = useState<AdminDashboardData | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
@@ -248,6 +256,22 @@ export function AdminDashboardPage() {
 
       setProducts(resolvedProducts);
       setCategories(resolvedCategories);
+
+      if (
+        !catalogCloudSyncedRef.current &&
+        isBootstrappedAdmin(auth.currentUser) &&
+        resolvedProducts.length > 0
+      ) {
+        catalogCloudSyncedRef.current = true;
+        fetchAllAdminProductsFromFirestore()
+          .then((fsProducts) => {
+            if (fsProducts.length < resolvedProducts.length) {
+              return api.adminSyncCatalogToCloud(resolvedCategories, resolvedProducts);
+            }
+            return null;
+          })
+          .catch(() => {});
+      }
 
       let mergedOrders: Order[] = firestoreOrdersRef.current;
       if (ordRes.status === 'fulfilled') {
@@ -610,10 +634,10 @@ export function AdminDashboardPage() {
         {backendOffline && (
           <div className="mb-6 p-5 rounded-xl bg-white border border-[#D2DEE6] space-y-2">
             <p className="font-display text-2xl font-semibold text-[#0F1F28]">
-              Node.js Backend Not Detected on This Host
+              Running on Firebase Cloud Mode
             </p>
             <p className="text-xs text-[#3E5360] leading-relaxed">
-              Your customer storefront, Google Auth, orders, reviews, and enquiries are running live via Firebase Firestore. To enable the SQLite Admin Analytics &amp; Inventory Editor, deploy using the Node.js Web App runner (<span className="font-mono">node server.js</span> with Node 22).
+              Your customer storefront, product catalog, Google Auth, orders, reviews, and enquiries are running live via Firebase Firestore. Node.js SQLite analytics &amp; local PHP zip export activate automatically when running <span className="font-mono">node server.js</span>.
             </p>
           </div>
         )}
@@ -926,7 +950,7 @@ export function AdminDashboardPage() {
                   <h2 className="font-display text-3xl font-semibold text-[#0F1F28]">
                     Product Catalog ({products.length})
                   </h2>
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     <input
                       type="search"
                       value={productSearch}
@@ -934,6 +958,32 @@ export function AdminDashboardPage() {
                       placeholder="Search product or SKU..."
                       className="px-3.5 py-2 text-xs bg-white border border-[#D2DEE6] rounded-lg"
                     />
+                    <button
+                      type="button"
+                      disabled={syncingCatalog}
+                      onClick={async () => {
+                        setSyncingCatalog(true);
+                        try {
+                          const res = await api.adminSyncCatalogToCloud(categories, products);
+                          notify(
+                            `Synced ${res.productsSynced} products & ${res.categoriesSynced} categories to cloud storage.`
+                          );
+                        } catch (err) {
+                          notify(
+                            err instanceof Error
+                              ? err.message
+                              : 'Sign in with Google Admin (kashmirveda@gmail.com) to sync catalog to cloud.',
+                            'error'
+                          );
+                        } finally {
+                          setSyncingCatalog(false);
+                        }
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-[#D2DEE6] hover:bg-[#F6F9FB] text-[#0F1F28] text-xs font-semibold rounded-lg cursor-pointer disabled:opacity-60"
+                    >
+                      <CloudUpload className="w-4 h-4 text-[#0D3B49]" />
+                      {syncingCatalog ? 'Syncing...' : 'Sync Catalog to Cloud'}
+                    </button>
                     <button
                       type="button"
                       onClick={() => setEditingProduct(null)}

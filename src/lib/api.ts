@@ -24,19 +24,26 @@ import {
   addAddressInFirestore,
   createOrderInFirestore,
   deleteAddressInFirestore,
+  deleteCategoryInFirestore,
+  deleteProductInFirestore,
   deleteReviewInFirestore,
   fetchAddressesFromFirestore,
   fetchAdminOrdersFromFirestore,
+  fetchAllAdminCategoriesFromFirestore,
+  fetchAllAdminProductsFromFirestore,
   fetchFirestoreCatalogOverrides,
   fetchFirestoreReviewsForProduct,
   fetchMyOrdersFromFirestore,
   fetchOrderTrackingFromFirestore,
   fetchWishlistIdsFromFirestore,
   isBootstrappedAdmin,
+  saveCategoryInFirestore,
+  saveProductInFirestore,
   submitContactInFirestore,
   submitReviewInFirestore,
   submitWholesaleInFirestore,
   subscribeNewsletterInFirestore,
+  syncCatalogToFirestore,
   toggleWishlistInFirestore,
   updateOrderInFirestore,
   updateReviewInFirestore,
@@ -143,6 +150,127 @@ const DEFAULT_SITE_SETTINGS: SiteSettings = {
   googleSearchConsoleTag: '',
 };
 
+function mergeCatalogCategories(
+  expressCats: Category[],
+  fsCats: Category[] | null | undefined
+): Category[] {
+  const byId = new Map<string, Category>();
+  for (const c of expressCats) {
+    byId.set(c.id, c);
+  }
+  for (const c of fsCats || []) {
+    if (!byId.has(c.id)) {
+      byId.set(c.id, c);
+    }
+  }
+  return Array.from(byId.values()).sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+}
+
+function mergeCatalogProducts(
+  expressProds: Product[],
+  fsProds: Product[] | null | undefined,
+  categories: Category[] = []
+): Product[] {
+  const catById = new Map(categories.map((c) => [c.id, c]));
+  const byId = new Map<string, Product>();
+  for (const p of expressProds) {
+    byId.set(p.id, p);
+  }
+  for (const p of fsProds || []) {
+    if (!byId.has(p.id)) {
+      const cat = catById.get(p.categoryId);
+      byId.set(p.id, {
+        ...p,
+        categoryName: p.categoryName || cat?.name,
+        categorySlug: p.categorySlug || cat?.slug,
+      });
+    }
+  }
+  return Array.from(byId.values()).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+function filterAndSortProducts(
+  products: Product[],
+  params: Record<string, string>
+): Product[] {
+  let filtered = [...products].filter((p) => p.isActive !== false);
+  if (params.category && params.category !== 'all') {
+    filtered = filtered.filter(
+      (p) => p.categorySlug === params.category || p.categoryId === params.category
+    );
+  }
+  if (params.search?.trim()) {
+    const q = params.search.trim().toLowerCase();
+    filtered = filtered.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.shortDescription.toLowerCase().includes(q) ||
+        p.description.toLowerCase().includes(q) ||
+        p.ingredients.toLowerCase().includes(q) ||
+        (p.categoryName || '').toLowerCase().includes(q)
+    );
+  }
+  if (params.minPrice && !Number.isNaN(Number(params.minPrice))) {
+    const min = Number(params.minPrice);
+    filtered = filtered.filter((p) => p.sellingPrice >= min);
+  }
+  if (params.maxPrice && !Number.isNaN(Number(params.maxPrice))) {
+    const max = Number(params.maxPrice);
+    filtered = filtered.filter((p) => p.sellingPrice <= max);
+  }
+  if (params.tag === 'featured') filtered = filtered.filter((p) => p.isFeatured);
+  if (params.tag === 'bestseller') filtered = filtered.filter((p) => p.isBestSeller);
+  if (params.tag === 'new') filtered = filtered.filter((p) => p.isNewArrival);
+  if (params.tag === 'offer') filtered = filtered.filter((p) => p.isSpecialOffer);
+
+  if (params.sort === 'price_asc') {
+    filtered.sort((a, b) => a.sellingPrice - b.sellingPrice);
+  } else if (params.sort === 'price_desc') {
+    filtered.sort((a, b) => b.sellingPrice - a.sellingPrice);
+  } else if (params.sort === 'rating') {
+    filtered.sort((a, b) => b.ratingAvg - a.ratingAvg);
+  } else if (params.sort === 'newest') {
+    filtered.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  } else {
+    filtered.sort(
+      (a, b) =>
+        Number(b.isBestSeller) - Number(a.isBestSeller) ||
+        b.createdAt.localeCompare(a.createdAt)
+    );
+  }
+  return filtered;
+}
+
+async function compressImageForCloudFallback(dataUrl: string): Promise<string> {
+  if (dataUrl.length <= 160000) return dataUrl;
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 960;
+      const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        reject(new Error('Image compression context unavailable'));
+        return;
+      }
+      ctx.drawImage(img, 0, 0, w, h);
+      const webp = canvas.toDataURL('image/webp', 0.8);
+      if (webp.length <= 180000) {
+        resolve(webp);
+        return;
+      }
+      resolve(canvas.toDataURL('image/jpeg', 0.72));
+    };
+    img.onerror = () => reject(new Error('Could not process uploaded image'));
+    img.src = dataUrl;
+  });
+}
+
 async function getFallbackCatalog() {
   const overrides = await fetchFirestoreCatalogOverrides().catch(() => ({
     categories: null,
@@ -171,8 +299,8 @@ async function getFallbackCatalog() {
 export const api = {
   // Storefront
   getStorefront: async () => {
-    try {
-      return await request<{
+    const [expressRes, fsOverrides] = await Promise.allSettled([
+      request<{
         settings: SiteSettings;
         categories: Category[];
         banners: Banner[];
@@ -180,64 +308,51 @@ export const api = {
         reviews: Review[];
         blogs: BlogPost[];
         videos?: StorefrontVideo[];
-      }>('/api/storefront');
-    } catch {
-      return getFallbackCatalog();
+      }>('/api/storefront'),
+      fetchFirestoreCatalogOverrides(),
+    ]);
+
+    if (expressRes.status === 'fulfilled') {
+      const data = expressRes.value;
+      const fs = fsOverrides.status === 'fulfilled' ? fsOverrides.value : null;
+      const mergedCategories = mergeCatalogCategories(data.categories, fs?.categories);
+      const mergedProducts = mergeCatalogProducts(data.products, fs?.products, mergedCategories);
+      return {
+        ...data,
+        categories: mergedCategories,
+        products: mergedProducts,
+      };
     }
+
+    return getFallbackCatalog();
   },
 
   getProducts: async (params: Record<string, string>) => {
     const qs = new URLSearchParams(params).toString();
-    try {
-      return await request<{ products: Product[] }>(`/api/products${qs ? `?${qs}` : ''}`);
-    } catch {
-      const { products } = await getFallbackCatalog();
-      let filtered = [...products].filter((p) => p.isActive);
-      if (params.category && params.category !== 'all') {
-        filtered = filtered.filter(
-          (p) => p.categorySlug === params.category || p.categoryId === params.category
-        );
-      }
-      if (params.search?.trim()) {
-        const q = params.search.trim().toLowerCase();
-        filtered = filtered.filter(
-          (p) =>
-            p.name.toLowerCase().includes(q) ||
-            p.shortDescription.toLowerCase().includes(q) ||
-            p.ingredients.toLowerCase().includes(q) ||
-            (p.categoryName || '').toLowerCase().includes(q)
-        );
-      }
-      if (params.minPrice && !Number.isNaN(Number(params.minPrice))) {
-        const min = Number(params.minPrice);
-        filtered = filtered.filter((p) => p.sellingPrice >= min);
-      }
-      if (params.maxPrice && !Number.isNaN(Number(params.maxPrice))) {
-        const max = Number(params.maxPrice);
-        filtered = filtered.filter((p) => p.sellingPrice <= max);
-      }
-      if (params.tag === 'featured') filtered = filtered.filter((p) => p.isFeatured);
-      if (params.tag === 'bestseller') filtered = filtered.filter((p) => p.isBestSeller);
-      if (params.tag === 'new') filtered = filtered.filter((p) => p.isNewArrival);
-      if (params.tag === 'offer') filtered = filtered.filter((p) => p.isSpecialOffer);
+    const [expressRes, fsOverrides] = await Promise.allSettled([
+      request<{ products: Product[] }>(`/api/products${qs ? `?${qs}` : ''}`),
+      fetchFirestoreCatalogOverrides(),
+    ]);
 
-      if (params.sort === 'price_asc') {
-        filtered.sort((a, b) => a.sellingPrice - b.sellingPrice);
-      } else if (params.sort === 'price_desc') {
-        filtered.sort((a, b) => b.sellingPrice - a.sellingPrice);
-      } else if (params.sort === 'rating') {
-        filtered.sort((a, b) => b.ratingAvg - a.ratingAvg);
-      } else if (params.sort === 'newest') {
-        filtered.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-      } else {
-        filtered.sort(
-          (a, b) =>
-            Number(b.isBestSeller) - Number(a.isBestSeller) ||
-            b.createdAt.localeCompare(a.createdAt)
-        );
-      }
-      return { products: filtered };
+    if (expressRes.status === 'fulfilled') {
+      const fs = fsOverrides.status === 'fulfilled' ? fsOverrides.value : null;
+      const fsOnlyFiltered =
+        fs?.products && fs.products.length > 0
+          ? filterAndSortProducts(
+              fs.products.filter((fp) => !expressRes.value.products.some((ep) => ep.id === fp.id)),
+              params
+            )
+          : [];
+      return {
+        products:
+          fsOnlyFiltered.length > 0
+            ? [...fsOnlyFiltered, ...expressRes.value.products]
+            : expressRes.value.products,
+      };
     }
+
+    const { products } = await getFallbackCatalog();
+    return { products: filterAndSortProducts(products, params) };
   },
 
   getProductBySlug: async (slug: string) => {
@@ -872,11 +987,18 @@ export const api = {
   },
 
   // Admin
-  adminUploadImage: (fileName: string, dataUrl: string) =>
-    request<{ url: string; mediaType?: 'image' | 'video' }>('/api/admin/upload', {
-      method: 'POST',
-      body: JSON.stringify({ fileName, dataUrl }),
-    }),
+  adminUploadImage: async (fileName: string, dataUrl: string) => {
+    try {
+      return await request<{ url: string; mediaType?: 'image' | 'video' }>('/api/admin/upload', {
+        method: 'POST',
+        body: JSON.stringify({ fileName, dataUrl }),
+      });
+    } catch (err) {
+      if (!isBackendUnavailableError(err)) throw err;
+      const compressed = await compressImageForCloudFallback(dataUrl);
+      return { url: compressed, mediaType: 'image' as const };
+    }
+  },
   adminUploadMedia: (fileName: string, dataUrl: string) =>
     request<{ url: string; mediaType?: 'image' | 'video' }>('/api/admin/upload', {
       method: 'POST',
@@ -885,33 +1007,224 @@ export const api = {
 
   adminDashboard: () => request<AdminDashboardData>('/api/admin/dashboard'),
 
-  adminGetProducts: () => request<{ products: Product[] }>('/api/admin/products'),
-  adminCreateProduct: (payload: Record<string, unknown>) =>
-    request<{ product: Product }>('/api/admin/products', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
-  adminUpdateProduct: (id: string, payload: Record<string, unknown>) =>
-    request<{ product: Product }>(`/api/admin/products/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(payload),
-    }),
-  adminDeleteProduct: (id: string) =>
-    request<{ ok: boolean }>(`/api/admin/products/${id}`, { method: 'DELETE' }),
+  adminGetProducts: async () => {
+    const isFsAdmin = isBootstrappedAdmin(auth.currentUser);
+    const [expressRes, fsRes] = await Promise.allSettled([
+      request<{ products: Product[] }>('/api/admin/products'),
+      isFsAdmin ? fetchAllAdminProductsFromFirestore() : Promise.resolve([] as Product[]),
+    ]);
 
-  adminGetCategories: () => request<{ categories: Category[] }>('/api/admin/categories'),
-  adminCreateCategory: (payload: Record<string, unknown>) =>
-    request<{ category: Category }>('/api/admin/categories', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
-  adminUpdateCategory: (id: string, payload: Record<string, unknown>) =>
-    request<{ category: Category }>(`/api/admin/categories/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(payload),
-    }),
-  adminDeleteCategory: (id: string) =>
-    request<{ ok: boolean }>(`/api/admin/categories/${id}`, { method: 'DELETE' }),
+    const expressProducts = expressRes.status === 'fulfilled' ? expressRes.value.products : [];
+    const fsProducts = fsRes.status === 'fulfilled' ? fsRes.value : [];
+
+    if (expressRes.status === 'rejected' && !isFsAdmin) {
+      throw expressRes.reason instanceof Error ? expressRes.reason : new Error('Failed to load products');
+    }
+
+    if (expressRes.status === 'fulfilled' && fsProducts.length > 0) {
+      const expressIds = new Set(expressProducts.map((p) => p.id));
+      const missingFromExpress = fsProducts.filter((p) => !expressIds.has(p.id));
+      if (missingFromExpress.length > 0) {
+        request('/api/admin/products/import', {
+          method: 'POST',
+          body: JSON.stringify({ products: missingFromExpress }),
+        }).catch(() => {});
+      }
+    }
+
+    return {
+      products: mergeCatalogProducts(expressProducts, fsProducts),
+    };
+  },
+
+  adminCreateProduct: async (payload: Record<string, unknown>) => {
+    const isFsAdmin = isBootstrappedAdmin(auth.currentUser);
+    let expressProduct: Product | null = null;
+    let expressErr: unknown = null;
+
+    try {
+      const res = await request<{ product: Product }>('/api/admin/products', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      expressProduct = res.product;
+    } catch (err) {
+      expressErr = err;
+    }
+
+    if (isFsAdmin) {
+      const fsProduct = await saveProductInFirestore({
+        ...(payload as Partial<Product>),
+        id: expressProduct?.id || `prod_${Date.now().toString(36)}`,
+        slug: expressProduct?.slug || (payload.slug as string | undefined),
+        createdAt: expressProduct?.createdAt || new Date().toISOString(),
+      });
+      return { product: expressProduct || fsProduct };
+    }
+
+    if (!expressProduct) {
+      throw expressErr instanceof Error ? expressErr : new Error('Failed to create product');
+    }
+    return { product: expressProduct };
+  },
+
+  adminUpdateProduct: async (id: string, payload: Record<string, unknown>) => {
+    const isFsAdmin = isBootstrappedAdmin(auth.currentUser);
+    let expressProduct: Product | null = null;
+    let expressErr: unknown = null;
+
+    try {
+      const res = await request<{ product: Product }>(`/api/admin/products/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      });
+      expressProduct = res.product;
+    } catch (err) {
+      expressErr = err;
+    }
+
+    if (isFsAdmin) {
+      const fsProduct = await saveProductInFirestore({
+        ...(payload as Partial<Product>),
+        id,
+        slug: expressProduct?.slug || (payload.slug as string | undefined),
+        createdAt: expressProduct?.createdAt || (payload.createdAt as string | undefined),
+      });
+      return { product: expressProduct || fsProduct };
+    }
+
+    if (!expressProduct) {
+      throw expressErr instanceof Error ? expressErr : new Error('Failed to update product');
+    }
+    return { product: expressProduct };
+  },
+
+  adminDeleteProduct: async (id: string) => {
+    const isFsAdmin = isBootstrappedAdmin(auth.currentUser);
+    let expressOk = false;
+    let expressErr: unknown = null;
+
+    try {
+      await request<{ ok: boolean }>(`/api/admin/products/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      expressOk = true;
+    } catch (err) {
+      expressErr = err;
+    }
+
+    if (isFsAdmin) {
+      await deleteProductInFirestore(id);
+      return { ok: true };
+    }
+
+    if (!expressOk) {
+      throw expressErr instanceof Error ? expressErr : new Error('Failed to delete product');
+    }
+    return { ok: true };
+  },
+
+  adminSyncCatalogToCloud: (categories: Category[], products: Product[]) =>
+    syncCatalogToFirestore(categories, products),
+
+  adminGetCategories: async () => {
+    const isFsAdmin = isBootstrappedAdmin(auth.currentUser);
+    const [expressRes, fsRes] = await Promise.allSettled([
+      request<{ categories: Category[] }>('/api/admin/categories'),
+      isFsAdmin ? fetchAllAdminCategoriesFromFirestore() : Promise.resolve([] as Category[]),
+    ]);
+    const expressCats = expressRes.status === 'fulfilled' ? expressRes.value.categories : [];
+    const fsCats = fsRes.status === 'fulfilled' ? fsRes.value : [];
+    if (expressRes.status === 'rejected' && !isFsAdmin) {
+      throw expressRes.reason instanceof Error ? expressRes.reason : new Error('Failed to load categories');
+    }
+    return { categories: mergeCatalogCategories(expressCats, fsCats) };
+  },
+
+  adminCreateCategory: async (payload: Record<string, unknown>) => {
+    const isFsAdmin = isBootstrappedAdmin(auth.currentUser);
+    let expressCat: Category | null = null;
+    let expressErr: unknown = null;
+
+    try {
+      const res = await request<{ category: Category }>('/api/admin/categories', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      expressCat = res.category;
+    } catch (err) {
+      expressErr = err;
+    }
+
+    if (isFsAdmin) {
+      const fsCat = await saveCategoryInFirestore({
+        ...(payload as Partial<Category>),
+        id: expressCat?.id || `cat_${Date.now().toString(36)}`,
+        slug: expressCat?.slug || (payload.slug as string | undefined),
+      });
+      return { category: expressCat || fsCat };
+    }
+
+    if (!expressCat) {
+      throw expressErr instanceof Error ? expressErr : new Error('Failed to create category');
+    }
+    return { category: expressCat };
+  },
+
+  adminUpdateCategory: async (id: string, payload: Record<string, unknown>) => {
+    const isFsAdmin = isBootstrappedAdmin(auth.currentUser);
+    let expressCat: Category | null = null;
+    let expressErr: unknown = null;
+
+    try {
+      const res = await request<{ category: Category }>(`/api/admin/categories/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      });
+      expressCat = res.category;
+    } catch (err) {
+      expressErr = err;
+    }
+
+    if (isFsAdmin) {
+      const fsCat = await saveCategoryInFirestore({
+        ...(payload as Partial<Category>),
+        id,
+        slug: expressCat?.slug || (payload.slug as string | undefined),
+      });
+      return { category: expressCat || fsCat };
+    }
+
+    if (!expressCat) {
+      throw expressErr instanceof Error ? expressErr : new Error('Failed to update category');
+    }
+    return { category: expressCat };
+  },
+
+  adminDeleteCategory: async (id: string) => {
+    const isFsAdmin = isBootstrappedAdmin(auth.currentUser);
+    let expressOk = false;
+    let expressErr: unknown = null;
+
+    try {
+      await request<{ ok: boolean }>(`/api/admin/categories/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      expressOk = true;
+    } catch (err) {
+      expressErr = err;
+    }
+
+    if (isFsAdmin) {
+      await deleteCategoryInFirestore(id);
+      return { ok: true };
+    }
+
+    if (!expressOk) {
+      throw expressErr instanceof Error ? expressErr : new Error('Failed to delete category');
+    }
+    return { ok: true };
+  },
 
   adminGetOrders: async () => {
     const isFsAdmin = isBootstrappedAdmin(auth.currentUser);

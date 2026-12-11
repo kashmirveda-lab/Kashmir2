@@ -876,12 +876,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center justify-between gap-3 transition-all ${
+            className={`pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-sm font-medium flex items-center justify-between gap-3 transition-all ${
               t.type === 'error'
-                ? 'bg-[#00796B] text-[#F6F8F9] border-red-700'
+                ? 'bg-[#8E0921] text-white border-[#B90E2E]'
                 : t.type === 'info'
-                ? 'bg-[#00796B] text-[#F6F8F9] border-[#0F4C5C]'
-                : 'bg-[#00796B] text-[#F6F8F9] border-[#0F4C5C]'
+                ? 'bg-[#222222] text-white border-[#333333]'
+                : 'bg-[#B90E2E] text-white border-[#9A0A25]'
             }`}
           >
             <div className="flex items-center gap-3 min-w-0">
@@ -890,7 +890,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
                   src={t.image}
                   alt=""
                   referrerPolicy="no-referrer"
-                  className="w-10 h-10 rounded-lg object-cover shrink-0 border border-white/25 bg-white"
+                  className="w-10 h-10 rounded-xl object-cover shrink-0 border border-white/25 bg-white"
                 />
               )}
               <span className="truncate">{t.message}</span>
@@ -899,7 +899,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => setCartOpen(true)}
-                className="px-2.5 py-1 rounded-md bg-[#FAF9F6] text-[#1C1E1B] text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#E6E2DA]"
+                className="px-3 py-1.5 rounded-full bg-white text-[#B90E2E] text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#FAF6F0]"
               >
                 View Cart
               </button>

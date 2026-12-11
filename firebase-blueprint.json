@@ -281,6 +281,14 @@
           "maxLength": 128,
           "pattern": "^[a-zA-Z0-9_\\-]+$"
         },
+        "categoryName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "categorySlug": {
+          "type": "string",
+          "maxLength": 140
+        },
         "weight": {
           "type": "string",
           "maxLength": 80
@@ -291,7 +299,7 @@
         },
         "images": {
           "type": "array",
-          "description": "Product image paths (max 20)."
+          "description": "Product image paths or compact WebP/JPEG data URLs (max 20)."
         },
         "videos": {
           "type": "array",
@@ -304,6 +312,10 @@
         "usageInstructions": {
           "type": "string",
           "maxLength": 1500
+        },
+        "benefits": {
+          "type": "array",
+          "description": "Key wellness benefits list (max 20)."
         },
         "specifications": {
           "type": "array"
@@ -341,6 +353,10 @@
           "type": "boolean"
         },
         "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
           "type": "string",
           "format": "date-time"
         }

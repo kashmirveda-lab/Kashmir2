@@ -94,7 +94,7 @@ const HEADER_SLIDES: HeaderSlide[] = [
     detailEn: 'Surya Tapi Triphala-purified resin for daily stamina, strength & recovery.',
     detailHi: 'त्रिफला क्वाथ से सूर्य-शोधित शुद्ध रेज़िन — शक्ति और स्फूर्ति के लिए।',
     to: '/product/pure-himalayan-gold-grade-shilajit-resin',
-    imageUrl: '/src/assets/images/shilajit_gold_resin_real_1796051068620.jpg',
+    imageUrl: '/assets/aistudio/file_00000000c5588208b02cce5a84f9af0c_f13fb1c5.png',
   },
   {
     id: 'oils',
@@ -107,20 +107,20 @@ const HEADER_SLIDES: HeaderSlide[] = [
     detailEn: 'Sweet Badam Rogan & Saffron Cedarwood Abhyanga skin elixirs.',
     detailHi: 'त्वचा व बालों के पोषण के लिए शुद्ध मीठा बादाम तेल व केसर एलेक्सिर।',
     to: '/category/natural-oils',
-    imageUrl: '/src/assets/images/cat_oils_1795009092912.jpg',
+    imageUrl: '/src/assets/images/sweet_almond_oil_studio_1796992678636.jpg',
   },
   {
     id: 'more',
     tabEn: 'Honey & More',
     tabHi: 'शहद व अन्य',
-    eyebrowEn: 'White Sulai Honey · Herbs & Ritual Boxes',
-    eyebrowHi: 'व्हाइट सुलई शहद · जड़ी-बूटियाँ व उपहार',
-    titleEn: 'Raw Sulai Honey, Herbs & More',
-    titleHi: 'सफ़ेद सुलई शहद, जड़ी-बूटियाँ व अन्य',
-    detailEn: 'Unheated valley honeys, Himalayan Ashwagandha & gift hampers.',
-    detailHi: 'कच्चा पहाड़ी शहद, हिमालयी अश्वगंधा और कश्मीरी उपहार संग्रह देखें।',
+    eyebrowEn: 'Acacia & Sulai Honey · Herbs & Ritual Boxes',
+    eyebrowHi: 'कश्मीरी अकाशिया व सुलई शहद · जड़ी-बूटियाँ',
+    titleEn: 'Raw Acacia Honey, Herbs & More',
+    titleHi: 'कश्मीरी अकाशिया शहद, जड़ी-बूटियाँ व अन्य',
+    detailEn: 'Unheated valley honeys, pure cow ghee, rose water & gift hampers.',
+    detailHi: 'कच्चा कश्मीरी शहद, शुद्ध देसी गाय का घी, गुलाब जल और उपहार संग्रह देखें।',
     to: '/shop',
-    imageUrl: '/src/assets/images/cat_honey_1795009091555.jpg',
+    imageUrl: '/src/assets/images/acacia_honey_jar_studio_1796992678801.jpg',
   },
 ];
 
@@ -153,7 +153,7 @@ export function HeaderProductSlideshow() {
       onMouseLeave={() => setPaused(false)}
       className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 no-print"
     >
-      <div className="rounded-2xl bg-[#FFFFFF] border border-[#DCE5E8] shadow-sm overflow-hidden">
+      <div className="rounded-2xl bg-[#FFFFFF] border border-[#EFE9E0] shadow-sm overflow-hidden">
         <div className="p-6 sm:p-8 lg:p-10">
           {/* Main Active Spotlight Content */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-8">
@@ -162,7 +162,7 @@ export function HeaderProductSlideshow() {
               to={current.to}
               className="flex items-center gap-5 sm:gap-6 min-w-0 flex-1 group"
             >
-              <div className="relative w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-xl overflow-hidden border border-[#DCE5E8] bg-[#EEF4F3] shrink-0">
+              <div className="relative w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-xl overflow-hidden border border-[#EFE9E0] bg-[#FAF6F0] shrink-0">
                 <img
                   key={current.id}
                   src={current.imageUrl}
@@ -172,13 +172,13 @@ export function HeaderProductSlideshow() {
               </div>
 
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D9531E] truncate">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B90E2E] truncate">
                   {lang === 'hi' ? current.eyebrowHi : current.eyebrowEn}
                 </p>
-                <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0F172A] leading-tight mt-1 group-hover:text-[#00796B] transition-colors">
+                <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#222222] leading-tight mt-1 group-hover:text-[#B90E2E] transition-colors">
                   {lang === 'hi' ? current.titleHi : current.titleEn}
                 </h2>
-                <p className="text-xs sm:text-sm text-[#4F5E56] mt-1.5 line-clamp-2 max-w-2xl leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#5E5752] mt-1.5 line-clamp-2 max-w-2xl leading-relaxed">
                   {lang === 'hi' ? current.detailHi : current.detailEn}
                 </p>
               </div>
@@ -188,18 +188,18 @@ export function HeaderProductSlideshow() {
             <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
               <Link
                 to={current.to}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#D9531E] text-[#FFFFFF] hover:bg-[#C04415] text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#B90E2E] text-[#FFFFFF] hover:bg-[#8E0921] text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
               >
                 <span>{lang === 'hi' ? 'अभी देखें' : 'Explore Product'}</span>
                 <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </Link>
 
-              <div className="flex items-center gap-0.5 bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg p-0.5">
+              <div className="flex items-center gap-0.5 bg-[#FAF6F0] border border-[#EFE9E0] rounded-full p-0.5">
                 <button
                   type="button"
                   onClick={prevSlide}
                   aria-label="Previous product slide"
-                  className="w-8 h-8 rounded-md flex items-center justify-center text-[#4F5E56] hover:text-[#00796B] hover:bg-white transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-[#5E5752] hover:text-[#B90E2E] hover:bg-white transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -207,7 +207,7 @@ export function HeaderProductSlideshow() {
                   type="button"
                   onClick={() => setPaused((p) => !p)}
                   aria-label={paused ? 'Play slideshow' : 'Pause slideshow'}
-                  className="flex w-8 h-8 rounded-md items-center justify-center text-[#0F172A] hover:bg-white transition-colors cursor-pointer"
+                  className="flex w-8 h-8 rounded-full items-center justify-center text-[#222222] hover:bg-white transition-colors cursor-pointer"
                 >
                   {paused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
                 </button>
@@ -215,7 +215,7 @@ export function HeaderProductSlideshow() {
                   type="button"
                   onClick={nextSlide}
                   aria-label="Next product slide"
-                  className="w-8 h-8 rounded-md flex items-center justify-center text-[#4F5E56] hover:text-[#00796B] hover:bg-white transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-[#5E5752] hover:text-[#B90E2E] hover:bg-white transition-colors cursor-pointer"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -224,7 +224,7 @@ export function HeaderProductSlideshow() {
           </div>
 
           {/* Quick-Select Product Tabs + View Full Catalog */}
-          <div className="mt-6 pt-4 border-t border-[#DCE5E8] flex items-center justify-between gap-3">
+          <div className="mt-6 pt-4 border-t border-[#EFE9E0] flex items-center justify-between gap-3">
             <div className="hidden md:flex items-center gap-1.5 flex-wrap">
               {HEADER_SLIDES.map((slide, idx) => {
                 const active = idx === activeIndex;
@@ -233,10 +233,10 @@ export function HeaderProductSlideshow() {
                     key={slide.id}
                     type="button"
                     onClick={() => setActiveIndex(idx)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                       active
-                        ? 'bg-[#00796B] text-[#FFFFFF] font-semibold'
-                        : 'text-[#4F5E56] bg-[#F6F8F9] hover:text-[#00796B] hover:bg-[#E7F0EB]'
+                        ? 'bg-[#B90E2E] text-[#FFFFFF] font-semibold'
+                        : 'text-[#5E5752] bg-[#FAF6F0] hover:text-[#B90E2E] hover:bg-[#FCEEEF]'
                     }`}
                   >
                     {lang === 'hi' ? slide.tabHi : slide.tabEn}
@@ -255,19 +255,19 @@ export function HeaderProductSlideshow() {
                     onClick={() => setActiveIndex(idx)}
                     aria-label={lang === 'hi' ? slide.titleHi : slide.titleEn}
                     className={`h-2 rounded-full transition-all cursor-pointer shrink-0 ${
-                      active ? 'w-6 bg-[#00796B]' : 'w-2 bg-[#DCE5E8]'
+                      active ? 'w-6 bg-[#B90E2E]' : 'w-2 bg-[#EFE9E0]'
                     }`}
                   />
                 );
               })}
-              <span className="text-[11px] font-medium text-[#0F172A] ml-2 truncate">
+              <span className="text-[11px] font-medium text-[#222222] ml-2 truncate">
                 {lang === 'hi' ? current.tabHi : current.tabEn} ({activeIndex + 1}/{HEADER_SLIDES.length})
               </span>
             </div>
 
             <Link
               to="/shop"
-              className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-[#0F172A] hover:underline whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-[#B90E2E] hover:underline whitespace-nowrap shrink-0"
             >
               <span>{lang === 'hi' ? 'सभी उत्पाद देखें' : 'View Full Catalog'}</span>
               <ArrowRight className="w-3.5 h-3.5" />

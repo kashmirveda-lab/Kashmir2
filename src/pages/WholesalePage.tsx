@@ -277,19 +277,19 @@ export function WholesalePage() {
       <WholesaleSeoMeta />
 
       {/* Top B2B Saffron Wholesale Banner */}
-      <section className="rounded-2xl bg-[#1f3d2b] text-[#faf5e9] p-6 sm:p-10 border border-[#c9a24b]/45 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <section className="rounded-2xl bg-[#8E0921] text-[#FAF6F0] p-6 sm:p-10 border border-[#D44760] grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-8 space-y-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7DD3C0]">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#FCEEEF]">
             {lang === 'hi'
               ? 'पाम्पोर थोक सप्लाई · MOQ: 20 ग्राम या 20 बोतल'
               : 'Gundbal, Pampore Direct B2B Desk · MOQ: 20g or 20 Bottles'}
           </p>
-          <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight leading-tight text-[#faf5e9]">
+          <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight leading-tight text-[#FAF6F0]">
             {lang === 'hi'
               ? 'कश्मीरी केसर होलसेल व बल्क सप्लाई (3 शुद्ध सैफ्रन श्रेणियाँ)'
               : 'Wholesale Kashmiri Saffron Supplier — 3 Core Grades (MOQ 20g / 20 Bottles)'}
           </h1>
-          <p className="text-sm sm:text-base text-[#faf5e9]/85 leading-relaxed max-w-3xl">
+          <p className="text-sm sm:text-base text-[#FAF6F0]/85 leading-relaxed max-w-3xl">
             {lang === 'hi'
               ? 'मोगरा सैफ्रन, प्रीमियम कश्मीरी सैफ्रन और कश्मीरी लच्छा सैफ्रन सीधे पाम्पोर से थोक दामों पर प्राप्त करें। आप 20 ग्राम बल्क पैक या 20 बोतल/जार के न्यूनतम ऑर्डर (MOQ) से ऑनलाइन खरीद सकते हैं, कोटेशन मंगवा सकते हैं या सीधे कॉल कर सकते हैं।'
               : 'Source ISO-3632 certified Mogra Saffron, Premium Kashmiri Saffron, and Kashmiri Lachha Saffron directly from Pampore. Order with a flexible Minimum Order Quantity (MOQ) of 20g bulk packs or 20 retail jars/bottles, request custom B2B quotes, or call our trade desk directly.'}
@@ -297,7 +297,7 @@ export function WholesalePage() {
           <div className="flex flex-wrap gap-3 pt-1">
             <a
               href={cleanPhoneHref}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#e8772e] hover:bg-[#cf641f] text-white text-sm font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#E3A41B] hover:bg-[#D19312] text-[#222222] text-sm font-bold transition-colors shadow-sm"
             >
               <PhoneCall className="w-4 h-4" />
               <span>
@@ -309,20 +309,20 @@ export function WholesalePage() {
               onClick={() =>
                 document.getElementById('wholesale-enquiry-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
               }
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-white text-[#1f3d2b] hover:bg-[#faf5e9] text-sm font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#FFFFFF] text-[#8E0921] hover:bg-[#FCEEEF] text-sm font-semibold transition-colors cursor-pointer"
             >
               <span>{lang === 'hi' ? 'थोक इंक्वायरी भेजें' : 'Submit Wholesale Enquiry'}</span>
             </button>
           </div>
         </div>
 
-        <div className="lg:col-span-4 bg-white/10 border border-[#c9a24b]/40 rounded-xl p-5 space-y-2.5 text-xs">
-          <p className="font-semibold text-[#FDE68A] uppercase tracking-wider">
+        <div className="lg:col-span-4 bg-[#9F0B25] border border-[#D44760] rounded-xl p-5 space-y-2.5 text-xs">
+          <p className="font-semibold text-[#E3A41B] uppercase tracking-wider">
             {lang === 'hi' ? 'MOQ व थोक नियम' : 'Wholesale MOQ Terms'}
           </p>
-          <ul className="space-y-2 text-[#faf5e9]/90">
+          <ul className="space-y-2 text-[#FAF6F0]/90">
             <li className="flex items-start gap-2">
-              <Sparkles className="w-4 h-4 text-[#e8772e] shrink-0 mt-0.5" />
+              <Sparkles className="w-4 h-4 text-[#E3A41B] shrink-0 mt-0.5" />
               <span>
                 {lang === 'hi'
                   ? 'न्यूनतम ऑर्डर (MOQ): 20 ग्राम बल्क पैक या 20 बोतल/जार'
@@ -330,7 +330,7 @@ export function WholesalePage() {
               </span>
             </li>
             <li className="flex items-start gap-2">
-              <FileCheck2 className="w-4 h-4 text-[#e8772e] shrink-0 mt-0.5" />
+              <FileCheck2 className="w-4 h-4 text-[#E3A41B] shrink-0 mt-0.5" />
               <span>
                 {lang === 'hi'
                   ? 'हर बैच के साथ ISO-3632 लैब रिपोर्ट व GST बिल'
@@ -338,7 +338,7 @@ export function WholesalePage() {
               </span>
             </li>
             <li className="flex items-start gap-2">
-              <PackageCheck className="w-4 h-4 text-[#e8772e] shrink-0 mt-0.5" />
+              <PackageCheck className="w-4 h-4 text-[#E3A41B] shrink-0 mt-0.5" />
               <span>
                 {lang === 'hi'
                   ? 'प्राइवेट लेबल (OEM), होरेका व एक्सपोर्ट पैकेजिंग उपलब्ध'
@@ -349,14 +349,14 @@ export function WholesalePage() {
         </div>
       </section>
 
-      {/* All 6 Saffron Categories from kashmirayurveda.com with MOQ 20g / 20 Bottles Direct Buy, Enquiry & Call */}
+      {/* Core Saffron Grades with MOQ 20g / 20 Bottles Direct Buy, Enquiry & Call */}
       <section className="space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#DCE5E8] pb-4">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#EFE9E0] pb-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00796B]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#B90E2E]">
               {lang === 'hi' ? 'सैफ्रन होलसेल कैटलॉग (MOQ 20g / 20 बोतल)' : 'Complete Saffron Categories (MOQ 20g or 20 Bottles)'}
             </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0F172A] mt-1">
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#222222] mt-1">
               {lang === 'hi'
                 ? 'कश्मीरी केसर की सभी श्रेणियाँ — सीधे खरीदें, कॉल करें या इंक्वायरी भेजें'
                 : 'All Kashmiri & Export Saffron Grades — Buy MOQ, Enquire or Call'}
@@ -364,7 +364,7 @@ export function WholesalePage() {
           </div>
           <Link
             to="/category/kashmiri-saffron"
-            className="text-xs font-semibold text-[#00796B] hover:underline"
+            className="text-xs font-semibold text-[#B90E2E] hover:underline"
           >
             {lang === 'hi' ? 'रिटेल सैफ्रन स्टोर देखें →' : 'View Retail Saffron Packs →'}
           </Link>
@@ -380,20 +380,20 @@ export function WholesalePage() {
             return (
               <div
                 key={grade.productId}
-                className="bg-white rounded-xl border border-[#DCE5E8] overflow-hidden flex flex-col justify-between shadow-sm"
+                className="bg-[#FFFFFF] rounded-2xl border border-[#EFE9E0] overflow-hidden flex flex-col justify-between"
               >
                 <div>
-                  <div className="relative aspect-[16/10] bg-[#EEF4F3] overflow-hidden">
+                  <div className="relative aspect-[16/10] bg-[#FAF6F0] overflow-hidden">
                     <img
                       src={grade.image}
                       alt={lang === 'hi' ? grade.titleHi : grade.titleEn}
                       loading="lazy"
                       className="w-full h-full object-cover"
                     />
-                    <span className="absolute top-3 left-3 text-[11px] font-semibold bg-[#1f3d2b] text-[#faf5e9] px-2.5 py-1 rounded">
+                    <span className="absolute top-3 left-3 text-[11px] font-semibold bg-[#8E0921]/90 text-[#FAF6F0] px-2.5 py-1 rounded">
                       {lang === 'hi' ? grade.badgeHi : grade.badgeEn}
                     </span>
-                    <span className="absolute top-3 right-3 text-[11px] font-bold bg-[#faf5e9] text-[#e8772e] border border-[#c9a24b] px-2.5 py-1 rounded tabular-nums">
+                    <span className="absolute top-3 right-3 text-[11px] font-bold bg-[#FCEEEF] text-[#B90E2E] border border-[#F3D5DB] px-2.5 py-1 rounded tabular-nums">
                       {grade.kgRate}
                     </span>
                   </div>
@@ -401,17 +401,17 @@ export function WholesalePage() {
                   <div className="p-5 space-y-3">
                     <Link
                       to={`/product/${grade.slug}`}
-                      className="font-display text-lg font-semibold text-[#0F172A] hover:text-[#00796B] block leading-snug"
+                      className="font-display text-lg font-semibold text-[#222222] hover:text-[#B90E2E] block leading-snug"
                     >
                       {lang === 'hi' ? grade.titleHi : grade.titleEn}
                     </Link>
-                    <p className="text-xs text-[#475569] leading-relaxed">
+                    <p className="text-xs text-[#5E5752] leading-relaxed">
                       {lang === 'hi' ? grade.descHi : grade.descEn}
                     </p>
 
                     {/* MOQ Type Switch: 20g Bulk vs 20 Bottles */}
                     <div className="pt-2 space-y-2">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5E5752]">
                         {lang === 'hi' ? 'MOQ विकल्प चुनें:' : 'Select Wholesale MOQ Format:'}
                       </p>
                       <div className="grid grid-cols-2 gap-2">
@@ -420,8 +420,8 @@ export function WholesalePage() {
                           onClick={() => handleModeSwitch(grade.productId, '20g')}
                           className={`px-2.5 py-2 rounded-lg text-[11px] font-semibold border cursor-pointer transition-colors ${
                             mode === '20g'
-                              ? 'bg-[#00796B] text-white border-[#00796B]'
-                              : 'bg-[#F6F8F9] text-[#0F172A] border-[#DCE5E8]'
+                              ? 'bg-[#B90E2E] text-[#FAF6F0] border-[#B90E2E]'
+                              : 'bg-[#FAF6F0] text-[#222222] border-[#EFE9E0] hover:border-[#B90E2E]'
                           }`}
                         >
                           {lang === 'hi' ? '20g बल्क पैक (MOQ)' : '20g Bulk Pack (MOQ)'}
@@ -431,8 +431,8 @@ export function WholesalePage() {
                           onClick={() => handleModeSwitch(grade.productId, '20bottles')}
                           className={`px-2.5 py-2 rounded-lg text-[11px] font-semibold border cursor-pointer transition-colors ${
                             mode === '20bottles'
-                              ? 'bg-[#00796B] text-white border-[#00796B]'
-                              : 'bg-[#F6F8F9] text-[#0F172A] border-[#DCE5E8]'
+                              ? 'bg-[#B90E2E] text-[#FAF6F0] border-[#B90E2E]'
+                              : 'bg-[#FAF6F0] text-[#222222] border-[#EFE9E0] hover:border-[#B90E2E]'
                           }`}
                         >
                           {lang === 'hi' ? '20 बोतल केस (MOQ)' : '20 Bottles (MOQ)'}
@@ -441,12 +441,12 @@ export function WholesalePage() {
                     </div>
 
                     {/* Quantity Stepper enforcing MOQ >= 20g (1 pack) or >= 20 bottles */}
-                    <div className="flex items-center justify-between pt-2 border-t border-[#EEF4F3]">
+                    <div className="flex items-center justify-between pt-2 border-t border-[#EFE9E0]">
                       <div>
-                        <p className="text-base font-bold text-[#0F172A] tabular-nums">
+                        <p className="text-base font-bold text-[#222222] tabular-nums">
                           {formatINR(totalMoqPrice)}
                         </p>
-                        <p className="text-[11px] text-[#64748B]">
+                        <p className="text-[11px] text-[#5E5752]">
                           {mode === '20g'
                             ? lang === 'hi'
                               ? `${qty * 20} ग्राम (${qty} × 20g पैक)`
@@ -457,7 +457,7 @@ export function WholesalePage() {
                         </p>
                       </div>
 
-                      <div className="inline-flex items-center border border-[#DCE5E8] rounded-lg bg-[#F6F8F9]">
+                      <div className="inline-flex items-center border border-[#EFE9E0] rounded-lg bg-[#FAF6F0]">
                         <button
                           type="button"
                           onClick={() =>
@@ -466,12 +466,12 @@ export function WholesalePage() {
                               [grade.productId]: mode === '20g' ? Math.max(1, qty - 1) : Math.max(20, qty - 5),
                             }))
                           }
-                          className="w-8 h-8 flex items-center justify-center hover:bg-white rounded-l-lg cursor-pointer"
+                          className="w-8 h-8 flex items-center justify-center hover:bg-[#FFFFFF] rounded-l-lg cursor-pointer text-[#222222]"
                           aria-label="Decrease MOQ quantity"
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
-                        <span className="px-2.5 text-xs font-semibold tabular-nums">
+                        <span className="px-2.5 text-xs font-semibold tabular-nums text-[#222222]">
                           {mode === '20g' ? `${qty * 20}g` : `${qty}`}
                         </span>
                         <button
@@ -482,7 +482,7 @@ export function WholesalePage() {
                               [grade.productId]: mode === '20g' ? qty + 1 : qty + 5,
                             }))
                           }
-                          className="w-8 h-8 flex items-center justify-center hover:bg-white rounded-r-lg cursor-pointer"
+                          className="w-8 h-8 flex items-center justify-center hover:bg-[#FFFFFF] rounded-r-lg cursor-pointer text-[#222222]"
                           aria-label="Increase MOQ quantity"
                         >
                           <Plus className="w-3.5 h-3.5" />
@@ -497,7 +497,7 @@ export function WholesalePage() {
                   <button
                     type="button"
                     onClick={() => handleWholesaleBuy(grade)}
-                    className="w-full py-2.5 px-4 rounded-lg bg-[#e8772e] hover:bg-[#cf641f] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    className="w-full py-2.5 px-4 rounded-full bg-[#B90E2E] hover:bg-[#8E0921] text-[#FAF6F0] text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
                     <ShoppingBag className="w-3.5 h-3.5" />
                     <span>
@@ -510,15 +510,15 @@ export function WholesalePage() {
                     <button
                       type="button"
                       onClick={() => handlePrefillEnquiry(grade)}
-                      className="py-2 px-3 rounded-lg border border-[#00796B] text-[#00796B] hover:bg-[#EEF4F3] text-xs font-semibold transition-colors cursor-pointer"
+                      className="py-2 px-3 rounded-full border border-[#B90E2E] text-[#B90E2E] hover:bg-[#FCEEEF] text-xs font-semibold transition-colors cursor-pointer"
                     >
                       {lang === 'hi' ? 'इंक्वायरी भेजें' : 'Enquire'}
                     </button>
                     <a
                       href={cleanPhoneHref}
-                      className="py-2 px-3 rounded-lg border border-[#DCE5E8] bg-[#F6F8F9] hover:bg-[#EEF4F3] text-[#0F172A] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+                      className="py-2 px-3 rounded-full border border-[#EFE9E0] bg-[#FAF6F0] hover:bg-[#FCEEEF] text-[#222222] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
                     >
-                      <PhoneCall className="w-3.5 h-3.5 text-[#00796B]" />
+                      <PhoneCall className="w-3.5 h-3.5 text-[#B90E2E]" />
                       <span>{lang === 'hi' ? 'कॉल करें' : 'Call Now'}</span>
                     </a>
                   </div>
@@ -532,15 +532,15 @@ export function WholesalePage() {
       {/* Trade Enquiry Form + B2B Benefits */}
       <div id="wholesale-enquiry-form" className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start pt-4">
         <div className="lg:col-span-5 space-y-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#00796B]">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B90E2E]">
             B2B Trade &amp; Export Desk
           </p>
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#0F172A] leading-tight">
+          <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#222222] leading-tight">
             {lang === 'hi'
               ? 'होलसेल, प्राइवेट लेबल और बल्क पार्टनरशिप'
               : 'Wholesale, Bulk & Private Label Partnerships'}
           </h2>
-          <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+          <p className="text-sm sm:text-base text-[#5E5752] leading-relaxed">
             {lang === 'hi'
               ? 'फार्मेसी, आयुर्वेदिक क्लिनिक, होटल, मिठाई निर्माताओं और एक्सपोर्ट पार्टनर्स के लिए गुंदबल, पाम्पोर से सीधे सप्लाई—न्यूनतम 20 ग्राम या 20 बोतल (MOQ) के साथ।'
               : 'Partner directly with our Gundbal, Pampore harvest facility for retail pharmacies, luxury hotels, Ayurvedic clinics, sweet makers, corporate gifting, and private-label formulations.'}
@@ -566,26 +566,26 @@ export function WholesalePage() {
             ].map((item) => (
               <div
                 key={item.title}
-                className="p-5 rounded-xl bg-white border border-[#DCE5E8] flex items-start gap-3.5"
+                className="p-5 rounded-2xl bg-[#FFFFFF] border border-[#EFE9E0] flex items-start gap-3.5"
               >
-                <item.icon className="w-5 h-5 text-[#0F172A] shrink-0 mt-0.5" />
+                <item.icon className="w-5 h-5 text-[#B90E2E] shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="text-sm font-semibold text-[#0F172A]">{item.title}</h3>
-                  <p className="text-xs text-[#475569] mt-1 leading-relaxed">{item.desc}</p>
+                  <h3 className="text-sm font-semibold text-[#222222]">{item.title}</h3>
+                  <p className="text-xs text-[#5E5752] mt-1 leading-relaxed">{item.desc}</p>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="p-5 rounded-xl bg-[#00796B] text-[#F6F8F9] text-xs space-y-1.5">
-            <p className="font-semibold text-[#7DD3C0]">Direct Pampore Trade Desk</p>
+          <div className="p-5 rounded-2xl bg-[#8E0921] text-[#FAF6F0] text-xs space-y-1.5">
+            <p className="font-semibold text-[#FCEEEF]">Direct Pampore Trade Desk</p>
             <p>{settings.address}</p>
             <p className="font-mono">
               {settings.phone} · {settings.supportEmail}
             </p>
             <a
               href={cleanPhoneHref}
-              className="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded bg-white text-[#00796B] font-semibold"
+              className="inline-flex items-center gap-1.5 mt-2 px-4 py-1.5 rounded-full bg-[#FFFFFF] text-[#8E0921] font-semibold"
             >
               <PhoneCall className="w-3.5 h-3.5" />
               <span>Call {settings.phone || '+91 9055369177'}</span>
@@ -593,23 +593,23 @@ export function WholesalePage() {
           </div>
         </div>
 
-        <div className="lg:col-span-7 bg-white border border-[#DCE5E8] rounded-xl p-6 sm:p-8">
-          <h2 className="font-display text-3xl font-semibold text-[#0F172A] mb-2">
+        <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#EFE9E0] rounded-2xl p-6 sm:p-8">
+          <h2 className="font-display text-3xl font-semibold text-[#222222] mb-2">
             {lang === 'hi' ? 'होलसेल कोटेशन / इंक्वायरी भेजें' : 'Submit Wholesale Trade Enquiry'}
           </h2>
-          <p className="text-xs text-[#475569] mb-6">
+          <p className="text-xs text-[#5E5752] mb-6">
             {lang === 'hi'
               ? 'अपना सैफ्रन ग्रेड और मात्रा (न्यूनतम 20 ग्राम या 20 बोतल MOQ) चुनें—हमारी टीम 24 घंटे में संपर्क करेगी।'
               : 'Select your partnership type and share required saffron grades & quantity (MOQ: 20g or 20 Bottles).'}
           </p>
 
           {submittedId && (
-            <div className="mb-6 p-4 rounded-xl bg-[#EEF4F3] border border-[#DCE5E8] flex items-start gap-3 text-sm text-[#0F172A]">
-              <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
+            <div className="mb-6 p-4 rounded-xl bg-[#FCEEEF] border border-[#F3D5DB] flex items-start gap-3 text-sm text-[#222222]">
+              <CheckCircle2 className="w-5 h-5 text-[#B90E2E] shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold">Enquiry Logged Successfully</p>
-                <p className="text-xs mt-0.5">
-                  Reference <span className="font-mono">{submittedId}</span> is now in our trade team queue. We respond with wholesale price tiers within 24 business hours.
+                <p className="text-xs mt-0.5 text-[#5E5752]">
+                  Reference <span className="font-mono text-[#222222]">{submittedId}</span> is now in our trade team queue. We respond with wholesale price tiers within 24 business hours.
                 </p>
               </div>
             </div>
@@ -617,7 +617,7 @@ export function WholesalePage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-2">
+              <label className="block text-xs font-medium text-[#5E5752] mb-2">
                 Enquiry Category *
               </label>
               <div className="flex flex-wrap gap-2">
@@ -628,8 +628,8 @@ export function WholesalePage() {
                     onClick={() => setForm({ ...form, enquiryType: t.id })}
                     className={`px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                       form.enquiryType === t.id
-                        ? 'bg-[#00796B] text-[#F6F8F9] border-[#00796B]'
-                        : 'bg-[#F6F8F9] text-[#0F172A] border-[#DCE5E8]'
+                        ? 'bg-[#B90E2E] text-[#FAF6F0] border-[#B90E2E]'
+                        : 'bg-[#FAF6F0] text-[#222222] border-[#EFE9E0] hover:border-[#B90E2E]'
                     }`}
                   >
                     {lang === 'hi' ? t.labelHi : t.labelEn}
@@ -640,7 +640,7 @@ export function WholesalePage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-[#475569] mb-1">
+                <label className="block text-xs font-medium text-[#5E5752] mb-1">
                   Business / Store Name *
                 </label>
                 <input
@@ -649,11 +649,11 @@ export function WholesalePage() {
                   value={form.businessName}
                   onChange={(e) => setForm({ ...form, businessName: e.target.value })}
                   placeholder="e.g. Veda Apothecary LLP"
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF6F0] border border-[#EFE9E0] rounded-lg focus:outline-none focus:border-[#B90E2E] text-[#222222]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#475569] mb-1">
+                <label className="block text-xs font-medium text-[#5E5752] mb-1">
                   Contact Person Name *
                 </label>
                 <input
@@ -661,11 +661,11 @@ export function WholesalePage() {
                   required
                   value={form.contactName}
                   onChange={(e) => setForm({ ...form, contactName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF6F0] border border-[#EFE9E0] rounded-lg focus:outline-none focus:border-[#B90E2E] text-[#222222]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#475569] mb-1">
+                <label className="block text-xs font-medium text-[#5E5752] mb-1">
                   Phone / WhatsApp Number *
                 </label>
                 <input
@@ -673,11 +673,11 @@ export function WholesalePage() {
                   required
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF6F0] border border-[#EFE9E0] rounded-lg focus:outline-none focus:border-[#B90E2E] text-[#222222]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#475569] mb-1">
+                <label className="block text-xs font-medium text-[#5E5752] mb-1">
                   Business Email *
                 </label>
                 <input
@@ -685,14 +685,14 @@ export function WholesalePage() {
                   required
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF6F0] border border-[#EFE9E0] rounded-lg focus:outline-none focus:border-[#B90E2E] text-[#222222]"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-[#475569] mb-1">
+                <label className="block text-xs font-medium text-[#5E5752] mb-1">
                   Required Products *
                 </label>
                 <input
@@ -701,11 +701,11 @@ export function WholesalePage() {
                   value={form.requiredProducts}
                   onChange={(e) => setForm({ ...form, requiredProducts: e.target.value })}
                   placeholder="e.g. Mogra Saffron, Premium Kashmiri Saffron, Kashmiri Lachha Saffron"
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF6F0] border border-[#EFE9E0] rounded-lg focus:outline-none focus:border-[#B90E2E] text-[#222222]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#475569] mb-1">
+                <label className="block text-xs font-medium text-[#5E5752] mb-1">
                   Required Quantity (MOQ: 20g or 20 Bottles) *
                 </label>
                 <input
@@ -714,13 +714,13 @@ export function WholesalePage() {
                   value={form.requiredQuantity}
                   onChange={(e) => setForm({ ...form, requiredQuantity: e.target.value })}
                   placeholder="e.g. 20g Bulk / 20 Bottles / 1 kg"
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF6F0] border border-[#EFE9E0] rounded-lg focus:outline-none focus:border-[#B90E2E] text-[#222222]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1">
+              <label className="block text-xs font-medium text-[#5E5752] mb-1">
                 Additional Requirements / Packaging Notes
               </label>
               <textarea
@@ -728,12 +728,12 @@ export function WholesalePage() {
                 value={form.message}
                 onChange={(e) => setForm({ ...form, message: e.target.value })}
                 placeholder="Share target delivery city, private-label branding needs, or GST billing details..."
-                className="w-full px-3.5 py-2.5 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#FAF6F0] border border-[#EFE9E0] rounded-lg focus:outline-none focus:border-[#B90E2E] text-[#222222]"
               />
             </div>
 
             {needsGoogle && !user && (
-              <div className="p-3 rounded-lg bg-[#F6F8F9] border border-[#DCE5E8] text-xs text-[#0F172A] flex flex-wrap items-center justify-between gap-2">
+              <div className="p-3 rounded-lg bg-[#FAF6F0] border border-[#EFE9E0] text-xs text-[#222222] flex flex-wrap items-center justify-between gap-2">
                 <span>Sign in with Google to submit your B2B trade enquiry directly.</span>
                 <button
                   type="button"
@@ -746,7 +746,7 @@ export function WholesalePage() {
                       notify(err instanceof Error ? err.message : 'Google sign-in failed', 'error');
                     }
                   }}
-                  className="px-3 py-1.5 rounded-lg bg-[#00796B] text-[#F6F8F9] font-medium cursor-pointer"
+                  className="px-4 py-1.5 rounded-full bg-[#B90E2E] text-[#FAF6F0] font-medium cursor-pointer"
                 >
                   Continue with Google
                 </button>
@@ -756,7 +756,7 @@ export function WholesalePage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3.5 bg-[#00796B] text-[#F6F8F9] text-sm font-medium rounded-lg hover:bg-[#005B4F] cursor-pointer"
+              className="w-full py-3.5 bg-[#B90E2E] text-[#FAF6F0] text-sm font-semibold rounded-full hover:bg-[#8E0921] cursor-pointer transition-colors"
             >
               {submitting ? 'Submitting Enquiry...' : 'Request Wholesale Quotation'}
             </button>
@@ -765,8 +765,8 @@ export function WholesalePage() {
       </div>
 
       {/* SEO Wholesale FAQ & Traceability Section */}
-      <section className="pt-6 border-t border-[#DCE5E8] space-y-4">
-        <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0F172A]">
+      <section className="pt-6 border-t border-[#EFE9E0] space-y-4">
+        <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#222222]">
           {lang === 'hi' ? 'होलसेल कश्मीरी केसर से जुड़े प्रमुख सवाल (FAQ)' : 'Wholesale Saffron Ordering FAQs'}
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -796,13 +796,13 @@ export function WholesalePage() {
             <details
               key={i}
               open
-              className="bg-white rounded-xl p-4 border border-[#DCE5E8] space-y-2"
+              className="bg-[#FFFFFF] rounded-2xl p-4 border border-[#EFE9E0] space-y-2"
             >
-              <summary className="cursor-pointer list-none flex items-center justify-between gap-2 text-sm font-semibold text-[#0F172A]">
+              <summary className="cursor-pointer list-none flex items-center justify-between gap-2 text-sm font-semibold text-[#222222]">
                 <span>{faq.q}</span>
-                <ChevronDown className="w-4 h-4 text-[#00796B] shrink-0" />
+                <ChevronDown className="w-4 h-4 text-[#B90E2E] shrink-0" />
               </summary>
-              <p className="text-xs text-[#475569] leading-relaxed">{faq.a}</p>
+              <p className="text-xs text-[#5E5752] leading-relaxed">{faq.a}</p>
             </details>
           ))}
         </div>

@@ -6,16 +6,50 @@ import { LanguageProvider } from './context/LanguageContext';
 import { Layout } from './components/Layout';
 import { DefaultSeoMeta } from './components/SeoMetaManager';
 import { HomePage } from './pages/HomePage';
-import { ShopPage } from './pages/ShopPage';
-import { ProductDetailPage } from './pages/ProductDetailPage';
-import { CartPage, WishlistPage } from './pages/CartAndWishlistPages';
-import { CheckoutPage } from './pages/CheckoutPage';
-import { OrderConfirmationPage, TrackOrderPage } from './pages/OrderSuccessAndTrackPages';
-import { AccountPage } from './pages/AccountPage';
-import { WholesalePage } from './pages/WholesalePage';
-import { KashmiriSaffronLandingPage } from './pages/KashmiriSaffronLandingPage';
-import { AboutPage, BlogPage, ContactPage, FaqPage, PolicyPage } from './pages/ContentPages';
 
+const ShopPage = lazy(() => import('./pages/ShopPage').then((m) => ({ default: m.ShopPage })));
+const ProductDetailPage = lazy(() =>
+  import('./pages/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage }))
+);
+const CartPage = lazy(() =>
+  import('./pages/CartAndWishlistPages').then((m) => ({ default: m.CartPage }))
+);
+const WishlistPage = lazy(() =>
+  import('./pages/CartAndWishlistPages').then((m) => ({ default: m.WishlistPage }))
+);
+const CheckoutPage = lazy(() =>
+  import('./pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage }))
+);
+const OrderConfirmationPage = lazy(() =>
+  import('./pages/OrderSuccessAndTrackPages').then((m) => ({ default: m.OrderConfirmationPage }))
+);
+const TrackOrderPage = lazy(() =>
+  import('./pages/OrderSuccessAndTrackPages').then((m) => ({ default: m.TrackOrderPage }))
+);
+const AccountPage = lazy(() =>
+  import('./pages/AccountPage').then((m) => ({ default: m.AccountPage }))
+);
+const WholesalePage = lazy(() =>
+  import('./pages/WholesalePage').then((m) => ({ default: m.WholesalePage }))
+);
+const KashmiriSaffronLandingPage = lazy(() =>
+  import('./pages/KashmiriSaffronLandingPage').then((m) => ({
+    default: m.KashmiriSaffronLandingPage,
+  }))
+);
+const AboutPage = lazy(() =>
+  import('./pages/ContentPages').then((m) => ({ default: m.AboutPage }))
+);
+const BlogPage = lazy(() =>
+  import('./pages/ContentPages').then((m) => ({ default: m.BlogPage }))
+);
+const ContactPage = lazy(() =>
+  import('./pages/ContentPages').then((m) => ({ default: m.ContactPage }))
+);
+const FaqPage = lazy(() => import('./pages/ContentPages').then((m) => ({ default: m.FaqPage })));
+const PolicyPage = lazy(() =>
+  import('./pages/ContentPages').then((m) => ({ default: m.PolicyPage }))
+);
 const AdminDashboardPage = lazy(() =>
   import('./pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage }))
 );
@@ -60,14 +94,14 @@ class AppErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#F7F8F5] text-[#1C2420] flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-white border border-[#E2E7E3] rounded-2xl p-8 text-center space-y-4">
-            <h1 className="font-display text-3xl font-semibold text-[#164A36]">Kashmir Ayurveda</h1>
-            <p className="text-sm text-[#4F5E56]">{this.state.message}</p>
+        <div className="min-h-screen bg-[#FAF6F0] text-[#222222] flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-white border border-[#EFE9E0] rounded-[22px] p-8 text-center space-y-4 shadow-[0_4px_20px_-6px_rgba(28,25,23,0.07)]">
+            <h1 className="font-display text-3xl font-semibold text-[#B90E2E]">Kashmir Ayurveda</h1>
+            <p className="text-sm text-[#5E5752]">{this.state.message}</p>
             <button
               type="button"
               onClick={() => window.location.assign('/')}
-              className="px-5 py-2.5 bg-[#D9531E] text-white text-sm font-semibold rounded-lg cursor-pointer"
+              className="px-6 py-2.5 bg-[#B90E2E] hover:bg-[#9A0A25] text-white text-sm font-semibold rounded-full cursor-pointer transition-colors"
             >
               Reload Storefront
             </button>
@@ -91,7 +125,7 @@ export default function App() {
               <DefaultSeoMeta />
               <Suspense
                 fallback={
-                  <div className="min-h-screen bg-[#F7F8F5] flex items-center justify-center text-sm text-[#4F5E56]">
+                  <div className="min-h-screen bg-[#FAF6F0] flex items-center justify-center text-sm font-medium text-[#B90E2E]">
                     Loading Kashmir Ayurveda...
                   </div>
                 }

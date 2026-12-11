@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowRight, BookOpen, Search, SlidersHorizontal } from 'lucide-react';
 import { api } from '../lib/api';
 import { useStore } from '../context/StoreContext';
 import { useLanguage } from '../context/LanguageContext';
+import { CategoryHeroSlideshow } from '../components/CategoryHeroSlideshow';
+import { CrimsonMarqueeTicker } from '../components/CrimsonMarqueeTicker';
+import { SaffronBannerShowcase } from '../components/SaffronBannerShowcase';
 import { ProductCard } from '../components/ProductCard';
+import { ProductQuickViewModal } from '../components/ProductQuickViewModal';
 import { ProductCompareBar, ProductCompareModal } from '../components/ProductCompareModal';
 import { ShopSeoMeta } from '../components/SeoMetaManager';
 import type { Product } from '../types';
@@ -110,6 +114,7 @@ const CATEGORY_EDITORIAL_GUIDES: Record<string, CategoryEditorialGuide> = {
 
 export function ShopPage() {
   const { slug } = useParams<{ slug?: string }>();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { categories, notify } = useStore();
   const { lang, ui, tCategory } = useLanguage();
@@ -118,11 +123,12 @@ export function ShopPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [selectedCategory, setSelectedCategory] = useState(slug || searchParams.get('category') || 'all');
-  const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') || '5000');
+  const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') || '10000');
   const [sort, setSort] = useState(searchParams.get('sort') || 'featured');
   const [tag, setTag] = useState(searchParams.get('tag') || '');
   const [compareProducts, setCompareProducts] = useState<Product[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
 
   const searchString = searchParams.toString();
 
@@ -191,35 +197,38 @@ export function ShopPage() {
   const activeCategoryObj = localizedCategories.find((c) => c.slug === selectedCategory);
 
   return (
-    <div
-      className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 ${
-        compareProducts.length > 0 ? 'pb-32' : ''
-      }`}
-    >
+    <div className={compareProducts.length > 0 ? 'pb-32' : ''}>
       <ShopSeoMeta category={activeCategoryObj} products={products} />
-      <div className="pb-8 mb-8 border-b border-[#DCE5E8]">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F172A]">
-          {ui.shop.kicker}
-        </p>
-        <h1 className="font-display text-3xl sm:text-5xl font-bold text-[#0F172A] mt-2">
-          {activeCategoryObj ? activeCategoryObj.name : ui.shop.titleAll}
-        </h1>
-        <p className="text-sm sm:text-base text-[#475569] mt-2.5 max-w-2xl leading-relaxed">
-          {activeCategoryObj ? activeCategoryObj.description : ui.shop.subtitleAll}
-        </p>
-      </div>
+
+      {/* Category-Specific Visual Hero Banner Slideshow */}
+      <CategoryHeroSlideshow
+        categorySlug={selectedCategory}
+        compact
+        onSelectCategory={(nextSlug) => {
+          setSelectedCategory(nextSlug);
+          if (nextSlug === 'all') {
+            navigate('/shop');
+          } else {
+            navigate(`/category/${nextSlug}`);
+          }
+        }}
+      />
+
+      <CrimsonMarqueeTicker />
+
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8">
 
       {/* Filters Toolbar */}
-      <div className="bg-white border border-[#DCE5E8] rounded-xl p-4 mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-[#FFFFFF] border border-[#EFE9E0] rounded-2xl p-3 sm:p-4 mb-5 sm:mb-7 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 shadow-xs">
         <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-3 flex-1">
           <div className="relative flex-1 min-w-[200px] sm:max-w-xs">
-            <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#5E5752] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={ui.shop.filterPlaceholder}
-              className="w-full min-h-[42px] pl-9 pr-3 py-2 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
+              className="w-full min-h-[42px] pl-9 pr-3 py-2 text-sm bg-[#FAF6F0] border border-[#EFE9E0] rounded-lg focus:outline-none focus:border-[#B90E2E]"
             />
           </div>
 
@@ -227,7 +236,7 @@ export function ShopPage() {
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
             aria-label="Category filter"
-            className="min-h-[42px] px-3 py-2 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
+            className="min-h-[42px] px-3 py-2 text-sm bg-[#FAF6F0] border border-[#EFE9E0] rounded-lg focus:outline-none focus:border-[#B90E2E]"
           >
             <option value="all">{ui.shop.allCategories}</option>
             {localizedCategories.map((c) => (
@@ -241,7 +250,7 @@ export function ShopPage() {
             value={tag}
             onChange={(e) => setTag(e.target.value)}
             aria-label="Collection filter"
-            className="min-h-[42px] px-3 py-2 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
+            className="min-h-[42px] px-3 py-2 text-sm bg-[#FAF6F0] border border-[#EFE9E0] rounded-lg focus:outline-none focus:border-[#B90E2E]"
           >
             <option value="">{ui.shop.allCollections}</option>
             <option value="bestseller">{ui.shop.bestSellers}</option>
@@ -252,17 +261,17 @@ export function ShopPage() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between sm:justify-end gap-4">
-          <label className="flex items-center gap-2 text-xs font-semibold text-[#475569]">
-            <SlidersHorizontal className="w-3.5 h-3.5 text-[#0F172A]" />
+          <label className="flex items-center gap-2 text-xs font-semibold text-[#5E5752]">
+            <SlidersHorizontal className="w-3.5 h-3.5 text-[#222222]" />
             <span>{ui.shop.upTo} ₹{Number(maxPrice).toLocaleString('en-IN')}</span>
             <input
               type="range"
               min={500}
-              max={5000}
+              max={10000}
               step={250}
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
-              className="w-24 accent-[#00796B]"
+              className="w-24 accent-[#B90E2E]"
             />
           </label>
 
@@ -270,7 +279,7 @@ export function ShopPage() {
             value={sort}
             onChange={(e) => setSort(e.target.value)}
             aria-label="Sort products"
-            className="min-h-[42px] px-3 py-2 text-sm bg-[#F6F8F9] border border-[#DCE5E8] rounded-lg focus:outline-none focus:border-[#00796B]"
+            className="min-h-[42px] px-3 py-2 text-sm bg-[#FAF6F0] border border-[#EFE9E0] rounded-lg focus:outline-none focus:border-[#B90E2E]"
           >
             <option value="featured">{ui.shop.sortFeatured}</option>
             <option value="price_asc">{ui.shop.sortPriceAsc}</option>
@@ -283,40 +292,49 @@ export function ShopPage() {
 
       {/* Product Grid */}
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-7">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="h-96 bg-[#EEF4F3] rounded-xl animate-pulse" />
+            <div key={i} className="h-80 sm:h-96 bg-[#FCEEEF] rounded-xl animate-pulse" />
           ))}
         </div>
       ) : products.length === 0 ? (
-        <div className="bg-white border border-[#DCE5E8] rounded-xl p-12 text-center">
-          <p className="font-display text-2xl font-bold text-[#0F172A]">{ui.shop.noResults}</p>
-          <p className="text-sm text-[#475569] mt-1">{ui.shop.noResultsHint}</p>
+        <div className="bg-[#FFFFFF] border border-[#EFE9E0] rounded-xl p-12 text-center">
+          <p className="font-display text-2xl font-bold text-[#222222]">{ui.shop.noResults}</p>
+          <p className="text-sm text-[#5E5752] mt-1">{ui.shop.noResultsHint}</p>
           <button
             type="button"
             onClick={() => {
               setSearch('');
               setSelectedCategory('all');
-              setMaxPrice('5000');
+              setMaxPrice('10000');
               setTag('');
               setSearchParams({});
             }}
-            className="mt-5 px-5 py-2.5 bg-[#00796B] hover:bg-[#005B4F] text-white text-xs font-semibold rounded-lg cursor-pointer transition-colors"
+            className="mt-5 px-6 py-2.5 bg-[#B90E2E] hover:bg-[#8E0921] text-white text-xs font-semibold rounded-full cursor-pointer transition-colors"
           >
             {ui.shop.resetFilters}
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-7">
           {products.map((product) => (
             <ProductCard
               key={product.id}
               product={product}
               compareSelected={compareProducts.some((p) => p.id === product.id)}
               onToggleCompare={toggleCompareProduct}
+              onQuickView={setQuickViewProduct}
             />
           ))}
         </div>
+      )}
+
+      {(selectedCategory === 'kashmiri-saffron' ||
+        /saffron|kesar|केसर|सैफ्रन/i.test(search)) && (
+        <SaffronBannerShowcase
+          compact
+          className="mt-10 rounded-3xl border border-[#EFE9E0]"
+        />
       )}
 
       {/* Category & Buying Guide Editorial SEO Content */}
@@ -325,18 +343,18 @@ export function ShopPage() {
           CATEGORY_EDITORIAL_GUIDES[selectedCategory] || CATEGORY_EDITORIAL_GUIDES.all;
         const highlights = lang === 'hi' ? editorial.highlightsHi : editorial.highlightsEn;
         return (
-          <section className="cv-auto mt-14 pt-10 border-t border-[#DCE5E8]">
-            <div className="bg-white border border-[#DCE5E8] rounded-xl p-6 sm:p-8 space-y-6">
+          <section className="cv-auto mt-14 pt-10 border-t border-[#EFE9E0]">
+            <div className="bg-[#FFFFFF] border border-[#EFE9E0] rounded-xl p-6 sm:p-8 space-y-6">
               <div className="space-y-2.5">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#00796B]">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#B90E2E]">
                   {lang === 'hi'
                     ? 'पाम्पोर व लद्दाख प्रामाणिक मार्गदर्शिका'
                     : 'Pampore Provenance & Purity Guide'}
                 </p>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A] [text-wrap:balance]">
+                <h2 className="font-display text-2xl sm:text-3xl font-normal text-[#222222] [text-wrap:balance]">
                   {lang === 'hi' ? editorial.headingHi : editorial.headingEn}
                 </h2>
-                <p className="text-sm text-[#475569] leading-relaxed max-w-4xl">
+                <p className="text-sm text-[#5E5752] leading-relaxed max-w-4xl">
                   {lang === 'hi' ? editorial.bodyHi : editorial.bodyEn}
                 </p>
               </div>
@@ -345,39 +363,39 @@ export function ShopPage() {
                 {highlights.map((h) => (
                   <div
                     key={h.label}
-                    className="p-4 rounded-lg bg-[#F6F8F9] border border-[#DCE5E8] space-y-1"
+                    className="p-4 rounded-lg bg-[#FAF6F0] border border-[#EFE9E0] space-y-1"
                   >
-                    <h3 className="text-sm font-semibold text-[#0F172A]">{h.label}</h3>
-                    <p className="text-xs text-[#475569] leading-relaxed">{h.detail}</p>
+                    <h3 className="text-sm font-semibold text-[#222222]">{h.label}</h3>
+                    <p className="text-xs text-[#5E5752] leading-relaxed">{h.detail}</p>
                   </div>
                 ))}
               </div>
 
-              <div className="pt-2 flex flex-wrap items-center justify-between gap-4 border-t border-[#EEF4F3]">
+              <div className="pt-2 flex flex-wrap items-center justify-between gap-4 border-t border-[#EFE9E0]">
                 <Link
                   to={`/blog/${editorial.guideSlug}`}
-                  className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#00796B] hover:underline"
+                  className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#B90E2E] hover:underline"
                 >
                   <BookOpen className="w-4 h-4 shrink-0" />
                   <span>{lang === 'hi' ? editorial.guideLabelHi : editorial.guideLabelEn}</span>
                   <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                 </Link>
-                <div className="flex flex-wrap items-center gap-3 text-xs text-[#475569]">
+                <div className="flex flex-wrap items-center gap-3 text-xs text-[#5E5752]">
                   <Link
                     to="/product/pampore-grade-a1-mongra-saffron"
-                    className="hover:text-[#00796B] hover:underline"
+                    className="hover:text-[#B90E2E] hover:underline"
                   >
                     {lang === 'hi' ? 'मोंगरा केसर (₹695/g)' : 'Mongra Saffron (₹695/g)'}
                   </Link>
                   <span aria-hidden="true">·</span>
                   <Link
                     to="/product/pure-himalayan-gold-grade-shilajit-resin"
-                    className="hover:text-[#00796B] hover:underline"
+                    className="hover:text-[#B90E2E] hover:underline"
                   >
                     {lang === 'hi' ? 'प्योर शिलाजीत' : 'Pure Shilajit'}
                   </Link>
                   <span aria-hidden="true">·</span>
-                  <Link to="/category/natural-oils" className="hover:text-[#00796B] hover:underline">
+                  <Link to="/category/natural-oils" className="hover:text-[#B90E2E] hover:underline">
                     {lang === 'hi' ? 'ऑर्गेनिक एसेंशियल ऑयल्स' : 'Organic Essential Oils'}
                   </Link>
                 </div>
@@ -404,6 +422,14 @@ export function ShopPage() {
           onRemove={removeCompareProduct}
         />
       )}
+
+      {quickViewProduct && (
+        <ProductQuickViewModal
+          product={quickViewProduct}
+          onClose={() => setQuickViewProduct(null)}
+        />
+      )}
+      </div>
     </div>
   );
 }

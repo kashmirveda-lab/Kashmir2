@@ -11,8 +11,8 @@ export function KhatambandFrieze({
   className?: string;
   tone?: 'dark' | 'light';
 }) {
-  const strokeColor = tone === 'dark' ? '#F59E0B' : '#B86B11';
-  const accentColor = tone === 'dark' ? '#A8253A' : '#00796B';
+  const strokeColor = tone === 'dark' ? '#E3A41B' : '#B90E2E';
+  const accentColor = tone === 'dark' ? '#E3A41B' : '#B90E2E';
 
   return (
     <div
@@ -85,9 +85,9 @@ export function SozniPaisleyDivider({
       className={`flex items-center justify-center gap-3 sm:gap-5 select-none ${className}`}
       aria-hidden={label ? undefined : true}
     >
-      <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[#BFD0DC] to-[#00796B]/70" />
+      <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[#F3D5DB] to-[#B90E2E]/70" />
 
-      <div className="flex items-center gap-2.5 text-[#A8253A] shrink-0">
+      <div className="flex items-center gap-2.5 text-[#B90E2E] shrink-0">
         {/* Left Boteh / Paisley curl */}
         <svg
           width="24"
@@ -95,7 +95,7 @@ export function SozniPaisleyDivider({
           viewBox="0 0 24 16"
           fill="none"
           aria-hidden="true"
-          className="text-[#00796B]"
+          className="text-[#B90E2E]"
         >
           <path
             d="M22 8C16 8 14 2 8 3C4 3.7 2 6.8 3.5 9.8C5 12.6 9.5 13.5 12.5 11.2C14.8 9.5 13.5 6.8 11 7.2"
@@ -103,7 +103,7 @@ export function SozniPaisleyDivider({
             strokeWidth="1.25"
             strokeLinecap="round"
           />
-          <circle cx="8" cy="8" r="1.2" fill="#A8253A" />
+          <circle cx="8" cy="8" r="1.2" fill="#E3A41B" />
         </svg>
 
         {/* Central Chinar Leaf & Crocus Crest */}
@@ -114,11 +114,11 @@ export function SozniPaisleyDivider({
             viewBox="0 0 24 24"
             fill="none"
             aria-hidden="true"
-            className="text-[#A8253A]"
+            className="text-[#B90E2E]"
           >
             <path
               d="M12 2.5L13.7 7.4L18.4 5.5L16.3 10.2L21 11.7L16.2 14.1L17.4 18.2L12.7 15.8L12 21.5L11.3 15.8L6.6 18.2L7.8 14.1L3 11.7L7.7 10.2L5.6 5.5L10.3 7.4L12 2.5Z"
-              fill="#A8253A"
+              fill="#B90E2E"
               fillOpacity="0.12"
               stroke="currentColor"
               strokeWidth="1.25"
@@ -129,13 +129,13 @@ export function SozniPaisleyDivider({
               y1="9"
               x2="12"
               y2="21.5"
-              stroke="#00796B"
+              stroke="#B90E2E"
               strokeWidth="1.1"
               strokeLinecap="round"
             />
           </svg>
           {label && (
-            <span className="font-display text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] text-[#1D4456] whitespace-nowrap">
+            <span className="font-display text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] text-[#8E0921] whitespace-nowrap">
               {label}
             </span>
           )}
@@ -148,7 +148,7 @@ export function SozniPaisleyDivider({
           viewBox="0 0 24 16"
           fill="none"
           aria-hidden="true"
-          className="text-[#00796B] scale-x-[-1]"
+          className="text-[#B90E2E] scale-x-[-1]"
         >
           <path
             d="M22 8C16 8 14 2 8 3C4 3.7 2 6.8 3.5 9.8C5 12.6 9.5 13.5 12.5 11.2C14.8 9.5 13.5 6.8 11 7.2"
@@ -156,11 +156,11 @@ export function SozniPaisleyDivider({
             strokeWidth="1.25"
             strokeLinecap="round"
           />
-          <circle cx="8" cy="8" r="1.2" fill="#A8253A" />
+          <circle cx="8" cy="8" r="1.2" fill="#E3A41B" />
         </svg>
       </div>
 
-      <div className="flex-1 h-px bg-gradient-to-l from-transparent via-[#BFD0DC] to-[#00796B]/70" />
+      <div className="flex-1 h-px bg-gradient-to-l from-transparent via-[#F3D5DB] to-[#B90E2E]/70" />
     </div>
   );
 }
